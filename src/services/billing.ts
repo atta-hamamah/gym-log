@@ -4,8 +4,8 @@
  * This is the ONLY file that touches RevenueCat directly.
  * All other code interacts with billing through this service.
  *
- * One product: "RepAI AI", the subscription for the AI coach + cloud sync.
- * Everything else in the app is free.
+ * One product: "RepAI AI", the subscription for the AI coach + cloud sync,
+ * sold monthly or yearly. Everything else in the app is free.
  *
  * Identity: the RevenueCat app user ID mirrors the account user ID while signed
  * in, and is anonymous while signed out. Purchases made while anonymous are
@@ -18,6 +18,8 @@ import Purchases, {
   PERIOD_UNIT,
   PURCHASES_ERROR_CODE,
   type CustomerInfo,
+  type PurchasesOffering,
+  type PurchasesPackage,
   type PurchasesStoreProduct,
 } from 'react-native-purchases';
 
@@ -47,10 +49,18 @@ export interface BillingSnapshot {
   managementURL: string | null;
 }
 
+/** Billing plans of the AI subscription. */
+export type AIPlan = 'monthly' | 'annual';
+
 /** What the store will charge for AI Coach, as shown before buying. */
 export interface AIOffer {
+  plan: AIPlan;
   /** Localized full price, e.g. "$7.99". */
   price: string;
+  /** Full price as a number, in the store currency. */
+  amount: number;
+  /** Localized price of one month at this plan's rate, e.g. "$5.00". */
+  pricePerMonth: string | null;
   /** Billing period of the full price. */
   period: 'month' | 'year' | 'other';
   /** Length of the free trial this store account can still get, or null. */
@@ -171,20 +181,28 @@ export function addBillingListener(onChange: (snapshot: BillingSnapshot) => void
   };
 }
 
+/** The package of a plan. Falls back to the monthly package, then to the first one. */
+function pickPackage(offering: PurchasesOffering, plan: AIPlan): PurchasesPackage | null {
+  const wanted = plan === 'annual' ? offering.annual : offering.monthly;
+  return wanted ?? offering.monthly ?? offering.availablePackages[0] ?? null;
+}
+
 async function purchaseFromOffering(
   offeringId: string,
+  plan: AIPlan,
   entitlement: string,
 ): Promise<BillingPurchaseResult> {
   try {
     const offerings = await Purchases.getOfferings();
     const offering = offerings.all[offeringId];
+    const pkg = offering ? pickPackage(offering, plan) : null;
 
-    if (!offering || offering.availablePackages.length === 0) {
+    if (!pkg) {
       console.warn(`[Billing] Offering "${offeringId}" not found or has no packages.`);
       return { success: false, error: 'Product not found' };
     }
 
-    const { customerInfo } = await Purchases.purchasePackage(offering.availablePackages[0]);
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
     const snapshot = toSnapshot(customerInfo, await Purchases.getAppUserID());
 
     if (customerInfo.entitlements.active[entitlement] !== undefined) {
@@ -212,7 +230,7 @@ function periodDays(unit: PERIOD_UNIT, value: number): number | null {
   }
 }
 
-function toAIOffer(product: PurchasesStoreProduct): AIOffer {
+function toAIOffer(plan: AIPlan, product: PurchasesStoreProduct): AIOffer {
   const iso = product.subscriptionPeriod ?? product.defaultOption?.billingPeriod?.iso8601 ?? null;
   const period = iso === 'P1M' ? 'month' : iso === 'P1Y' ? 'year' : 'other';
 
@@ -224,25 +242,44 @@ function toAIOffer(product: PurchasesStoreProduct): AIOffer {
   if (trialDays === null && product.introPrice && product.introPrice.price === 0) {
     trialDays = periodDays(product.introPrice.periodUnit as PERIOD_UNIT, product.introPrice.periodNumberOfUnits * product.introPrice.cycles);
   }
-  return { price: product.priceString, period, trialDays };
+  return {
+    plan,
+    price: product.priceString,
+    amount: product.price,
+    pricePerMonth: product.pricePerMonthString ?? null,
+    period,
+    trialDays,
+  };
 }
 
-/** Price and free trial of the AI subscription, or null if the store can't be reached. */
-export async function getAIOffer(): Promise<AIOffer | null> {
+/** Both plans of the AI subscription, as the store sells them to this account. */
+export interface AIOffers {
+  monthly: AIOffer | null;
+  annual: AIOffer | null;
+}
+
+/** Prices and free trials of the AI plans, or null if the store can't be reached. */
+export async function getAIOffers(): Promise<AIOffers | null> {
   if (!isInitialized) return null;
   try {
     const offerings = await Purchases.getOfferings();
-    const pkg = offerings.all[OFFERING_AI]?.availablePackages[0];
-    return pkg ? toAIOffer(pkg.product) : null;
+    const offering = offerings.all[OFFERING_AI];
+    if (!offering) return null;
+    const monthly = offering.monthly ?? (offering.annual ? null : offering.availablePackages[0] ?? null);
+    const offers: AIOffers = {
+      monthly: monthly ? toAIOffer('monthly', monthly.product) : null,
+      annual: offering.annual ? toAIOffer('annual', offering.annual.product) : null,
+    };
+    return offers.monthly || offers.annual ? offers : null;
   } catch (e) {
-    console.warn('[Billing] Could not load the AI offer:', e);
+    console.warn('[Billing] Could not load the AI offers:', e);
     return null;
   }
 }
 
-/** Buy the AI subscription (first package of the 'ai_monthly' offering). */
-export function purchaseAIPackage(): Promise<BillingPurchaseResult> {
-  return purchaseFromOffering(OFFERING_AI, ENTITLEMENT_AI);
+/** Buy a plan of the AI subscription (the 'ai_monthly' offering holds both). */
+export function purchaseAIPackage(plan: AIPlan): Promise<BillingPurchaseResult> {
+  return purchaseFromOffering(OFFERING_AI, plan, ENTITLEMENT_AI);
 }
 
 /**

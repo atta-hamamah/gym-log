@@ -13,8 +13,8 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Button } from '../components/Button';
 import { useSubscription } from '../context/SubscriptionContext';
-import { useAIOffer } from '../hooks/useAIOffer';
-import { AIOfferTerms, subscribeLabel } from '../components/AIOfferTerms';
+import { useAIPlans } from '../hooks/useAIPlans';
+import { AIOfferTerms, AIPlanPicker, subscribeLabel } from '../components/AIOfferTerms';
 import { useAccount } from '../services/auth';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
@@ -64,7 +64,7 @@ export const AIGateScreen = ({ navigation }: any) => {
     refreshSubscriptionState,
   } = useSubscription();
   const { isSignedIn, user } = useAccount();
-  const offer = useAIOffer();
+  const { offers, plan, setPlan, offer } = useAIPlans();
   const email = user?.email;
   const { isAuthenticated: convexAuthenticated } = useConvexAuth();
   const profile = useQuery(api.users.me, isAISubscriber && convexAuthenticated ? {} : 'skip');
@@ -178,7 +178,7 @@ export const AIGateScreen = ({ navigation }: any) => {
     setSubscribing(true);
     setError(null);
 
-    const result = await purchaseAISubscription();
+    const result = await purchaseAISubscription(plan);
 
     if (result.success) {
       // Signed in: the purchase is already on the account → finish setup.
@@ -191,7 +191,7 @@ export const AIGateScreen = ({ navigation }: any) => {
     }
 
     setSubscribing(false);
-  }, [purchaseAISubscription, navigation, isSignedIn, t]);
+  }, [purchaseAISubscription, plan, navigation, isSignedIn, t]);
 
   const handleSignIn = useCallback(() => {
     navigation.navigate('AIOnboarding', { mode: 'signin' });
@@ -511,6 +511,7 @@ export const AIGateScreen = ({ navigation }: any) => {
           >
             {/* CTA Card with glow */}
             <View style={styles.ctaCard}>
+              <AIPlanPicker offers={offers} plan={plan} onChange={setPlan} disabled={subscribing} />
 
               <Animated.View style={{ transform: [{ scale: pulseAnim }], width: '100%' }}>
                 <TouchableOpacity

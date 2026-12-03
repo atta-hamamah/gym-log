@@ -483,7 +483,13 @@
     "perMonth": "{{price}}/mes",
     "perYear": "{{price}}/año",
     "trialTerms": "{{days}} días gratis, luego {{price}}. Cancela cuando quieras en {{store}} antes de que acabe la prueba y no se te cobrará.",
-    "priceTerms": "{{price}}. Cancela cuando quieras en {{store}}."
+    "priceTerms": "{{price}}. Cancela cuando quieras en {{store}}.",
+    "planYearly": "Anual",
+    "planMonthly": "Mensual",
+    "billedYearly": "Solo {{price}}/mes, facturado al año",
+    "billedYearlyShort": "Se cobra una vez al año",
+    "billedMonthly": "Se cobra cada mes",
+    "savePercent": "Ahorra {{percent}}%"
   },
   "aiOnboarding": {
     "createAccount": "Crea tu cuenta",

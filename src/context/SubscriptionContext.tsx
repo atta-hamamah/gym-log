@@ -13,6 +13,7 @@ import {
   restoreBillingPurchases,
   getManagementURL,
   type BillingSnapshot,
+  type AIPlan,
 } from '../services/billing';
 import { SubscriptionTier } from '../types';
 
@@ -45,8 +46,8 @@ interface SubscriptionContextType {
   aiBillingIssue: boolean;
   loading: boolean;
 
-  /** Purchase the AI monthly subscription */
-  purchaseAISubscription: () => Promise<PurchaseResult>;
+  /** Purchase a plan of the AI subscription (monthly or yearly) */
+  purchaseAISubscription: (plan: AIPlan) => Promise<PurchaseResult>;
   /** Open the store's subscription management page (for cancel) */
   openManageSubscription: () => Promise<void>;
   /** Restore all purchases owned by the device's store account */
@@ -163,9 +164,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [syncBilling]);
 
   // ── Purchases ───────────────────────────────────────
-  const purchaseAISubscription = useCallback(async (): Promise<PurchaseResult> => {
+  const purchaseAISubscription = useCallback(async (plan: AIPlan): Promise<PurchaseResult> => {
     await syncBilling(); // make sure the purchase lands on the right account
-    const { snapshot: next, ...result } = await enqueue(() => purchaseAIPackage());
+    const { snapshot: next, ...result } = await enqueue(() => purchaseAIPackage(plan));
     if (next) applySnapshot(next);
     return result;
   }, [syncBilling, enqueue, applySnapshot]);

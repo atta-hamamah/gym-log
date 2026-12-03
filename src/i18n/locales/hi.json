@@ -483,7 +483,13 @@
     "perMonth": "{{price}}/महीना",
     "perYear": "{{price}}/साल",
     "trialTerms": "{{days}} दिन फ़्री, फिर {{price}}। ट्रायल खत्म होने से पहले {{store}} में कभी भी रद्द करें, कोई पैसा नहीं कटेगा।",
-    "priceTerms": "{{price}}। {{store}} में कभी भी रद्द करें।"
+    "priceTerms": "{{price}}। {{store}} में कभी भी रद्द करें।",
+    "planYearly": "सालाना",
+    "planMonthly": "मासिक",
+    "billedYearly": "सिर्फ़ {{price}}/महीना, सालाना बिल",
+    "billedYearlyShort": "साल में एक बार बिल",
+    "billedMonthly": "हर महीने बिल",
+    "savePercent": "{{percent}}% बचाएँ"
   },
   "aiOnboarding": {
     "createAccount": "अपना खाता बनाएं",

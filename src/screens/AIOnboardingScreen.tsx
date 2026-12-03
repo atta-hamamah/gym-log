@@ -20,8 +20,8 @@ import { api } from '../../convex/_generated/api';
 import { useTranslation } from 'react-i18next';
 import { Check, Brain, Calendar, Users, Sparkles, X, Target, CloudOff, UserCheck } from 'lucide-react-native';
 import { useSubscription } from '../context/SubscriptionContext';
-import { useAIOffer } from '../hooks/useAIOffer';
-import { AIOfferTerms, subscribeLabel } from '../components/AIOfferTerms';
+import { useAIPlans } from '../hooks/useAIPlans';
+import { AIOfferTerms, AIPlanPicker, subscribeLabel } from '../components/AIOfferTerms';
 import { useCloudSync } from '../context/CloudSyncContext';
 import { useTheme } from '../context/ThemeContext';
 import { useWorkout } from '../context/WorkoutContext';
@@ -76,7 +76,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
     purchaseAISubscription,
     refreshSubscriptionState,
   } = useSubscription();
-  const offer = useAIOffer();
+  const { offers, plan, setPlan, offer } = useAIPlans();
   const { cloudSyncActive, ownership, claimLocalData, resolveOwnership, syncNow } = useCloudSync();
 
   // ── Convex ──
@@ -343,7 +343,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
   const handleSubscribe = useCallback(async () => {
     setLoading(true);
     setError('');
-    const result = await purchaseAISubscription();
+    const result = await purchaseAISubscription(plan);
     setLoading(false);
     if (result.success) {
       setStep('linking');
@@ -352,7 +352,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
     } else if (result.error && !result.cancelled) {
       setError(result.error);
     }
-  }, [purchaseAISubscription, t]);
+  }, [purchaseAISubscription, plan, t]);
 
   const handleRetryLink = useCallback(() => {
     setError('');
@@ -799,12 +799,15 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
           {error}
         </Typography>
       ) : null}
+      <View style={{ marginTop: 24, width: '100%' }}>
+        <AIPlanPicker offers={offers} plan={plan} onChange={setPlan} disabled={loading} />
+      </View>
       <Button
         title={loading ? t('subscription.processing') : subscribeLabel(offer, t('aiOnboarding.subscribe'), t)}
         onPress={handleSubscribe}
         disabled={loading}
         size="large"
-        style={{ marginTop: 32, width: '100%' }}
+        style={{ marginTop: offers?.monthly && offers.annual ? 0 : 32, width: '100%' }}
       />
       <View style={{ marginTop: 10, paddingHorizontal: 8 }}>
         <AIOfferTerms offer={offer} color={colors.textMuted} />

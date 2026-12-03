@@ -491,7 +491,13 @@
     "perMonth": "{{price}} شهريًا",
     "perYear": "{{price}} سنويًا",
     "trialTerms": "{{days}} أيام مجانًا، ثم {{price}}. ألغِ في أي وقت من {{store}} قبل نهاية التجربة ولن تدفع شيئًا.",
-    "priceTerms": "{{price}}. ألغِ في أي وقت من {{store}}."
+    "priceTerms": "{{price}}. ألغِ في أي وقت من {{store}}.",
+    "planYearly": "سنوي",
+    "planMonthly": "شهري",
+    "billedYearly": "{{price}} فقط شهريًا، تُدفع سنويًا",
+    "billedYearlyShort": "تُدفع مرة واحدة في السنة",
+    "billedMonthly": "تُدفع كل شهر",
+    "savePercent": "وفّر {{percent}}%"
   },
   "aiOnboarding": {
     "createAccount": "إنشاء حسابك",
