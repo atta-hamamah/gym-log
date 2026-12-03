@@ -1,5 +1,5 @@
-import { AnimSpec, ANKLE_Y, GROUND, Pose } from '../rig';
-import { bench, both, cableTower, fk, frame, ik, inclineBench, planted, pullupBar, seat } from '../kit';
+import { AnimSpec, ANKLE_Y, GROUND, Pose, Shape } from '../rig';
+import { bench, both, cableTower, fk, fkb, frame, ik, inclineBench, planted, posts, pullupBar, seat, slab } from '../kit';
 import { ON_INCLINE, SEATED, lyingOnBench, upright } from './common';
 
 const BICEPS: AnimSpec['hl'] = ['upperArm'];
@@ -28,10 +28,11 @@ const pushdown = (fore: [number, number]): Pose[] => [
 
 // One-arm bench support (as in the dumbbell row): far knee and hand on the bench.
 const BENCH_SUPPORT = { hip: [80, 100] as [number, number], trunk: 80, head: 90, aF: ik(127, 145, 'back'), lN: ik(66, ANKLE_Y), lF: ik(48, 143, 'down') };
+// Bench under the far side of the body (the near foot stands beside it).
 const ROW_BENCH: AnimSpec['scene'] = [
-  frame([[48, 150], [48, GROUND]], 3),
-  frame([[132, 150], [132, GROUND]], 3),
-  { t: 'l', a: [40, 152], b: [140, 152], w: 8, r: 'equip' },
+  ...[...posts(48, 150, 8), ...posts(132, 150, 8)].map(sh =>
+    (sh.t === 'L3' ? { ...sh, a: [sh.a[0], sh.a[1], sh.a[2] - 10], b: [sh.b[0], sh.b[1], sh.b[2] - 10] } : sh) as Shape),
+  slab([40, 152], [140, 152], 8, 12, 'equip', -10),
 ];
 
 // Seated on a bench end, forearms along the thighs (wrist curl).
@@ -41,8 +42,9 @@ const wristCurl = (w: number): Pose =>
 const preacher = (fore: number): Pose =>
   both({ hip: [78, 131], trunk: 14, head: 22, aN: fk(128, fore), lN: ik(118, ANKLE_Y) } as Pose);
 
+// Feet clearly off the floor, legs relaxed (scene zoomed and panned up like the hanging core moves).
 const hangPose = (trunk: number, hipX: number): Pose =>
-  both({ hip: [hipX, 122], trunk, aN: ik(100, 18, 'fwd'), lN: fk(166, 252) } as Pose);
+  both({ hip: [hipX, 122], trunk, aN: ik(100, 18, 'fwd'), lN: fk(172, 188), lF: fk(176, 194), fN: 150, fF: 150 } as Pose);
 
 const benchDip = (hipY: number): Pose =>
   both({ hip: [96, hipY], trunk: 2, aN: ik(84, 136, 'back'), lN: ik(160, 179), fN: 60 } as Pose);
@@ -91,10 +93,15 @@ export const ARMS: Record<string, AnimSpec> = {
     hl: BICEPS,
     thumb: 1,
   },
-  'ex-cable-curl': curl([{ kind: 'cable', at: 'hands', from: [172, 176] }, { kind: 'handle', at: 'hands', size: 3.5 }], {
+  // Low pulley in front: the cable pulls the bar down and forward against the curl.
+  'ex-cable-curl': curl([{ kind: 'cable', at: 'hands', from: [172, 176] }, { kind: 'stick', at: 'hands', axis: 'z', size: 40 }], {
     scene: cableTower(178, 176),
   }, 96),
-  'ex-band-curl': curl([{ kind: 'band', at: 'hands', from: [106, 183] }]),
+  // Band anchored under both feet, one end in each hand.
+  'ex-band-curl': curl([
+    { kind: 'band', at: 'hF', from: [104, 183, -10] },
+    { kind: 'band', at: 'hN', from: [104, 183, 10] },
+  ]),
 
   // ── Triceps ─────────────────────────────────────────────
   'ex-tri-pushdown': {
@@ -104,16 +111,18 @@ export const ARMS: Record<string, AnimSpec> = {
     hl: TRICEPS,
     thumb: 1,
   },
+  // Elbows pinned at the sides; the hands start together on the rope and spread apart at the bottom.
   'ex-rope-pushdown': {
-    view: 'front',
     frames: [
-      { hip: [100, 100], trunk: 0, aN: fk(178, 150), aF: fk(182, 210), lN: planted(92), lF: planted(108), jN: 0.45, jF: 0.45 },
-      { hip: [100, 100], trunk: 0, aN: fk(178, 196), aF: fk(182, 164), lN: planted(92), lF: planted(108) },
+      upright(104, { trunk: 8, aN: fkb(172, 40, 0, -15) }),
+      upright(104, { trunk: 8, aN: fkb(172, 182, 0, 12) }),
     ],
-    gear: [{ kind: 'cable', at: 'hands', from: [100, 8] }, { kind: 'span', at: 'hN', to: 'hF', size: 3.5 }],
+    scene: cableTower(184, 26),
+    gear: [{ kind: 'cable', at: 'hands', from: [178, 26] }, { kind: 'span', at: 'hN', to: 'hF', size: 3.5 }],
     hl: TRICEPS,
     thumb: 1,
   },
+  // Upper arms stay still; the elbows bend to lower the bar towards the forehead.
   'ex-skull-crusher': {
     frames: [lyingOnBench(fk(-10, -6)), lyingOnBench(fk(-20, -140))],
     scene: bench(42, 138),
@@ -129,10 +138,11 @@ export const ARMS: Record<string, AnimSpec> = {
     gear: [{ kind: 'dumbbell', at: 'hands', size: 8 }],
     hl: TRICEPS,
   },
+  // Facing away from the pulley with the rope behind the head: the forearms extend forward overhead.
   'ex-cable-overhead-ext': {
     frames: [
-      { hip: [96, 100], trunk: 28, head: 40, aN: fk(30, 212), aF: fk(31, 212), lN: planted(124), lF: ik(70, 177), fF: 140 },
-      { hip: [96, 100], trunk: 28, head: 40, aN: fk(34, 40), aF: fk(35, 41), lN: planted(124), lF: ik(70, 177), fF: 140 },
+      { hip: [96, 100], trunk: 28, head: 40, aN: fkb(30, 212, -4, -10), aF: fkb(31, 212, -4, -10), lN: planted(124, ANKLE_Y, 10), lF: ik(70, 177, undefined, { z: 10 }), fF: 140 },
+      { hip: [96, 100], trunk: 28, head: 40, aN: fkb(34, 40, -4, -6), aF: fkb(35, 41, -4, -6), lN: planted(124, ANKLE_Y, 10), lF: ik(70, 177, undefined, { z: 10 }), fF: 140 },
     ],
     scene: cableTower(14, 64),
     gear: [{ kind: 'cable', at: 'hands', from: [20, 64] }],
@@ -173,10 +183,15 @@ export const ARMS: Record<string, AnimSpec> = {
   },
   'ex-reverse-curl': curl(BAR, { hl: FOREARMS }),
   'ex-dead-hang': {
-    frames: [hangPose(-3, 99), hangPose(2, 101)],
+    frames: [
+      { ...hangPose(-3, 99), aN: ik(100, 18, 'fwd', { z: 27, flare: 0.5 }), aF: ik(100, 18, 'fwd', { z: 27, flare: 0.5 }) },
+      { ...hangPose(2, 101), aN: ik(100, 18, 'fwd', { z: 27, flare: 0.5 }), aF: ik(100, 18, 'fwd', { z: 27, flare: 0.5 }) },
+    ],
     dur: 1600,
     scene: pullupBar(100, 14),
     hl: FOREARMS,
     noGround: true,
+    zoom: 0.85,
+    pan: [0, -14],
   },
 };

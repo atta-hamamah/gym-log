@@ -905,7 +905,14 @@
     "secondaryMuscles": "العضلات الثانوية",
     "equipment": "المعدات",
     "bodyweight": "وزن الجسم (بدون معدات)",
-    "level": "المستوى"
+    "level": "المستوى",
+    "views": {
+      "side": "جانبي",
+      "front": "أمامي",
+      "back": "خلفي",
+      "angle": "زاوية",
+      "top": "علوي"
+    }
   },
   "programContent": {
     "prog-ppl-3": {

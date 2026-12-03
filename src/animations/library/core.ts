@@ -1,5 +1,5 @@
-import { AnimSpec, Pose, Vec } from '../rig';
-import { atHead, atNeck, both, cableTower, fk, ik, planted, pullupBar, sym } from '../kit';
+import { ANGLE_CAM, AnimSpec, FRONT_CAM, HIGH_CAM, Pose, Vec } from '../rig';
+import { atHead, atNeck, both, cableTower, fk, ik, planted, pullupBar } from '../kit';
 import { SHIN_BACK, allFours, kneelHip, plank, supine } from './common';
 
 const ABS: AnimSpec['hl'] = ['lowerTrunk'];
@@ -9,11 +9,12 @@ const ABS_HIPS: AnimSpec['hl'] = ['lowerTrunk', 'thigh'];
 const forearmPlank = (shoulderY: number): Pose =>
   both({ ...plank([28, 177], [153.5, shoulderY]), head: 100, aN: ik(180.5, 179, 'down'), lN: ik(28, 177), fN: 157 } as Pose);
 
-// Side plank seen from the front: the bottom (screen-right) forearm and leg carry the body.
-const sidePlank = (hip: Vec, trunk: number): Pose => ({
-  hip, trunk, head: trunk - 10,
-  aN: fk(2, 2), aF: ik(159, 175, 'fwd'), jF: 0.25,
-  lN: ik(40, 168), lF: ik(36, 178),
+// Side plank: the body leans over sideways (roll) onto the far forearm, feet stacked out on the near side,
+// top arm reaching up.
+const sidePlank = (hipY: number, roll: number): Pose => ({
+  hip: [100, hipY], trunk: 0, roll,
+  aN: fk(0, 0), aF: fk(180, 90),
+  lN: ik(100, 177, undefined, { wz: 74 }), lF: ik(100, 181, undefined, { wz: 70 }),
 });
 
 // Hanging from the bar (scene is zoomed and panned up so straight legs fit).
@@ -29,12 +30,13 @@ const climber = (near: [number, number], far: [number, number]): Pose => ({
   fN: near[0] > 60 ? 120 : 157, fF: far[0] > 60 ? 120 : 157,
 });
 
-// Russian twist from the front: seated, feet up, hands to one side.
-const twist = (side: 1 | -1): Pose => ({
-  hip: [100, 158], trunk: -14 * side, head: -6 * side,
-  aN: ik(100 - 44 * side, 146), aF: ik(100 - 38 * side, 142),
-  lN: fk(-22, 158), lF: fk(22, -158), qN: 0.6, qF: 0.6,
-});
+// Russian twist: sitting on the floor leaning back, feet up; the shoulders turn the weight from side to side.
+const twist = (side: 1 | -1): Pose =>
+  both({
+    hip: [100, 172], trunk: -38, head: -30, twist: 44 * side,
+    aN: atNeck(26, -22, 'down', { z: 3, flare: 0.6 }),
+    lN: { a: [52, 104], b: [6, 4] }, fN: 110,
+  } as Pose);
 
 // Ab wheel: knees on the floor at x=45, feet raised behind.
 const rollout = (thigh: number, trunk: number, wheel: Vec): Pose =>
@@ -43,8 +45,9 @@ const rollout = (thigh: number, trunk: number, wheel: Vec): Pose =>
 const cableCrunch = (thigh: number, trunk: number, chest: number, head: number): Pose =>
   both({ hip: kneelHip(96, thigh), trunk, chest, head, aN: atHead(3, -7, 'down'), lN: SHIN_BACK(96), fN: 210 } as Pose);
 
-const pallof = (aN: Pose['aN'], k: number, j: number): Pose =>
-  sym({ hip: [100, 100], trunk: 0, aN, kN: k, jN: j, lN: planted(86) });
+// Pallof press: side-on to a cable at chest height; the hands press straight out and resist the sideways pull.
+const pallof = (reach: number): Pose =>
+  both({ hip: [100, 102], trunk: 0, aN: atNeck(reach, -16, 'down', { z: 3, flare: 0.5 }), lN: planted(101, 181, 17, 0.3) } as Pose);
 
 export const CORE: Record<string, AnimSpec> = {
   'ex-plank': {
@@ -53,10 +56,10 @@ export const CORE: Record<string, AnimSpec> = {
     hl: ABS,
   },
   'ex-side-plank': {
-    view: 'front',
-    frames: [sidePlank([110, 141.5], 70), sidePlank([110, 145], 68)],
+    frames: [sidePlank(150, -68), sidePlank(152.5, -69.5)],
     dur: 1500,
     hl: ['lowerTrunk', 'upperTrunk'],
+    cams: [FRONT_CAM, { yaw: 28, pitch: 30, label: 'angle' }],
   },
   'ex-hollow-hold': {
     frames: [
@@ -83,20 +86,22 @@ export const CORE: Record<string, AnimSpec> = {
     hl: ABS_HIPS,
     thumb: 1,
   },
+  // Hands behind the head, elbows wide: the shoulders twist so each elbow meets the opposite knee.
   'ex-bicycle-crunch': {
     frames: [
-      { hip: [100, 176], trunk: -74, chest: -60, head: -48, aN: atHead(-6, -2, 'up'), aF: atHead(-6, -2, 'up'), lN: fk(24, 112), lF: fk(72, 74), fN: 110, fF: 74 },
-      { hip: [100, 176], trunk: -74, chest: -60, head: -48, aN: atHead(-6, -2, 'up'), aF: atHead(-6, -2, 'up'), lN: fk(72, 74), lF: fk(24, 112), fN: 74, fF: 110 },
+      { hip: [100, 176], trunk: -74, chest: -58, head: -46, twist: -34, aN: atHead(-6, -2, 'up', { z: 9, flare: 2 }), aF: atHead(-6, -2, 'up', { z: 9, flare: 2 }), lN: fk(24, 112), lF: fk(72, 74), fN: 110, fF: 74 },
+      { hip: [100, 176], trunk: -74, chest: -58, head: -46, twist: 34, aN: atHead(-6, -2, 'up', { z: 9, flare: 2 }), aF: atHead(-6, -2, 'up', { z: 9, flare: 2 }), lN: fk(72, 74), lF: fk(24, 112), fN: 74, fF: 110 },
     ],
     dur: 480,
     hold: 60,
     hl: ['lowerTrunk', 'upperTrunk'],
   },
   'ex-russian-twist': {
-    view: 'front',
     frames: [twist(1), twist(-1)],
     dur: 650,
+    gear: [{ kind: 'ball', at: 'hands', size: 8 }],
     hl: ['lowerTrunk', 'upperTrunk'],
+    cams: [FRONT_CAM, HIGH_CAM],
   },
   'ex-leg-raise': {
     frames: [
@@ -148,7 +153,10 @@ export const CORE: Record<string, AnimSpec> = {
     hl: ['lowerTrunk', 'thigh'],
   },
   'ex-hanging-knee-raise': {
-    frames: [hanging([174, 182]), hanging([86, 178], -6, 150)],
+    frames: [
+      { ...hanging([174, 182]), aN: ik(100, 18, 'fwd', { z: 25, flare: 0.5 }), aF: ik(100, 18, 'fwd', { z: 25, flare: 0.5 }) },
+      { ...hanging([86, 178], -6, 150), aN: ik(100, 18, 'fwd', { z: 25, flare: 0.5 }), aF: ik(100, 18, 'fwd', { z: 25, flare: 0.5 }) },
+    ],
     scene: pullupBar(100, 14),
     hl: ABS_HIPS,
     noGround: true,
@@ -179,22 +187,26 @@ export const CORE: Record<string, AnimSpec> = {
     hl: ABS,
     thumb: 1,
   },
+  // Cable tower on the near side: hands start at the sternum, press straight out and hold without rotating.
   'ex-pallof-press': {
-    view: 'front',
-    frames: [pallof(fk(170, 60), 0.9, 0.4), pallof(fk(131, 131), 0.35, 0.35)],
-    scene: cableTower(10, 70),
-    gear: [{ kind: 'cable', at: 'hands', from: [16, 70] }],
+    frames: [pallof(12), pallof(50)],
+    hold: [200, 700],
+    scene: cableTower(104, 72, 22, 86),
+    gear: [{ kind: 'cable', at: 'hands', from: [104, 72, 80] }, { kind: 'handle', at: 'hands', size: 4 }],
+    cams: [{ yaw: 40, pitch: 26, label: 'angle' }, FRONT_CAM],
     hl: ['lowerTrunk', 'upperTrunk'],
     thumb: 1,
   },
+  // High pulley on the near side: both hands pull the handle diagonally down across the body to the far knee,
+  // the shoulders rotating with it and the feet pivoting.
   'ex-woodchopper': {
-    view: 'front',
     frames: [
-      { hip: [100, 102], trunk: -8, head: -4, aN: ik(40, 36), aF: ik(44, 38), lN: planted(80), lF: planted(120) },
-      { hip: [100, 102], trunk: 12, head: 6, aN: ik(150, 138), aF: ik(154, 136), lN: planted(80), lF: planted(120) },
+      both({ hip: [100, 103], hz: 4, trunk: 0, twist: -42, head: -6, aN: ik(104, 50, 'down', { wz: 46 }), lN: planted(101, 181, 18) } as Pose),
+      both({ hip: [100, 108], hz: -4, trunk: 18, twist: 40, head: 20, aN: ik(116, 146, 'down', { wz: -34 }), lN: planted(101, 181, 18, 0.3) } as Pose),
     ],
-    scene: cableTower(10, 26),
-    gear: [{ kind: 'cable', at: 'hands', from: [16, 26] }],
+    scene: cableTower(96, 26, 20, 84),
+    gear: [{ kind: 'cable', at: 'hands', from: [96, 26, 78] }, { kind: 'handle', at: 'hands', size: 4 }],
+    cams: [FRONT_CAM, ANGLE_CAM],
     hl: ['lowerTrunk', 'upperTrunk'],
   },
 };

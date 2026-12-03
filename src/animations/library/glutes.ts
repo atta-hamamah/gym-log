@@ -1,28 +1,19 @@
-import { AnimSpec, GROUND, Limb, Pose, Vec } from '../rig';
-import { atHip, bench, both, cableTower, fk, ik, planted, sym } from '../kit';
+import { AnimSpec, FRONT_CAM, HIGH_CAM, Limb, Pose, Vec } from '../rig';
+import { atHip, bench, both, cableTower, fk, fkb, ik, planted } from '../kit';
 import { allFours, hipFromNeck } from './common';
+import { ADDUCTOR, adductor } from './legs';
 
 const GLUTES: AnimSpec['hl'] = ['glutes', 'thigh'];
 
 // Hip thrust: upper back on the bench edge, the body pivots around the shoulders.
 const THRUST_NECK: Vec = [68, 131];
 const thrust = (trunk: number): Pose =>
-  both({ hip: hipFromNeck(THRUST_NECK, trunk), trunk, head: trunk + 32, aN: atHip(13, 6, 'down'), lN: planted(146) } as Pose);
+  both({ hip: hipFromNeck(THRUST_NECK, trunk), trunk, head: trunk + 32, aN: atHip(13, 6, 'down', { z: 24 }), lN: planted(146, 181, 13) } as Pose);
 
 // Glute bridge: shoulders stay on the floor.
 const BRIDGE_NECK: Vec = [54, 176];
 const bridge = (trunk: number, lF?: Limb): Pose =>
-  both({ hip: hipFromNeck(BRIDGE_NECK, trunk), trunk, head: -92, aN: fk(94, 92), lN: planted(138, 181), ...(lF ? { lF } : {}) } as Pose);
-
-
-const seatedFront = (knee: Limb): Pose =>
-  sym({ hip: [100, 128], trunk: 0, aN: fk(196, 176), lN: knee, qN: 0.5 });
-
-const MACHINE_FRONT: AnimSpec['scene'] = [
-  { t: 'p', pts: [[78, 46], [122, 46], [122, 132], [78, 132]], r: 'equipLight' },
-  { t: 'l', a: [100, 140], b: [100, GROUND], w: 5, r: 'equipLight' },
-  { t: 'l', a: [72, 140], b: [128, 140], w: 8, r: 'equip' },
-];
+  both({ hip: hipFromNeck(BRIDGE_NECK, trunk), trunk, head: -92, aN: fkb(94, 92, 10, 10), lN: planted(138, 181, 12), ...(lF ? { lF } : {}) } as Pose);
 
 export const GLUTE_ANIMS: Record<string, AnimSpec> = {
   'ex-hip-thrust': {
@@ -42,10 +33,11 @@ export const GLUTE_ANIMS: Record<string, AnimSpec> = {
     hl: GLUTES,
     thumb: 1,
   },
+  // Facing away from a low pulley: the rope runs back between the legs, the hips drive forward to stand tall.
   'ex-cable-pull-through': {
     frames: [
-      both({ hip: [72, 106], trunk: 70, head: 82, aN: fk(200, 200), lN: planted(98) } as Pose),
-      both({ hip: [96, 100], trunk: -2, aN: fk(168, 168), lN: planted(98) } as Pose),
+      both({ hip: [72, 106], trunk: 70, head: 82, aN: fkb(200, 200, -13, -13), lN: planted(98, 181, 19, 0.4) } as Pose),
+      both({ hip: [96, 100], trunk: -2, aN: fkb(168, 168, -13, -13), lN: planted(98, 181, 19, 0.4) } as Pose),
     ],
     scene: cableTower(12, 170),
     gear: [{ kind: 'cable', at: 'hands', from: [18, 170] }],
@@ -69,11 +61,16 @@ export const GLUTE_ANIMS: Record<string, AnimSpec> = {
     hl: ['glutes'],
     thumb: 1,
   },
+  // Seated with pads on the outside of the knees, pushing the legs apart.
   'ex-hip-abduction': {
-    view: 'front',
-    frames: [seatedFront(ik(86, 176)), seatedFront(ik(58, 170))],
-    scene: MACHINE_FRONT,
-    gear: [{ kind: 'pad', at: 'kN', off: [-6, 0], size: 5 }, { kind: 'pad', at: 'kF', off: [6, 0], size: 5 }],
+    frames: [adductor(4), adductor(40)],
+    scene: ADDUCTOR,
+    gear: [
+      { kind: 'pad', at: 'kF', off: [-4, -1, -5], size: 5.5 }, { kind: 'pad', at: 'kN', off: [-4, -1, 5], size: 5.5 },
+      { kind: 'lever', at: 'kF', off: [-4, -1, -5], from: [100, 148, -4], size: 1 },
+      { kind: 'lever', at: 'kN', off: [-4, -1, 5], from: [100, 148, 4], size: 1 },
+    ],
+    cams: [FRONT_CAM, HIGH_CAM],
     hl: ['glutes', 'thigh'],
     thumb: 1,
   },

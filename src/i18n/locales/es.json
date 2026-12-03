@@ -897,7 +897,14 @@
     "secondaryMuscles": "Músculos secundarios",
     "equipment": "Equipamiento",
     "bodyweight": "Peso corporal (sin equipo)",
-    "level": "Nivel"
+    "level": "Nivel",
+    "views": {
+      "side": "Lateral",
+      "front": "Frontal",
+      "back": "Trasera",
+      "angle": "Ángulo",
+      "top": "Superior"
+    }
   },
   "programContent": {
     "prog-ppl-3": {

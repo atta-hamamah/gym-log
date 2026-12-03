@@ -897,7 +897,14 @@
     "secondaryMuscles": "Secondary muscles",
     "equipment": "Equipment",
     "bodyweight": "Bodyweight (no equipment)",
-    "level": "Level"
+    "level": "Level",
+    "views": {
+      "side": "Side",
+      "front": "Front",
+      "back": "Back",
+      "angle": "Angle",
+      "top": "Top"
+    }
   },
   "programContent": {
     "prog-ppl-3": {
