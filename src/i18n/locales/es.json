@@ -1082,9 +1082,5 @@
         "2": "Instalaste una app de ejercicio y luego… nada. Sinceramente, una leyenda."
       }
     }
-  },
-  "aiTrial": {
-    "reminderTitle": "Tu prueba del Coach IA termina en 2 días",
-    "reminderBody": "Tu suscripción empieza el {{date}}. Para mantenerla, no hagas nada. Para pararla, cancela en Google Play antes de esa fecha."
   }
 }

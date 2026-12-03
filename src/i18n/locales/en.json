@@ -1082,9 +1082,5 @@
         "2": "You installed a workout app and then… didn’t. Honestly, a legend."
       }
     }
-  },
-  "aiTrial": {
-    "reminderTitle": "Your AI Coach trial ends in 2 days",
-    "reminderBody": "Your subscription starts on {{date}}. To keep it, do nothing. To stop it, cancel in Google Play before then."
   }
 }
