@@ -15,8 +15,10 @@
 import { Platform } from 'react-native';
 import Purchases, {
   LOG_LEVEL,
+  PERIOD_UNIT,
   PURCHASES_ERROR_CODE,
   type CustomerInfo,
+  type PurchasesStoreProduct,
 } from 'react-native-purchases';
 
 // ── Configuration ────────────────────────────────────────
@@ -38,9 +40,21 @@ export interface BillingSnapshot {
   /** Subscribed to AI at least once (active or expired), for "Resubscribe" wording. */
   everHadAI: boolean;
   aiExpiresAt: number | null;
+  /** The AI subscription is in its free trial (aiExpiresAt is when the trial ends). */
+  aiInTrial: boolean;
   aiWillRenew: boolean;
   aiBillingIssue: boolean;
   managementURL: string | null;
+}
+
+/** What the store will charge for AI Coach, as shown before buying. */
+export interface AIOffer {
+  /** Localized full price, e.g. "$7.99". */
+  price: string;
+  /** Billing period of the full price. */
+  period: 'month' | 'year' | 'other';
+  /** Length of the free trial this store account can still get, or null. */
+  trialDays: number | null;
 }
 
 export interface BillingPurchaseResult {
@@ -81,6 +95,7 @@ function toSnapshot(info: CustomerInfo, appUserId: string): BillingSnapshot {
     hasAI: ai !== undefined,
     everHadAI: info.entitlements.all[ENTITLEMENT_AI] !== undefined,
     aiExpiresAt: ai?.expirationDateMillis ?? null,
+    aiInTrial: ai?.periodType === 'TRIAL',
     aiWillRenew: ai?.willRenew ?? false,
     aiBillingIssue: !!ai?.billingIssueDetectedAt,
     managementURL: info.managementURL,
@@ -184,6 +199,44 @@ async function purchaseFromOffering(
       return { success: false, alreadyOwned: true, error: error?.message };
     }
     return { success: false, error: error?.message || 'Purchase failed' };
+  }
+}
+
+function periodDays(unit: PERIOD_UNIT, value: number): number | null {
+  switch (unit) {
+    case PERIOD_UNIT.DAY: return value;
+    case PERIOD_UNIT.WEEK: return value * 7;
+    case PERIOD_UNIT.MONTH: return value * 30;
+    case PERIOD_UNIT.YEAR: return value * 365;
+    default: return null;
+  }
+}
+
+function toAIOffer(product: PurchasesStoreProduct): AIOffer {
+  const iso = product.subscriptionPeriod ?? product.defaultOption?.billingPeriod?.iso8601 ?? null;
+  const period = iso === 'P1M' ? 'month' : iso === 'P1Y' ? 'year' : 'other';
+
+  // Google Play: the default option is the best offer this account is eligible
+  // for, so a free phase means the account can still get the trial.
+  const free = product.defaultOption?.freePhase?.billingPeriod;
+  let trialDays = free ? periodDays(free.unit, free.value) : null;
+  // App Store: a free introductory price.
+  if (trialDays === null && product.introPrice && product.introPrice.price === 0) {
+    trialDays = periodDays(product.introPrice.periodUnit as PERIOD_UNIT, product.introPrice.periodNumberOfUnits * product.introPrice.cycles);
+  }
+  return { price: product.priceString, period, trialDays };
+}
+
+/** Price and free trial of the AI subscription, or null if the store can't be reached. */
+export async function getAIOffer(): Promise<AIOffer | null> {
+  if (!isInitialized) return null;
+  try {
+    const offerings = await Purchases.getOfferings();
+    const pkg = offerings.all[OFFERING_AI]?.availablePackages[0];
+    return pkg ? toAIOffer(pkg.product) : null;
+  } catch (e) {
+    console.warn('[Billing] Could not load the AI offer:', e);
+    return null;
   }
 }
 

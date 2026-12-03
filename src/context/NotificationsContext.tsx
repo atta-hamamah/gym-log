@@ -24,6 +24,8 @@ import { renderNudge } from '../notifications/templates';
 import {
   NUDGES_SUPPORTED,
   cancelScheduledNudges,
+  cancelTrialReminder,
+  scheduleTrialReminder,
   deviceTimeZone,
   ensureNudgeChannel,
   getNotificationPermission,
@@ -82,7 +84,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   const { t, i18n } = useTranslation();
   const { workouts, exercises, currentWorkout, loading } = useWorkout();
   const { plan } = usePlan();
-  const { isAISubscriber } = useSubscription();
+  const { isAISubscriber, hasAIEntitlement, aiInTrial, aiWillRenew, aiExpiresAt } = useSubscription();
   const { isSignedIn, userId } = useAccount();
   const { isAuthenticated } = useConvexAuth();
   const convex = useConvex();
@@ -121,6 +123,21 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ── Remind trial users 2 days before their first charge ──
+  // Only while the trial will turn into a paid subscription; cancelled trials need no reminder.
+  const trialEndsAt = hasAIEntitlement && aiInTrial && aiWillRenew ? aiExpiresAt : null;
+  useEffect(() => {
+    if (!NUDGES_SUPPORTED) return;
+    if (trialEndsAt === null) {
+      cancelTrialReminder();
+      return;
+    }
+    const date = new Date(trialEndsAt).toLocaleDateString(i18n.language, { weekday: 'long', month: 'long', day: 'numeric' });
+    scheduleTrialReminder(trialEndsAt, t('aiTrial.reminderTitle'), t('aiTrial.reminderBody', { date })).catch(e =>
+      console.warn('[trial] Could not schedule the reminder:', e),
+    );
+  }, [trialEndsAt, i18n.language, t]);
 
   // Keep the channel name in the app's language.
   useEffect(() => {

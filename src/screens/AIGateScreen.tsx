@@ -13,6 +13,8 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Button } from '../components/Button';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useAIOffer } from '../hooks/useAIOffer';
+import { AIOfferTerms, subscribeLabel } from '../components/AIOfferTerms';
 import { useAccount } from '../services/auth';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
@@ -62,6 +64,7 @@ export const AIGateScreen = ({ navigation }: any) => {
     refreshSubscriptionState,
   } = useSubscription();
   const { isSignedIn, user } = useAccount();
+  const offer = useAIOffer();
   const email = user?.email;
   const { isAuthenticated: convexAuthenticated } = useConvexAuth();
   const profile = useQuery(api.users.me, isAISubscriber && convexAuthenticated ? {} : 'skip');
@@ -531,17 +534,17 @@ export const AIGateScreen = ({ navigation }: any) => {
                     >
                       {subscribing
                         ? t('subscription.processing')
-                        : hasEverSubscribedAI ? t('aiGate.resubscribe') : t('aiGate.subscribe')}
+                        : subscribeLabel(offer, hasEverSubscribedAI ? t('aiGate.resubscribe') : t('aiGate.subscribe'), t)}
                     </Typography>
                   </View>
                 </TouchableOpacity>
               </Animated.View>
 
               <View style={styles.cancelRow}>
-                <Shield color={colors.textMuted} size={12} />
-                <Typography variant="caption" color={colors.textMuted} style={{ marginLeft: 6 }}>
-                  {t('aiGate.cancelAnytime')}
-                </Typography>
+                <Shield color={colors.textMuted} size={12} style={{ marginTop: 2 }} />
+                <View style={{ marginLeft: 6, flexShrink: 1 }}>
+                  <AIOfferTerms offer={offer} color={colors.textMuted} />
+                </View>
               </View>
             </View>
 
@@ -889,8 +892,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   cancelRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
     marginTop: 14,
+    paddingHorizontal: 8,
   },
   errorContainer: {
     marginTop: 12,

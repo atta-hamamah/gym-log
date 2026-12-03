@@ -140,6 +140,30 @@ export async function scheduleNudge(id: string, at: Date, title: string, body: s
   });
 }
 
+/** Identifier of the "your AI Coach trial ends soon" reminder. */
+const TRIAL_REMINDER_ID = 'ai-trial-end';
+/** How long before the trial ends the reminder fires. */
+export const TRIAL_REMINDER_LEAD_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Schedule the trial-ending reminder for trialEndsAt − 2 days, replacing any
+ * earlier one. Does nothing if that moment has already passed.
+ */
+export async function scheduleTrialReminder(trialEndsAt: number, title: string, body: string): Promise<void> {
+  await cancelTrialReminder();
+  const at = trialEndsAt - TRIAL_REMINDER_LEAD_MS;
+  if (at <= Date.now()) return;
+  await Notifications.scheduleNotificationAsync({
+    identifier: TRIAL_REMINDER_ID,
+    content: { title, body, data: { type: 'trialEnd' } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: NUDGE_CHANNEL },
+  });
+}
+
+export async function cancelTrialReminder(): Promise<void> {
+  await Notifications.cancelScheduledNotificationAsync(TRIAL_REMINDER_ID).catch(() => {});
+}
+
 /** Show a notification right away (Settings preview). */
 export async function presentNow(title: string, body: string): Promise<void> {
   await Notifications.scheduleNotificationAsync({

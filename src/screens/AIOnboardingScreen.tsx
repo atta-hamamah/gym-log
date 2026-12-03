@@ -20,6 +20,8 @@ import { api } from '../../convex/_generated/api';
 import { useTranslation } from 'react-i18next';
 import { Check, Brain, Calendar, Users, Sparkles, X, Target, CloudOff, UserCheck } from 'lucide-react-native';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useAIOffer } from '../hooks/useAIOffer';
+import { AIOfferTerms, subscribeLabel } from '../components/AIOfferTerms';
 import { useCloudSync } from '../context/CloudSyncContext';
 import { useTheme } from '../context/ThemeContext';
 import { useWorkout } from '../context/WorkoutContext';
@@ -74,6 +76,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
     purchaseAISubscription,
     refreshSubscriptionState,
   } = useSubscription();
+  const offer = useAIOffer();
   const { cloudSyncActive, ownership, claimLocalData, resolveOwnership, syncNow } = useCloudSync();
 
   // ── Convex ──
@@ -797,12 +800,15 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
         </Typography>
       ) : null}
       <Button
-        title={loading ? t('subscription.processing') : t('aiOnboarding.subscribe')}
+        title={loading ? t('subscription.processing') : subscribeLabel(offer, t('aiOnboarding.subscribe'), t)}
         onPress={handleSubscribe}
         disabled={loading}
         size="large"
         style={{ marginTop: 32, width: '100%' }}
       />
+      <View style={{ marginTop: 10, paddingHorizontal: 8 }}>
+        <AIOfferTerms offer={offer} color={colors.textMuted} />
+      </View>
       <Button
         title={t('common.continue')}
         variant="ghost"

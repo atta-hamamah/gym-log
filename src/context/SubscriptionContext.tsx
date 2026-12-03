@@ -39,6 +39,8 @@ interface SubscriptionContextType {
   /** RevenueCat is identified as the signed-in user (always true when signed out) */
   identityReady: boolean;
   aiExpiresAt: number | null;
+  /** The AI subscription is in its free trial; aiExpiresAt is when the trial ends. */
+  aiInTrial: boolean;
   aiWillRenew: boolean;
   aiBillingIssue: boolean;
   loading: boolean;
@@ -223,6 +225,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         needsAccount: isSuperAdmin ? false : needsAccount,
         identityReady: isSuperAdmin ? true : identityReady,
         aiExpiresAt: snapshot?.aiExpiresAt ?? null,
+        aiInTrial: snapshot?.aiInTrial ?? false,
         aiWillRenew: snapshot?.aiWillRenew ?? false,
         aiBillingIssue: snapshot?.aiBillingIssue ?? false,
         loading,

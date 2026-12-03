@@ -478,7 +478,12 @@
     "retry": "Réessayer",
     "trustAI": "Propulsé par l'IA",
     "trustSecure": "Sécurisé et privé",
-    "trustPremium": "Premium"
+    "trustPremium": "Premium",
+    "startTrial": "Essai gratuit de {{days}} jours",
+    "perMonth": "{{price}}/mois",
+    "perYear": "{{price}}/an",
+    "trialTerms": "{{days}} jours gratuits, puis {{price}}. Annulez à tout moment dans {{store}} avant la fin de l'essai et vous ne paierez rien.",
+    "priceTerms": "{{price}}. Annulez à tout moment dans {{store}}."
   },
   "aiOnboarding": {
     "createAccount": "Créez votre compte",
@@ -806,7 +811,9 @@
     "aiEnds": "Actif jusqu'au {{date}} · ne sera pas renouvelé",
     "aiBillingIssue": "Problème de paiement — mettez à jour votre moyen de paiement dans Google Play pour garder le Coach IA.",
     "freeBadge": "Offre gratuite · toutes les fonctions du carnet",
-    "resubscribeAI": "Se réabonner au Coach IA"
+    "resubscribeAI": "Se réabonner au Coach IA",
+    "aiTrialRenews": "Essai gratuit jusqu'au {{date}}, puis votre abonnement commence",
+    "aiTrialEnds": "L'essai gratuit se termine le {{date}} · vous ne serez pas débité"
   },
   "trainingProfile": {
     "title": "Profil d'entraînement",
@@ -1075,5 +1082,9 @@
         "2": "T'as installé une appli de sport et puis… rien. Franchement, une légende."
       }
     }
+  },
+  "aiTrial": {
+    "reminderTitle": "Votre essai du Coach IA se termine dans 2 jours",
+    "reminderBody": "Votre abonnement commence le {{date}}. Pour le garder, ne faites rien. Pour l'arrêter, annulez dans Google Play avant cette date."
   }
 }

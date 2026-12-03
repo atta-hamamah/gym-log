@@ -44,6 +44,7 @@ export const SettingsScreen = ({ navigation }: any) => {
         needsAccount,
         aiExpiresAt,
         aiWillRenew,
+        aiInTrial,
         aiBillingIssue,
         openManageSubscription,
         restorePurchases,
@@ -396,9 +397,13 @@ export const SettingsScreen = ({ navigation }: any) => {
     const aiStatusLine = aiBillingIssue
         ? t('plan.aiBillingIssue')
         : aiExpiresAt
-            ? (aiWillRenew
-                ? t('plan.aiRenews', { date: formatPlanDate(aiExpiresAt) })
-                : t('plan.aiEnds', { date: formatPlanDate(aiExpiresAt) }))
+            ? (aiInTrial
+                ? (aiWillRenew
+                    ? t('plan.aiTrialRenews', { date: formatPlanDate(aiExpiresAt) })
+                    : t('plan.aiTrialEnds', { date: formatPlanDate(aiExpiresAt) }))
+                : aiWillRenew
+                    ? t('plan.aiRenews', { date: formatPlanDate(aiExpiresAt) })
+                    : t('plan.aiEnds', { date: formatPlanDate(aiExpiresAt) }))
             : null;
 
     const restoreRow = (

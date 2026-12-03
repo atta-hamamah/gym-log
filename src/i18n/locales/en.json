@@ -478,7 +478,12 @@
     "retry": "Retry",
     "trustAI": "AI-Powered",
     "trustSecure": "Secure & Private",
-    "trustPremium": "Premium"
+    "trustPremium": "Premium",
+    "startTrial": "Start {{days}}-day free trial",
+    "perMonth": "{{price}}/month",
+    "perYear": "{{price}}/year",
+    "trialTerms": "{{days}} days free, then {{price}}. Cancel anytime in {{store}} before the trial ends and you won't be charged.",
+    "priceTerms": "{{price}}. Cancel anytime in {{store}}."
   },
   "aiOnboarding": {
     "createAccount": "Create Your Account",
@@ -806,7 +811,9 @@
     "aiEnds": "Active until {{date}} · won't renew",
     "aiBillingIssue": "Payment problem — update your payment method in Google Play to keep AI Coach.",
     "freeBadge": "Free plan · every logging feature",
-    "resubscribeAI": "Resubscribe to AI Coach"
+    "resubscribeAI": "Resubscribe to AI Coach",
+    "aiTrialRenews": "Free trial until {{date}}, then your subscription starts",
+    "aiTrialEnds": "Free trial ends {{date}} · you won't be charged"
   },
   "trainingProfile": {
     "title": "Training profile",
@@ -1075,5 +1082,9 @@
         "2": "You installed a workout app and then… didn’t. Honestly, a legend."
       }
     }
+  },
+  "aiTrial": {
+    "reminderTitle": "Your AI Coach trial ends in 2 days",
+    "reminderBody": "Your subscription starts on {{date}}. To keep it, do nothing. To stop it, cancel in Google Play before then."
   }
 }
