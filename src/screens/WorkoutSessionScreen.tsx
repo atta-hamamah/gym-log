@@ -12,7 +12,7 @@ import { PRCelebration } from '../components/PRCelebration';
 import { borderRadius, spacing, ThemeColors } from '../theme/colors';
 import { Exercise, ExerciseLog, Set as WorkoutSet, TrackingType, WorkoutSession } from '../types';
 import { ExerciseInfoModal } from '../components/ExerciseInfoModal';
-import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Lock, Plus, Calculator, NotebookPen, Unlink } from 'lucide-react-native';
+import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Plus, Calculator, NotebookPen, Unlink } from 'lucide-react-native';
 import { IconButton } from '../components/IconButton';
 import { useTranslation } from 'react-i18next';
 import {
@@ -24,7 +24,6 @@ import {
 import { getExerciseName, EXERCISE_BY_ID } from '../constants/exercises';
 import { useTheme } from '../context/ThemeContext';
 import { useUnits } from '../context/UnitsContext';
-import { useFeatureAccess } from '../hooks/useFeatureAccess';
 import { useRestTimer } from '../context/RestTimerContext';
 
 export const WorkoutSessionScreen = ({ navigation }: any) => {
@@ -32,9 +31,6 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
     const { colors } = useTheme();
     const styles = createStyles(colors);
     const { weightUnit, displayWeight, toMetricWeight } = useUnits();
-    const { canAccess } = useFeatureAccess();
-    const canAccessSupersets = canAccess('supersets');
-    const canAccessRpe = canAccess('rpeTracking');
     const {
         currentWorkout,
         finishWorkout,
@@ -456,7 +452,6 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                                             isLinkMode={isLinkMode}
                                             isSelected={selectedForLink.includes(log.id)}
                                             onUnlink={undefined}
-                                            canAccessRpe={canAccessRpe}
                                         />
                                     </View>
                                 );
@@ -515,7 +510,6 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                                                                 isSelected={selectedForLink.includes(log.id)}
                                                                 onUnlink={() => handleUnlink(log.id)}
                                                                 isLastInGroup={i === groupExercises.length - 1}
-                                                                canAccessRpe={canAccessRpe}
                                                             />
                                                         </View>
                                                     );
@@ -542,14 +536,8 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                         <Button
                             title={t('superset.linkExercises')}
                             variant="outline"
-                            icon={c => (canAccessSupersets ? <Link2 color={c} size={16} /> : <Lock color={c} size={15} />)}
-                            onPress={() => {
-                                if (!canAccessSupersets) {
-                                    navigation.navigate('Paywall');
-                                    return;
-                                }
-                                handleToggleLinkMode();
-                            }}
+                            icon={c => <Link2 color={c} size={16} />}
+                            onPress={handleToggleLinkMode}
                         />
                     )}
                 </View>
@@ -698,7 +686,6 @@ const ExerciseCard = ({
     isSelected,
     onUnlink,
     isLastInGroup,
-    canAccessRpe = true,
 }: {
     log: ExerciseLog;
     index: number;
@@ -710,7 +697,6 @@ const ExerciseCard = ({
     isSelected: boolean;
     onUnlink: (() => void) | undefined;
     isLastInGroup?: boolean;
-    canAccessRpe?: boolean;
 }) => {
     const { t } = useTranslation();
     const { colors } = useTheme();
@@ -1031,7 +1017,6 @@ const ExerciseCard = ({
                 )}
 
                 {/* RPE Button */}
-                {canAccessRpe ? (
                 <TouchableOpacity
                     onPress={() => setShowRpeSelector(!showRpeSelector)}
                     style={[
@@ -1049,11 +1034,6 @@ const ExerciseCard = ({
                         {rpe !== null ? rpe : 'RPE'}
                     </Typography>
                 </TouchableOpacity>
-                ) : (
-                <View style={[styles.rpeInputBtn, { opacity: 0.5 }]}>
-                    <Lock color={colors.textMuted} size={14} />
-                </View>
-                )}
 
                 <TouchableOpacity
                     onPress={handleAddSet}

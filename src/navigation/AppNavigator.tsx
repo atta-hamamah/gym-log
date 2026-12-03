@@ -12,7 +12,6 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { WorkoutDetailsScreen } from '../screens/WorkoutDetailsScreen';
 import { ProgramsScreen } from '../screens/ProgramsScreen';
 import { ProgramDetailScreen } from '../screens/ProgramDetailScreen';
-import { PaywallScreen } from '../screens/PaywallScreen';
 import { AIGateScreen } from '../screens/AIGateScreen';
 import { AIOnboardingScreen } from '../screens/AIOnboardingScreen';
 import { AIChatScreen } from '../screens/AIChatScreen';
@@ -158,7 +157,7 @@ const LoadingScreen = () => {
 export const AppNavigator = () => {
     const { colors, isDark } = useTheme();
     const { t } = useTranslation();
-    const { tier, loading } = useSubscription();
+    const { loading } = useSubscription();
     // The rest timer pill shows everywhere except the workout screen (it has its own timer).
     const [routeName, setRouteName] = useState<string | undefined>();
     const trackRoute = () => setRouteName(navigationRef.getCurrentRoute()?.name);
@@ -186,7 +185,7 @@ export const AppNavigator = () => {
     }
 
 
-    // Normal app flow — app is always accessible, features are gated per tier
+    // Normal app flow — everything is free except the AI features
     return (
         <NavigationContainer ref={navigationRef} theme={appTheme} onReady={trackRoute} onStateChange={trackRoute}>
             <Stack.Navigator
@@ -265,14 +264,6 @@ export const AppNavigator = () => {
                     name="PlanBuilder"
                     component={PlanBuilderScreen}
                     options={{ presentation: 'card', headerShown: false, animation: 'slide_from_right' }}
-                />
-                <Stack.Screen
-                    name="Paywall"
-                    component={PaywallScreen}
-                    options={{
-                        presentation: 'modal',
-                        animation: 'slide_from_bottom',
-                    }}
                 />
                 <Stack.Screen
                     name="AIOnboarding"

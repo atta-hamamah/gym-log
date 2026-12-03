@@ -427,40 +427,11 @@
   },
   "subscription": {
     "statusTitle": "Suscripción",
-    "trialBanner": "{{days}} días restantes de prueba gratuita",
-    "proTrialBanner": "{{days}} días de Pro restantes",
-    "proTrialHint": "¡Disfrutando todas las funciones gratis!",
-    "upgradeProBanner": "Mejorar a Pro",
-    "upgradeProHint": "Desbloquea todas las funciones — $4.99 una vez",
-    "tapToUnlock": "Toca para desbloquear premium",
-    "trialExpired": "Tu prueba gratuita ha terminado",
-    "unlockForever": "Desbloquear para siempre",
-    "restorePurchase": "Restaurar compra",
-    "premiumActive": "Pro — Acceso de por vida",
-    "premiumTagline": "Pro desbloqueado • Acceso de por vida",
-    "oneTimePayment": "Pago único. Sin suscripciones.",
-    "everythingYouNeed": "Todo lo que necesitas",
     "processing": "Procesando...",
-    "purchaseError": "Error en la compra",
     "noRestoreFound": "No se encontró compra",
     "noRestoreFoundMessage": "No se encontró ninguna compra previa en esta cuenta.",
     "restored": "Restaurada",
-    "restoredMessage": "¡Tu compra ha sido restaurada!",
-    "features": {
-      "tracking": "Seguimiento de rutinas ilimitado",
-      "programs": "Todos los programas de entrenamiento",
-      "progress": "Análisis completo de progreso",
-      "pr": "Detección y celebración de RPs",
-      "export": "Exportar datos CSV",
-      "noLimits": "Sin límites, sin anuncios — Para siempre"
-    }
-  },
-  "proGate": {
-    "unlockPro": "Desbloquear con Pro",
-    "proFeature": "Función Pro",
-    "upgradeMessage": "Mejora a Pro para desbloquear esta función — pago único",
-    "upgrade": "Mejorar a Pro",
-    "badge": "Pro"
+    "restoredMessage": "¡Tu compra ha sido restaurada!"
   },
   "aiGate": {
     "title": "Conoce a tu Coach IA",
@@ -543,7 +514,6 @@
     "linkErrorDesc": "Revisa tu conexión a internet e inténtalo de nuevo. Tus entrenamientos están a salvo en este dispositivo.",
     "inactiveTitle": "Has iniciado sesión",
     "inactiveDesc": "El Coach IA no está activo en esta cuenta. Tus entrenamientos se quedan en este dispositivo.",
-    "inactiveLifetime": "Tus funciones Pro siguen desbloqueadas de por vida.",
     "inactiveCloudNote": "Suscríbete para usar el Coach IA y sincronizar con tu copia en la nube.",
     "subscribe": "Suscribirse al Coach IA",
     "syncError": "La sincronización no terminó. Tus datos están a salvo en este dispositivo.",
@@ -598,7 +568,7 @@
     "dataCleared": "Datos eliminados",
     "dataClearedMessage": "Todos los datos han sido eliminados.",
     "version": "RepAI v1.0.0",
-    "tagline": "Sin anuncios • Pago único • Acceso de por vida",
+    "tagline": "Sin anuncios • Gratis para siempre",
     "language": "Idioma",
     "languageDescription": "Elige tu idioma preferido",
     "theme": "Tema",
@@ -835,7 +805,7 @@
     "aiRenews": "Se renueva el {{date}}",
     "aiEnds": "Activo hasta el {{date}} · no se renovará",
     "aiBillingIssue": "Problema con el pago: actualiza tu método de pago en Google Play para mantener el Coach IA.",
-    "proFromAI": "Incluido de por vida con tu suscripción al Coach IA.",
+    "freeBadge": "Plan gratis · todas las funciones de registro",
     "resubscribeAI": "Volver a suscribirse al Coach IA"
   },
   "trainingProfile": {

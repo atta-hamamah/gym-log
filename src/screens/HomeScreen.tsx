@@ -6,7 +6,7 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { StatTile } from '../components/StatTile';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
-import { TrialBanner } from '../components/TrialBanner';
+import { NeedsAccountBanner } from '../components/NeedsAccountBanner';
 import { PlanHomeCard } from '../components/PlanHomeCard';
 import { useWorkout } from '../context/WorkoutContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -27,7 +27,7 @@ export const HomeScreen = ({ navigation }: any) => {
     const styles = createStyles(colors);
     const { weightUnit, displayWeight } = useUnits();
     const { currentWorkout, startWorkout, workouts } = useWorkout();
-    const { tier, isAISubscriber } = useSubscription();
+    const { isAISubscriber } = useSubscription();
     const { isSignedIn } = useAccount();
     const [nameModalVisible, setNameModalVisible] = useState(false);
     const [workoutName, setWorkoutName] = useState('');
@@ -91,10 +91,7 @@ export const HomeScreen = ({ navigation }: any) => {
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
                 <ScreenHeader title={t('home.title')} subtitle={t('home.subtitle')} />
 
-                {/* Trial / Upgrade Banner */}
-                {(tier === 'pro_trial' || tier === 'free') && (
-                    <TrialBanner onPress={() => navigation.navigate('Paywall')} />
-                )}
+                <NeedsAccountBanner />
 
                 {/* Hero Card */}
                 <Card style={styles.heroCard}>

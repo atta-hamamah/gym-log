@@ -427,40 +427,11 @@
   },
   "subscription": {
     "statusTitle": "Subscription",
-    "trialBanner": "{{days}} days left in your free trial",
-    "proTrialBanner": "{{days}} days of Pro remaining",
-    "proTrialHint": "Enjoying all features for free!",
-    "upgradeProBanner": "Upgrade to Pro",
-    "upgradeProHint": "Unlock all features — one-time $4.99",
-    "tapToUnlock": "Tap to unlock premium",
-    "trialExpired": "Your free trial has ended",
-    "unlockForever": "Unlock Forever",
-    "restorePurchase": "Restore Purchase",
-    "premiumActive": "Pro — Lifetime Access",
-    "premiumTagline": "Pro unlocked • Lifetime access",
-    "oneTimePayment": "One-time payment. No subscriptions.",
-    "everythingYouNeed": "Everything you need",
     "processing": "Processing...",
-    "purchaseError": "Purchase Failed",
     "noRestoreFound": "No Purchase Found",
     "noRestoreFoundMessage": "No previous purchase was found on this account.",
     "restored": "Restored",
-    "restoredMessage": "Your purchase has been restored!",
-    "features": {
-      "tracking": "Unlimited Workout Tracking",
-      "programs": "All Training Programs",
-      "progress": "Full Progress Analytics",
-      "pr": "PR Detection & Celebrations",
-      "export": "CSV Data Export",
-      "noLimits": "No Limits, No Ads — Forever"
-    }
-  },
-  "proGate": {
-    "unlockPro": "Unlock with Pro",
-    "proFeature": "Pro Feature",
-    "upgradeMessage": "Upgrade to Pro to unlock this feature — one-time payment",
-    "upgrade": "Upgrade to Pro",
-    "badge": "Pro"
+    "restoredMessage": "Your purchase has been restored!"
   },
   "aiGate": {
     "title": "Meet Your AI Coach",
@@ -543,7 +514,6 @@
     "linkErrorDesc": "Check your internet connection and try again. Your workouts are safe on this device.",
     "inactiveTitle": "You're Signed In",
     "inactiveDesc": "AI Coach isn't active on this account. Your workouts stay on this device.",
-    "inactiveLifetime": "Your Pro features stay unlocked for life.",
     "inactiveCloudNote": "Subscribe to use AI Coach and sync with your cloud backup.",
     "subscribe": "Subscribe to AI Coach",
     "syncError": "Sync didn't finish. Your data is safe on this device.",
@@ -598,7 +568,7 @@
     "dataCleared": "Data Cleared",
     "dataClearedMessage": "All data has been removed.",
     "version": "RepAI v1.0.0",
-    "tagline": "No ads • One time payment • Lifetime access",
+    "tagline": "No ads • Free forever",
     "language": "Language",
     "languageDescription": "Choose your preferred language",
     "theme": "Theme",
@@ -835,7 +805,7 @@
     "aiRenews": "Renews on {{date}}",
     "aiEnds": "Active until {{date}} · won't renew",
     "aiBillingIssue": "Payment problem — update your payment method in Google Play to keep AI Coach.",
-    "proFromAI": "Included for life with your AI Coach subscription.",
+    "freeBadge": "Free plan · every logging feature",
     "resubscribeAI": "Resubscribe to AI Coach"
   },
   "trainingProfile": {

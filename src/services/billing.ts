@@ -4,12 +4,8 @@
  * This is the ONLY file that touches RevenueCat directly.
  * All other code interacts with billing through this service.
  *
- * Two products:
- *  - "RepAI Pro"  → one-time purchase, full local features forever
- *  - "RepAI AI"   → monthly subscription, AI coach + cloud sync
- *
- * Anyone who has ever subscribed to AI also keeps Pro forever. RevenueCat
- * remembers expired entitlements, so this follows the account across devices.
+ * One product: "RepAI AI", the subscription for the AI coach + cloud sync.
+ * Everything else in the app is free.
  *
  * Identity: the RevenueCat app user ID mirrors the account user ID while signed
  * in, and is anonymous while signed out. Purchases made while anonymous are
@@ -25,34 +21,21 @@ import Purchases, {
 
 // ── Configuration ────────────────────────────────────────
 const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
-const ENTITLEMENT_PRO = 'RepAI Pro';
 const ENTITLEMENT_AI  = 'RepAI AI';
 
 // Offering identifiers — must match what's configured in RevenueCat dashboard
-const OFFERING_PRO = 'pro_lifetime';
 const OFFERING_AI  = 'ai_monthly';
 
 const ANONYMOUS_PREFIX = '$RCAnonymousID:';
 
 // ── Types ────────────────────────────────────────────────
-export interface BillingProduct {
-  productId: string;
-  title: string;
-  description: string;
-  price: string;
-  localizedPrice: string;
-  currency: string;
-}
-
 /** Everything the app needs to know about the current store customer. */
 export interface BillingSnapshot {
   appUserId: string;
   isAnonymous: boolean;
-  /** Bought the one-time Pro unlock. */
-  hasProPurchase: boolean;
   /** AI subscription is currently active. */
   hasAI: boolean;
-  /** Subscribed to AI at least once (active or expired) → lifetime Pro. */
+  /** Subscribed to AI at least once (active or expired), for "Resubscribe" wording. */
   everHadAI: boolean;
   aiExpiresAt: number | null;
   aiWillRenew: boolean;
@@ -95,7 +78,6 @@ function toSnapshot(info: CustomerInfo, appUserId: string): BillingSnapshot {
   return {
     appUserId,
     isAnonymous: appUserId.startsWith(ANONYMOUS_PREFIX),
-    hasProPurchase: info.entitlements.active[ENTITLEMENT_PRO] !== undefined,
     hasAI: ai !== undefined,
     everHadAI: info.entitlements.all[ENTITLEMENT_AI] !== undefined,
     aiExpiresAt: ai?.expirationDateMillis ?? null,
@@ -205,11 +187,6 @@ async function purchaseFromOffering(
   }
 }
 
-/** Buy the one-time Pro unlock (first package of the 'pro_lifetime' offering). */
-export function purchaseProPackage(): Promise<BillingPurchaseResult> {
-  return purchaseFromOffering(OFFERING_PRO, ENTITLEMENT_PRO);
-}
-
 /** Buy the AI subscription (first package of the 'ai_monthly' offering). */
 export function purchaseAIPackage(): Promise<BillingPurchaseResult> {
   return purchaseFromOffering(OFFERING_AI, ENTITLEMENT_AI);
@@ -233,28 +210,4 @@ export function getManagementURL(snapshot: BillingSnapshot | null): string {
   return Platform.OS === 'ios'
     ? 'https://apps.apple.com/account/subscriptions'
     : 'https://play.google.com/store/account/subscriptions';
-}
-
-/**
- * Get current offerings (products) from RevenueCat.
- */
-export async function getStoreProducts(): Promise<BillingProduct[]> {
-  try {
-    const offerings = await Purchases.getOfferings();
-    // Force it to read from the Pro offering, not the 'current/default' one
-    const proOffering = offerings.all[OFFERING_PRO];
-    if (!proOffering) return [];
-
-    return proOffering.availablePackages.map((pkg) => ({
-      productId: pkg.product.identifier,
-      title: pkg.product.title,
-      description: pkg.product.description,
-      price: pkg.product.priceString,
-      localizedPrice: pkg.product.priceString,
-      currency: pkg.product.currencyCode,
-    }));
-  } catch (error) {
-    console.warn('[Billing] Failed to get products:', error);
-    return [];
-  }
 }

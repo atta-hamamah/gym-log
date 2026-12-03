@@ -9,17 +9,12 @@ import {
   logInBillingUser,
   logOutBillingUser,
   addBillingListener,
-  purchaseProPackage,
   purchaseAIPackage,
   restoreBillingPurchases,
   getManagementURL,
   type BillingSnapshot,
 } from '../services/billing';
 import { SubscriptionTier } from '../types';
-
-// ── Constants ────────────────────────────────────────────
-export const TRIAL_DURATION_DAYS = 14;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface PurchaseResult {
   success: boolean;
@@ -31,12 +26,8 @@ export interface PurchaseResult {
 
 // ── Context Type ─────────────────────────────────────────
 interface SubscriptionContextType {
-  /** Highest usable tier */
+  /** Everything except AI is free, so the only paid tier is the AI subscription. */
   tier: SubscriptionTier;
-  /** Basic (Pro) features unlocked: trial, Pro purchase, or AI subscriber (current or past) */
-  isPro: boolean;
-  /** Pro is unlocked forever: bought Pro, or subscribed to AI at least once */
-  hasLifetimePro: boolean;
   /** Has subscribed to AI at least once (used for "Resubscribe" wording) */
   hasEverSubscribedAI: boolean;
   /** The store reports an active AI subscription (it may not be linked to an account yet) */
@@ -50,19 +41,14 @@ interface SubscriptionContextType {
   aiExpiresAt: number | null;
   aiWillRenew: boolean;
   aiBillingIssue: boolean;
-  /** Whether the user is in the 14-day Pro trial period */
-  isProTrial: boolean;
-  trialDaysRemaining: number;
   loading: boolean;
 
-  /** Purchase the one-time Pro unlock */
-  purchasePro: () => Promise<PurchaseResult>;
   /** Purchase the AI monthly subscription */
   purchaseAISubscription: () => Promise<PurchaseResult>;
   /** Open the store's subscription management page (for cancel) */
   openManageSubscription: () => Promise<void>;
   /** Restore all purchases owned by the device's store account */
-  restorePurchases: () => Promise<{ success: boolean; restoredPro: boolean; restoredAI: boolean }>;
+  restorePurchases: () => Promise<{ success: boolean; restoredAI: boolean }>;
   /** Re-align RevenueCat with the signed-in user and refresh entitlements */
   refreshSubscriptionState: () => Promise<void>;
   /** Forget device-level entitlements (after the account was deleted) */
@@ -71,13 +57,6 @@ interface SubscriptionContextType {
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(undefined);
 
-// ── Helper: Calculate trial days remaining ───────────────
-function calculateTrialDaysRemaining(firstOpenDate: number): number {
-  const elapsed = Date.now() - firstOpenDate;
-  const daysElapsed = Math.floor(elapsed / MS_PER_DAY);
-  return Math.max(0, TRIAL_DURATION_DAYS - daysElapsed);
-}
-
 // ── Provider ─────────────────────────────────────────────
 export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isLoaded: authLoaded, isSignedIn, userId, user } = useAccount();
@@ -85,7 +64,6 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [snapshot, setSnapshot] = useState<BillingSnapshot | null>(null);
   const [cache, setCache] = useState<BillingCache | null>(null);
   const cacheRef = useRef<BillingCache | null>(null);
-  const [firstOpenDate, setFirstOpenDate] = useState<number | null>(null);
   const [billingReady, setBillingReady] = useState(false);
   const [loading, setLoading] = useState(true);
   const appState = useRef(AppState.currentState);
@@ -104,8 +82,6 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const applySnapshot = useCallback((next: BillingSnapshot) => {
     const updated: BillingCache = {
-      lifetimePro:
-        (cacheRef.current?.lifetimePro ?? false) || next.hasProPurchase || next.everHadAI || next.hasAI,
       hasAI: next.hasAI,
       aiExpiresAt: next.aiExpiresAt,
       appUserId: next.appUserId,
@@ -144,14 +120,8 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     let mounted = true;
 
     const init = async () => {
-      let first = await StorageService.getFirstOpenDate();
-      if (first === null) {
-        first = Date.now();
-        await StorageService.setFirstOpenDate(first);
-      }
       const cached = await StorageService.getBillingCache();
       if (!mounted) return;
-      setFirstOpenDate(first);
       cacheRef.current = cached;
       setCache(cached);
 
@@ -191,15 +161,8 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [syncBilling]);
 
   // ── Purchases ───────────────────────────────────────
-  const purchasePro = useCallback(async (): Promise<PurchaseResult> => {
-    await syncBilling(); // make sure the purchase lands on the right account
-    const { snapshot: next, ...result } = await enqueue(() => purchaseProPackage());
-    if (next) applySnapshot(next);
-    return result;
-  }, [syncBilling, enqueue, applySnapshot]);
-
   const purchaseAISubscription = useCallback(async (): Promise<PurchaseResult> => {
-    await syncBilling();
+    await syncBilling(); // make sure the purchase lands on the right account
     const { snapshot: next, ...result } = await enqueue(() => purchaseAIPackage());
     if (next) applySnapshot(next);
     return result;
@@ -212,12 +175,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       applySnapshot(next);
       return {
         success: true,
-        restoredPro: next.hasProPurchase || next.everHadAI,
         restoredAI: next.hasAI,
       };
     } catch (error) {
       console.warn('[Subscription] Restore failed:', error);
-      return { success: false, restoredPro: false, restoredAI: false };
+      return { success: false, restoredAI: false };
     }
   }, [syncBilling, enqueue, applySnapshot]);
 
@@ -244,23 +206,10 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const identityReady = !isSignedIn || billingUserId === userId;
 
   const hasEverSubscribedAI = !!snapshot?.everHadAI || hasAIEntitlement;
-  const hasLifetimePro =
-    !!cache?.lifetimePro || !!snapshot?.hasProPurchase || hasEverSubscribedAI;
   const isAISubscriber = hasAIEntitlement && !!isSignedIn && identityReady;
   const needsAccount = hasAIEntitlement && authLoaded && !isSignedIn;
 
-  const trialDaysRemaining = firstOpenDate !== null
-    ? calculateTrialDaysRemaining(firstOpenDate)
-    : TRIAL_DURATION_DAYS;
-  const isProTrial = !hasLifetimePro && trialDaysRemaining > 0;
-  const isPro = hasLifetimePro || isProTrial;
-  const tier: SubscriptionTier = isAISubscriber
-    ? 'ai_subscriber'
-    : hasLifetimePro
-      ? 'pro'
-      : isProTrial
-        ? 'pro_trial'
-        : 'free';
+  const tier: SubscriptionTier = isAISubscriber ? 'ai_subscriber' : 'free';
 
   const isSuperAdmin = user?.email === 'super@admin.com';
 
@@ -268,8 +217,6 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     <SubscriptionContext.Provider
       value={{
         tier: isSuperAdmin ? 'ai_subscriber' : tier,
-        isPro: isSuperAdmin ? true : isPro,
-        hasLifetimePro: isSuperAdmin ? true : hasLifetimePro,
         hasEverSubscribedAI: isSuperAdmin ? true : hasEverSubscribedAI,
         hasAIEntitlement: isSuperAdmin ? true : hasAIEntitlement,
         isAISubscriber: isSuperAdmin ? true : isAISubscriber,
@@ -278,10 +225,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         aiExpiresAt: snapshot?.aiExpiresAt ?? null,
         aiWillRenew: snapshot?.aiWillRenew ?? false,
         aiBillingIssue: snapshot?.aiBillingIssue ?? false,
-        isProTrial: isSuperAdmin ? false : isProTrial,
-        trialDaysRemaining: isSuperAdmin ? 0 : trialDaysRemaining,
         loading,
-        purchasePro,
         purchaseAISubscription,
         openManageSubscription,
         restorePurchases,

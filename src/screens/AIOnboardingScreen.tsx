@@ -70,7 +70,6 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
   // ── Subscription & sync ──
   const {
     hasAIEntitlement,
-    hasLifetimePro,
     identityReady,
     purchaseAISubscription,
     refreshSubscriptionState,
@@ -789,11 +788,6 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
       <Typography variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 8 }}>
         {t('aiOnboarding.inactiveDesc')}
       </Typography>
-      {hasLifetimePro && (
-        <Typography variant="bodySmall" color={colors.success} align="center" style={{ marginTop: 8 }}>
-          {t('aiOnboarding.inactiveLifetime')}
-        </Typography>
-      )}
       <Typography variant="caption" color={colors.textMuted} align="center" style={{ marginTop: 8 }}>
         {t('aiOnboarding.inactiveCloudNote')}
       </Typography>

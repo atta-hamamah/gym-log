@@ -4,7 +4,6 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { ProFeatureGate } from '../components/ProFeatureGate';
 import { useWorkout } from '../context/WorkoutContext';
 import { borderRadius, ThemeColors } from '../theme/colors';
 import { format } from 'date-fns';
@@ -12,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { LANGUAGE_LABELS, SupportedLanguage, isRTL, saveLanguagePreference } from '../i18n';
 import * as Updates from 'expo-updates';
 import { ConfirmationModal } from '../components/ConfirmationModal';
-import { useSubscription, TRIAL_DURATION_DAYS } from '../context/SubscriptionContext';
+import { useSubscription } from '../context/SubscriptionContext';
 import { useCloudSync, SUBSCRIPTION_NOT_VERIFIED } from '../context/CloudSyncContext';
 import { BodyMeasurement, MeasurementKey, TrainingProfile } from '../types';
 import { TrainingProfileForm, trainingProfileArgs, trainingProfileOf } from '../components/TrainingProfileForm';
@@ -20,7 +19,7 @@ import { generateId } from '../utils/generateId';
 import { useAccount } from '../services/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { Crown, Sparkles, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell } from 'lucide-react-native';
+import { Check, Sparkles, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell } from 'lucide-react-native';
 import { ForwardChevron } from '../components/DirectionalIcons';
 import { formatDate } from '../utils/dates';
 import { ListGroup, ListRow } from '../components/ListRow';
@@ -40,17 +39,12 @@ export const SettingsScreen = ({ navigation }: any) => {
     const { unitSystem, setUnitSystem, weightUnit, lengthUnit, displayWeight, displayLength, toMetricWeight, toMetricLength } = useUnits();
     const { updateUserStats, userStats, workouts, bodyMeasurements, addBodyMeasurement, clearAllData, cancelWorkout } = useWorkout();
     const {
-        tier,
-        isPro,
         isAISubscriber,
-        hasLifetimePro,
         hasEverSubscribedAI,
         needsAccount,
         aiExpiresAt,
         aiWillRenew,
         aiBillingIssue,
-        trialDaysRemaining,
-        purchasePro,
         openManageSubscription,
         restorePurchases,
     } = useSubscription();
@@ -281,7 +275,7 @@ export const SettingsScreen = ({ navigation }: any) => {
         setRestoring(true);
         const result = await restorePurchases();
         setRestoring(false);
-        if (!result.success || (!result.restoredPro && !result.restoredAI)) {
+        if (!result.success || !result.restoredAI) {
             showModal(t('subscription.noRestoreFound'), t('subscription.noRestoreFoundMessage'), undefined, 'primary');
         } else {
             showModal(t('subscription.restored'), t('subscription.restoredMessage'), undefined, 'success');
@@ -397,13 +391,6 @@ export const SettingsScreen = ({ navigation }: any) => {
         { key: 'thighs', label: t('measurements.thighs'), state: mThighs, setter: setMThighs },
         { key: 'calves', label: t('measurements.calves'), state: mCalves, setter: setMCalves },
     ];
-
-    const handlePurchasePro = async () => {
-        const result = await purchasePro();
-        if (!result.success && !result.cancelled) {
-            showModal(t('subscription.purchaseError'), result.error || '', undefined, 'danger');
-        }
-    };
 
     const formatPlanDate = (ms: number) => formatDate(ms, 'MMM d, yyyy');
     const aiStatusLine = aiBillingIssue
@@ -543,63 +530,25 @@ export const SettingsScreen = ({ navigation }: any) => {
             );
         }
 
-        if (hasLifetimePro) {
-            // ── Pro forever: one-time purchase, or included with a past AI subscription ──
-            return (
-                <>
-                    <Card style={styles.planCard}>
-                        {planBadge('success', <Crown color={colors.success} size={15} />, t('subscription.premiumActive'))}
-                        {hasEverSubscribedAI && (
-                            <Typography variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 12 }}>
-                                {t('plan.proFromAI')}
-                            </Typography>
-                        )}
-                        {/* Upsell to AI */}
-                        <TouchableOpacity style={styles.upgradeRow} onPress={() => navigation.navigate('AI')} activeOpacity={0.75}>
-                            <View style={styles.upgradeIcon}>
-                                <Sparkles color={colors.secondary} size={18} />
-                            </View>
-                            <View style={{ flex: 1 }}>
-                                <Typography variant="body" bold>
-                                    {hasEverSubscribedAI ? t('plan.resubscribeAI') : t('settings.upgradeToAI')}
-                                </Typography>
-                                <Typography variant="caption" color={colors.textSecondary}>
-                                    {t('settings.upgradeToAIDesc')}
-                                </Typography>
-                            </View>
-                            <ForwardChevron color={colors.secondary} size={18} />
-                        </TouchableOpacity>
-                    </Card>
-                    <ListGroup>{restoreRow}</ListGroup>
-                </>
-            );
-        }
-
-        // ── Pro Trial / Free ──
+        // ── Free: every logging feature is free; offer AI Coach ──
         return (
             <>
                 <Card style={styles.planCard}>
-                    <Typography variant="h3">{t('subscription.statusTitle')}</Typography>
-                    {tier === 'pro_trial' ? (
-                        <View>
-                            <Typography variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 4, marginBottom: 12 }}>
-                                {t('subscription.proTrialBanner', { days: trialDaysRemaining, defaultValue: '{{days}} days of Pro remaining' })}
-                            </Typography>
-                            <View style={styles.trialProgressBar}>
-                                <View style={[styles.trialProgressFill, { width: `${(trialDaysRemaining / TRIAL_DURATION_DAYS) * 100}%` }]} />
-                            </View>
+                    {planBadge('success', <Check color={colors.success} size={15} />, t('plan.freeBadge'))}
+                    <TouchableOpacity style={styles.upgradeRow} onPress={() => navigation.navigate('AI')} activeOpacity={0.75}>
+                        <View style={styles.upgradeIcon}>
+                            <Sparkles color={colors.secondary} size={18} />
                         </View>
-                    ) : (
-                        <Typography variant="bodySmall" color={colors.error} style={{ marginTop: 4 }}>
-                            {t('subscription.trialExpired')}
-                        </Typography>
-                    )}
-                    <Button
-                        title={t('subscription.unlockForever')}
-                        onPress={handlePurchasePro}
-                        icon={c => <Crown color={c} size={17} />}
-                        style={{ marginTop: 16 }}
-                    />
+                        <View style={{ flex: 1 }}>
+                            <Typography variant="body" bold>
+                                {hasEverSubscribedAI ? t('plan.resubscribeAI') : t('settings.upgradeToAI')}
+                            </Typography>
+                            <Typography variant="caption" color={colors.textSecondary}>
+                                {t('settings.upgradeToAIDesc')}
+                            </Typography>
+                        </View>
+                        <ForwardChevron color={colors.secondary} size={18} />
+                    </TouchableOpacity>
                 </Card>
                 <ListGroup>{restoreRow}</ListGroup>
             </>
@@ -901,7 +850,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                             <Button title={t('settings.saveStats')} onPress={handleSaveStats} variant="secondary" style={{ marginTop: 12 }} />
                         </View>
                     )}
-                    <ProFeatureGate feature="bodyMeasurements">
+                    <>
                         <ListRow
                             title={t('measurements.title')}
                             subtitle={t('measurements.subtitle')}
@@ -997,7 +946,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                                 })()}
                             </View>
                         )}
-                    </ProFeatureGate>
+                    </>
                 </ListGroup>
 
                 {/* Lifetime Stats */}
@@ -1022,14 +971,14 @@ export const SettingsScreen = ({ navigation }: any) => {
 
                 {/* Data Management */}
                 <ListGroup title={t('settings.dataManagement')} footer={t('settings.dataManagementDescription')}>
-                    <ProFeatureGate feature="csvExport">
+                    <>
                         <ListRow
                             title={t('settings.exportCSV')}
                             icon={c => <Download color={c} size={17} />}
                             onPress={handleExportCSV}
                             showChevron={false}
                         />
-                    </ProFeatureGate>
+                    </>
                     <ListRow
                         title={t('settings.clearAllData')}
                         icon={c => <Trash2 color={c} size={17} />}
@@ -1051,12 +1000,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                         {t('settings.version')}
                     </Typography>
                     <Typography variant="caption" color={colors.textMuted} align="center" style={{ marginTop: 2 }}>
-                        {isAISubscriber
-                            ? t('settings.aiTagline')
-                            : isPro
-                                ? t('subscription.premiumTagline')
-                                : t('settings.tagline')
-                        }
+                        {isAISubscriber ? t('settings.aiTagline') : t('settings.tagline')}
                     </Typography>
                 </View>
             </ScrollView>
@@ -1182,17 +1126,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         backgroundColor: colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    trialProgressBar: {
-        height: 6,
-        backgroundColor: colors.surfaceLight,
-        borderRadius: 3,
-        overflow: 'hidden',
-    },
-    trialProgressFill: {
-        height: '100%',
-        backgroundColor: colors.primary,
-        borderRadius: 3,
     },
     accountRow: {
         flexDirection: 'row',

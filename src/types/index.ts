@@ -178,7 +178,7 @@ export interface DetectedPR {
 // ──────────────────────────────────────────────────────
 
 // ── Subscription ─────────────────────────────────────────
-export type SubscriptionTier = 'pro_trial' | 'free' | 'pro' | 'ai_subscriber';
+export type SubscriptionTier = 'free' | 'ai_subscriber';
 // ──────────────────────────────────────────────────────────
 
 // ── AI Workout Generation ────────────────────────────────
@@ -318,7 +318,6 @@ export type RootStackParamList = {
   TrainingPlan: undefined;
   PlanSession: { week: number; sessionId: string };
   PlanBuilder: undefined;
-  Paywall: undefined;
   AIOnboarding: { mode?: 'signin' | 'signup' } | undefined;
   WorkoutAura: {
     workoutId?: string;

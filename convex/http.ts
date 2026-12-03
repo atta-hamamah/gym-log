@@ -75,7 +75,7 @@ function corsHeaders(request: Request): Record<string, string> {
   const origin = request.headers.get("Origin") ?? "";
   const allowed = (process.env.WAITLIST_ALLOWED_ORIGINS ?? "")
     .split(",")
-    .map((o) => o.trim())
+    .map((o: string) => o.trim())
     .filter(Boolean);
   const allowOrigin = allowed.length === 0 ? "*" : allowed.includes(origin) ? origin : allowed[0];
   return {
