@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAction, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, BicepsFlexed, CalendarDays, Dumbbell, Flame, Info, Sparkles, UserRound, Zap } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import { Chip } from '../components/Chip';
 import { IconButton } from '../components/IconButton';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import { OrbLoaderModal } from '../components/premium/OrbLoader';
 import { BackArrow } from '../components/DirectionalIcons';
 import { usePlan } from '../context/PlanContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -282,18 +283,13 @@ export const PlanBuilderScreen = ({ navigation }: any) => {
             </KeyboardAvoidingView>
 
             {/* Building */}
-            <Modal visible={building} transparent animationType="fade">
-                <View style={styles.overlay}>
-                    <View style={styles.buildingCard}>
-                        <View style={styles.headerIcon}><Sparkles color={colors.secondary} size={26} /></View>
-                        <Typography variant="h3" align="center" style={{ marginTop: 16 }}>{t('aiPlan.building')}</Typography>
-                        <Typography variant="bodySmall" color={colors.textSecondary} align="center" style={{ marginTop: 6, minHeight: 36 }}>
-                            {t(`aiPlan.buildingSteps.${STEPS[step]}`)}
-                        </Typography>
-                        <ActivityIndicator color={colors.secondary} style={{ marginTop: 12 }} />
-                    </View>
-                </View>
-            </Modal>
+            {/* While the plan is built, the coach's orb keeps turning into a bar chart. */}
+            <OrbLoaderModal
+                visible={building}
+                target="bars"
+                title={t('aiPlan.building')}
+                subtitle={t(`aiPlan.buildingSteps.${STEPS[step]}`)}
+            />
 
             <ConfirmationModal
                 visible={!!error}
@@ -409,19 +405,5 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
         marginBottom: 12,
         borderRadius: borderRadius.m,
         backgroundColor: colors.warningSoft,
-    },
-    overlay: {
-        flex: 1,
-        backgroundColor: colors.overlay,
-        justifyContent: 'center',
-        paddingHorizontal: 32,
-    },
-    buildingCard: {
-        alignItems: 'center',
-        padding: 26,
-        borderRadius: borderRadius.xl,
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.border,
     },
 });

@@ -15,6 +15,7 @@ import { UnitsProvider } from './src/context/UnitsContext';
 import { NotificationsProvider } from './src/context/NotificationsContext';
 import { RestTimerProvider } from './src/context/RestTimerContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { AppIntro } from './src/components/premium/AppIntro';
 
 // ── Convex Configuration ─────────────────────────────────
 const CONVEX_URL = process.env.EXPO_PUBLIC_CONVEX_URL || 'YOUR_CONVEX_URL';
@@ -24,9 +25,13 @@ const convex = new ConvexReactClient(CONVEX_URL);
 
 export default function App() {
     return (
-        <ThemeProvider>
-            <AppContent />
-        </ThemeProvider>
+        <View style={{ flex: 1 }}>
+            <ThemeProvider>
+                <AppContent />
+            </ThemeProvider>
+            {/* The opening animation, over the app while it loads underneath. */}
+            <AppIntro />
+        </View>
     );
 }
 
