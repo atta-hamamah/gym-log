@@ -8,6 +8,7 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { NeedsAccountBanner } from '../components/NeedsAccountBanner';
 import { PlanHomeCard } from '../components/PlanHomeCard';
+import { AIUpsellSheet } from '../components/premium/AIUpsellSheet';
 import { useWorkout } from '../context/WorkoutContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useAccount } from '../services/auth';
@@ -30,6 +31,7 @@ export const HomeScreen = ({ navigation }: any) => {
     const { isAISubscriber } = useSubscription();
     const { isSignedIn } = useAccount();
     const [nameModalVisible, setNameModalVisible] = useState(false);
+    const [upsellVisible, setUpsellVisible] = useState(false);
     const [workoutName, setWorkoutName] = useState('');
 
     const recentWorkouts = workouts.slice(0, 5);
@@ -240,14 +242,16 @@ export const HomeScreen = ({ navigation }: any) => {
                         <TouchableOpacity
                             style={[styles.aiGenerateBtn, !aiAvailable && styles.aiGenerateBtnDisabled]}
                             onPress={() => {
-                                if (aiAvailable) {
-                                    setNameModalVisible(false);
-                                    setWorkoutName('');
+                                setNameModalVisible(false);
+                                setWorkoutName('');
+                                if (aiAvailable || isAISubscriber) {
+                                    // Subscribers without an account finish setup on the AI tab.
                                     navigation.navigate('Main', { screen: 'AI' });
+                                } else {
+                                    setUpsellVisible(true);
                                 }
                             }}
-                            activeOpacity={aiAvailable ? 0.7 : 1}
-                            disabled={!aiAvailable}
+                            activeOpacity={0.7}
                         >
                             <View style={styles.aiGenerateIconWrap}>
                                 <Sparkles color={aiAvailable ? colors.secondary : colors.textMuted} size={18} />
@@ -262,11 +266,21 @@ export const HomeScreen = ({ navigation }: any) => {
                                     </Typography>
                                 )}
                             </View>
-                            {aiAvailable && <ForwardChevron color={colors.secondary} size={18} />}
+                            <ForwardChevron color={aiAvailable ? colors.secondary : colors.textMuted} size={18} />
                         </TouchableOpacity>
                     </View>
                 </View>
             </Modal>
+
+            <AIUpsellSheet
+                visible={upsellVisible}
+                reason="coach"
+                onClose={() => setUpsellVisible(false)}
+                onUpgrade={() => {
+                    setUpsellVisible(false);
+                    navigation.navigate('Main', { screen: 'AI' });
+                }}
+            />
         </ScreenLayout>
     );
 };

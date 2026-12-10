@@ -29,6 +29,8 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import { darkColors as C } from "../theme/colors";
 import { Tone, toneColors } from "../theme/tones";
 import { EXERCISES, getExerciseName } from "../constants/exercises";
+import { TiltCard } from "../components/premium/TiltCard";
+import { AIUpsellSheet } from "../components/premium/AIUpsellSheet";
 
 // The share card is always dark (it is made to be posted to stories), so it uses the dark palette directly.
 // Each voice keeps its colour: the coach in the app's blue, Chad in amber, Kevin in violet.
@@ -419,6 +421,7 @@ function WorkoutAuraContent() {
                   transform: [{ scale: cardScale }],
                 }}
               >
+                <TiltCard radius={24} revealKey={`${characterMode}:${aura?.auraTitle ?? ""}`}>
                 <ViewShot
                   ref={viewShotRef}
                   options={{ format: "jpg", quality: 0.95 }}
@@ -467,10 +470,12 @@ function WorkoutAuraContent() {
                     </View>
                   </View>
                 </ViewShot>
+                </TiltCard>
               </Animated.View>
             </>
           ) : (
             /* ── Stats Card ── */
+            <TiltCard radius={24} revealKey="stats">
             <ViewShot
               ref={viewShotRef}
               options={{ format: "jpg", quality: 0.95 }}
@@ -524,6 +529,7 @@ function WorkoutAuraContent() {
                 </View>
               </View>
             </ViewShot>
+            </TiltCard>
           )}
         </View>
 
@@ -577,32 +583,13 @@ function WorkoutAuraContent() {
         </Animated.View>
       </ScrollView>
 
-      {/* AI Gate Modal */}
-      {showAIGateModal && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
-            <View style={styles.modalIconCircle}>
-              <Lock color={C.secondary} size={26} />
-            </View>
-            <Typography style={styles.modalTitle}>{t("aura.aiRequiredTitle")}</Typography>
-            <Typography style={styles.modalDesc}>{t("aura.aiRequiredDesc")}</Typography>
-            <Button
-              title={t("aura.goToAI")}
-              variant="ai"
-              size="large"
-              fullWidth
-              icon={(c) => <Sparkles color={c} size={17} />}
-              onPress={handleGoToAI}
-            />
-            <Button
-              title={t("common.cancel")}
-              variant="ghost"
-              onPress={() => setShowAIGateModal(false)}
-              style={{ marginTop: 6 }}
-            />
-          </View>
-        </View>
-      )}
+      {/* AI Coach upsell */}
+      <AIUpsellSheet
+        visible={showAIGateModal}
+        reason="aura"
+        onClose={() => setShowAIGateModal(false)}
+        onUpgrade={handleGoToAI}
+      />
     </SafeAreaView>
   );
 }
@@ -943,47 +930,5 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: C.border,
-  },
-
-  // ── AI Gate Modal ──
-  modalOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: C.overlay,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 28,
-  },
-  modalCard: {
-    backgroundColor: C.surfaceLight,
-    borderRadius: 24,
-    padding: 28,
-    alignItems: "center",
-    width: "100%",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: C.border,
-  },
-  modalIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
-    backgroundColor: C.secondarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 18,
-  },
-  modalTitle: {
-    color: C.text,
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 8,
-  },
-  modalDesc: {
-    color: C.textSecondary,
-    fontSize: 14.5,
-    textAlign: "center",
-    lineHeight: 21,
-    marginBottom: 22,
   },
 });

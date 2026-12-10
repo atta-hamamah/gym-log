@@ -491,6 +491,80 @@
     "billedMonthly": "Facturé chaque mois",
     "savePercent": "-{{percent}} %"
   },
+  "premium": {
+    "eyebrow": "Coach RepAI",
+    "eyebrowTrial": "{{days}} jours d’essai gratuit",
+    "titleA": "Voici votre coach IA.",
+    "titleB": "Il a lu chaque rep.",
+    "plan": {
+      "name": "Coach IA",
+      "desc": "Tout le Gratuit, plus un coach qui connaît vos données.",
+      "popular": "Le plus complet",
+      "f1": "Tout le Gratuit",
+      "f2": "Chat avec le coach IA",
+      "f3": "Programmes IA",
+      "f4": "Cartes Workout Aura",
+      "f5": "Rappels du coach",
+      "f6": "Synchro et sauvegarde cloud"
+    },
+    "inAction": "En action",
+    "inActionTitle": "Des conseils basés sur vos vrais chiffres.",
+    "chat": {
+      "coach": "Coach RepAI",
+      "status": "Connaît vos 47 dernières séances",
+      "user": "Pourquoi je bloque au développé ?",
+      "reply": "Vos trois dernières séances : 80 kg × 5, 5, 4 avec moins de 90 s de repos. Vous n'êtes pas faible, vous manquez de repos. Prenez 2–3 minutes entre les séries et ajoutez du développé avec pause jeudi.",
+      "user2": "Et si je bloque encore ?",
+      "reply2": "On passe à 75 kg × 6 pendant une semaine et on remonte. C'est déjà dans votre programme."
+    },
+    "aura": {
+      "eyebrow": "Workout Aura",
+      "titleA": "Votre séance, jugée.",
+      "titleB": "Par trois critiques très différents.",
+      "coach": {
+        "name": "Coach RepAI",
+        "vibe": "Le pro",
+        "title": "Briseur de records de volume",
+        "comparison": "≈ 2 éléphants d'Afrique soulevés",
+        "text": "14 200 kg aujourd'hui, 9 % de plus que votre meilleure séance jambes de l'année. Gardez ce rythme et le record au squat tombe le mois prochain."
+      },
+      "chad": {
+        "name": "Chad",
+        "vibe": "Le clash",
+        "title": "Le Roi du Quart de Rep",
+        "comparison": "≈ 2 éléphants. Chad s'échauffe avec 3.",
+        "text": "Quatorze tonnes et tu as quand même zappé la dernière série de fentes ? Respectable. De justesse. Reviens jeudi prouver que ce n'était pas un coup de chance."
+      },
+      "kevin": {
+        "name": "Kevin",
+        "vibe": "Le canapé",
+        "title": "Surdoué professionnel",
+        "comparison": "≈ 2 éléphants. Kevin a soulevé 1 paquet de chips.",
+        "text": "Tu as soulevé deux éléphants. Moi, la télécommande. Franchement, on a tous les deux eu une grosse journée. La mienne était juste plus confortable."
+      },
+      "stats": {
+        "volume": "Volume",
+        "sets": "Séries",
+        "time": "Durée"
+      },
+      "values": {
+        "volume": "14 200 kg",
+        "sets": "22",
+        "time": "58 min"
+      }
+    },
+    "ready": "Prêt pour votre prochain record ?",
+    "sheet": {
+      "auraTitle": "Faites juger votre séance par une IA",
+      "auraDesc": "Chad vous clashe, Kevin fait la sieste et le Coach vous dit quoi corriger. Workout Aura est inclus avec le Coach IA.",
+      "coachTitle": "Entraînez-vous avec un coach qui vous connaît",
+      "coachDesc": "Séances, programmes et conseils IA basés sur vos vrais chiffres.",
+      "cta": "Essayer le Coach IA gratuitement",
+      "ctaNoTrial": "Découvrir le Coach IA",
+      "trialLine": "{{days}} jours gratuits · Annulable à tout moment",
+      "notNow": "Plus tard"
+    }
+  },
   "aiOnboarding": {
     "createAccount": "Créez votre compte",
     "accountRequired": "Un compte est nécessaire pour synchroniser vos données avec le coach IA.",
