@@ -7,9 +7,10 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator,
   Animated,
+  useWindowDimensions,
 } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Typography } from '../components/Typography';
@@ -30,6 +31,8 @@ import { GenerateWorkoutOptions, GenerateWorkoutSheet } from '../components/Gene
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { aiLimitMessage } from '../utils/aiErrors';
+import { ParticleOrb } from '../components/premium/ParticleOrb';
+import { OrbLoaderModal } from '../components/premium/OrbLoader';
 
 interface ChatMessage {
   id: string;
@@ -40,7 +43,10 @@ interface ChatMessage {
 
 export const AIChatScreen = ({ navigation }: any) => {
   const { t, i18n } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  // The coach's orb only animates while this screen is in front.
+  const focused = useIsFocused();
+  const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const styles = createStyles(colors, insets.bottom);
   const chatAction = useAction(api.ai.chat);
@@ -174,9 +180,7 @@ export const AIChatScreen = ({ navigation }: any) => {
     return (
       <View style={[styles.messageRow, isUser && styles.messageRowUser]}>
         {!isUser && (
-          <View style={styles.avatarAI}>
-            <Sparkles color={colors.secondary} size={15} />
-          </View>
+          <ParticleOrb size={28} halo={false} active={false} onLight={!isDark} density={1.3} />
         )}
         <View style={[styles.messageBubble, isUser ? styles.userBubble : styles.aiBubble]}>
           <Typography
@@ -189,15 +193,20 @@ export const AIChatScreen = ({ navigation }: any) => {
         </View>
       </View>
     );
-  }, [colors, styles]);
+  }, [colors, styles, isDark]);
 
   // ── Render welcome state ──
   const renderWelcome = () => (
     <View style={styles.welcomeContainer}>
-      <View style={styles.welcomeIcon}>
-        <Sparkles color={colors.secondary} size={30} />
-      </View>
-      <Typography variant="h2" align="center" style={{ marginTop: 18 }}>
+      <ParticleOrb
+        size={Math.round(Math.min(184, windowHeight * 0.21))}
+        from="scatter"
+        bleed={36}
+        thinking={loading}
+        active={focused}
+        onLight={!isDark}
+      />
+      <Typography variant="h2" align="center" style={{ marginTop: 6 }}>
         {t('aiChat.welcomeTitle')}
       </Typography>
       <Typography variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 6, paddingHorizontal: 12 }}>
@@ -237,9 +246,7 @@ export const AIChatScreen = ({ navigation }: any) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <View style={styles.headerIcon}>
-              <Sparkles color={colors.secondary} size={20} />
-            </View>
+            <ParticleOrb size={42} halo={false} active={focused} onLight={!isDark} density={1.2} />
             <View style={{ flexShrink: 1 }}>
               <Typography variant="h3">RepAI</Typography>
               <View style={styles.onlineRow}>
@@ -297,11 +304,8 @@ export const AIChatScreen = ({ navigation }: any) => {
           {/* Typing indicator */}
           {loading && (
             <View style={styles.typingContainer}>
-              <View style={styles.avatarAI}>
-                <Sparkles color={colors.secondary} size={15} />
-              </View>
+              <ParticleOrb size={30} halo={false} thinking active={focused} onLight={!isDark} density={1.3} />
               <View style={[styles.messageBubble, styles.aiBubble, styles.typingBubble]}>
-                <ActivityIndicator size="small" color={colors.secondary} />
                 <Typography variant="caption" color={colors.textSecondary}>
                   {t('aiChat.thinking')}
                 </Typography>
@@ -344,6 +348,9 @@ export const AIChatScreen = ({ navigation }: any) => {
         onCancel={() => setCommentModalVisible(false)}
         onGenerate={handleGenerateWorkout}
       />
+
+      {/* While the workout is built, the orb keeps turning into a dumbbell. */}
+      <OrbLoaderModal visible={generating} target="dumbbell" title={t('aiWorkout.generating')} />
     </ScreenLayout>
   );
 };
@@ -374,14 +381,6 @@ const createStyles = (colors: ThemeColors, bottomInset: number = 0) => StyleShee
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  headerIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.secondarySoft,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   onlineRow: {
     flexDirection: 'row',
@@ -427,14 +426,6 @@ const createStyles = (colors: ThemeColors, bottomInset: number = 0) => StyleShee
     borderWidth: 1,
     borderColor: colors.border,
     borderBottomLeftRadius: 6,
-  },
-  avatarAI: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.secondarySoft,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   typingContainer: {
     flexDirection: 'row',
@@ -490,14 +481,6 @@ const createStyles = (colors: ThemeColors, bottomInset: number = 0) => StyleShee
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
-  },
-  welcomeIcon: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    backgroundColor: colors.secondarySoft,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   suggestions: {
     alignSelf: 'stretch',

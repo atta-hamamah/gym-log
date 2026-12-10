@@ -22,10 +22,11 @@ import { StatTile } from '../components/StatTile';
 import { useAction, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { aiLimitMessage } from '../utils/aiErrors';
+import { ParticleOrb } from '../components/premium/ParticleOrb';
 
 export const AIWorkoutPreviewScreen = ({ route, navigation }: any) => {
     const { t, i18n } = useTranslation();
-    const { colors } = useTheme();
+    const { colors, isDark } = useTheme();
     const styles = createStyles(colors);
     const { currentWorkout, startPlannedWorkout, refreshData } = useWorkout();
     const { weightUnit, displayWeight } = useUnits();
@@ -189,7 +190,8 @@ export const AIWorkoutPreviewScreen = ({ route, navigation }: any) => {
                     {/* Reasoning */}
                     <View style={styles.reasoningBox}>
                         <View style={styles.boxTitle}>
-                            <Lightbulb color={colors.secondary} size={14} />
+                            {/* The coach signs its reasoning. */}
+                            <ParticleOrb size={22} halo={false} active={false} onLight={!isDark} density={1.4} />
                             <Typography variant="label" color={colors.secondary}>
                                 {t('aiWorkout.reasoning')}
                             </Typography>
