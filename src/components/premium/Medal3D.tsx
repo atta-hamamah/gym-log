@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   glow: {
     position: 'absolute',
-    backgroundColor: 'rgba(255, 194, 74, 0.10)',
+    backgroundColor: 'rgba(255, 169, 77, 0.34)',
     boxShadow: '0px 0px 40px 6px rgba(255, 169, 77, 0.45)',
   },
 });

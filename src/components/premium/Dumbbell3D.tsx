@@ -41,10 +41,10 @@ function reflectView(n: Vec): Vec {
   return [d * n[0], d * n[1], d * n[2] - 1];
 }
 
-function addLights(base: RGB, r: Vec, n: Vec, spec: number, rim: number, exp: number): RGB {
+function addLights(base: RGB, r: Vec, n: Vec, spec: number, rim: number, exp: number, rimExp = 5, fill = 0.1): RGB {
   const k = pw(dot(r, KEY), exp) * spec;
-  const s = pw(dot(r, RIM_SKY), 5) * rim + Math.max(0, dot(n, RIM_SKY)) * 0.1;
-  const a = pw(dot(r, RIM_AMBER), 5) * rim * 0.92 + Math.max(0, dot(n, RIM_AMBER)) * 0.09;
+  const s = pw(dot(r, RIM_SKY), rimExp) * rim + Math.max(0, dot(n, RIM_SKY)) * fill;
+  const a = pw(dot(r, RIM_AMBER), rimExp) * rim * 0.92 + Math.max(0, dot(n, RIM_AMBER)) * fill * 0.9;
   return [
     base[0] + 255 * k + SKY[0] * s + AMBER[0] * a,
     base[1] + 255 * k + SKY[1] * s + AMBER[1] * a,
@@ -63,11 +63,14 @@ function shadeChrome(n: Vec): RGB {
   return addLights(base, r, n, 1.25, 1.05, 22);
 }
 
-/** Dark clear-coated plate: soft diffuse with sharp, colored reflections. */
+/**
+ * Dark clear-coated plate: soft diffuse with sharp, colored reflections. The rim lights
+ * are tight so a flat face only catches color near grazing angles and never turns bronze.
+ */
 function shadePlate(n: Vec): RGB {
   const r = reflectView(n);
   const d = 0.35 + 0.8 * Math.max(0, dot(n, KEY));
-  return addLights([30 * d, 36 * d, 52 * d], r, n, 0.7, 0.55, 30);
+  return addLights([30 * d, 36 * d, 52 * d], r, n, 0.7, 0.45, 30, 14, 0.05);
 }
 
 type Mat = 'chrome' | 'plate';
