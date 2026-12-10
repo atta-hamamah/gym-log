@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { getExerciseName } from '../constants/exercises';
 import { useTheme } from '../context/ThemeContext';
 import { useUnits } from '../context/UnitsContext';
+import { Medal3D } from './premium/Medal3D';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -121,7 +122,6 @@ export const PRCelebration: React.FC<PRCelebrationProps> = ({ visible, prs, onDi
     const styles = createStyles(colors, isDark);
     const { weightUnit, displayWeight } = useUnits();
     const scaleAnim = useRef(new Animated.Value(0)).current;
-    const glowAnim = useRef(new Animated.Value(0)).current;
 
     // Generate confetti positions once
     const confettiParticles = useMemo(() => {
@@ -137,7 +137,6 @@ export const PRCelebration: React.FC<PRCelebrationProps> = ({ visible, prs, onDi
     useEffect(() => {
         if (visible) {
             scaleAnim.setValue(0);
-            glowAnim.setValue(0);
 
             Animated.sequence([
                 Animated.spring(scaleAnim, {
@@ -147,23 +146,6 @@ export const PRCelebration: React.FC<PRCelebrationProps> = ({ visible, prs, onDi
                     useNativeDriver: true,
                 }),
             ]).start();
-
-            Animated.loop(
-                Animated.sequence([
-                    Animated.timing(glowAnim, {
-                        toValue: 1,
-                        duration: 1500,
-                        easing: Easing.inOut(Easing.sin),
-                        useNativeDriver: true,
-                    }),
-                    Animated.timing(glowAnim, {
-                        toValue: 0,
-                        duration: 1500,
-                        easing: Easing.inOut(Easing.sin),
-                        useNativeDriver: true,
-                    }),
-                ])
-            ).start();
         }
     }, [visible]);
 
@@ -203,24 +185,10 @@ export const PRCelebration: React.FC<PRCelebrationProps> = ({ visible, prs, onDi
 
                 {/* Content */}
                 <Animated.View style={[styles.content, { transform: [{ scale: scaleAnim }] }]}>
-                    {/* Trophy Icon */}
-                    <Animated.View style={[
-                        styles.trophyCircle,
-                        {
-                            opacity: glowAnim.interpolate({
-                                inputRange: [0, 1],
-                                outputRange: [0.8, 1],
-                            }),
-                            transform: [{
-                                scale: glowAnim.interpolate({
-                                    inputRange: [0, 1],
-                                    outputRange: [1, 1.08],
-                                }),
-                            }],
-                        },
-                    ]}>
-                        <Trophy color={colors.accent} size={40} strokeWidth={2} />
-                    </Animated.View>
+                    {/* 3D medal: spins in like a flipped coin */}
+                    <View style={{ marginTop: -18, marginBottom: -14 }}>
+                        <Medal3D size={100} playKey={prs.map(p => `${p.exerciseId}:${p.type}`).join('|')} />
+                    </View>
 
                     {/* Title */}
                     <Typography variant="h1" align="center" style={{ marginTop: 18, fontSize: 26 }}>
@@ -307,14 +275,6 @@ const createStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create
         borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
         borderColor: colors.border,
         ...shadows.large,
-    },
-    trophyCircle: {
-        width: 84,
-        height: 84,
-        borderRadius: 28,
-        backgroundColor: colors.accentSoft,
-        alignItems: 'center',
-        justifyContent: 'center',
     },
     prList: {
         width: '100%',
