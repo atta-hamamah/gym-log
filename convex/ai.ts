@@ -10,7 +10,7 @@ import OpenAI from "openai";
 import { workoutValidator } from "./validators";
 import type { CoachData } from "./coachData";
 import { analyzeRecovery, describeWorkout, fmtWeight, fromClientWorkout, unitsOf } from "./coachPrompt";
-import { runCoachChat } from "./coachChat";
+import { runCoachChat, runLiveComment } from "./coachChat";
 import { AURA_MODEL, temperatureFor } from "./aiModels";
 import { characterLanguage, characterVoice } from "./personas";
 
@@ -30,6 +30,8 @@ export const chat = action({
     ),
     /** The workout the user is doing right now (only stored on the device until finished). */
     activeWorkout: v.optional(workoutValidator),
+    /** Sent from the live coach on the workout screen: short answers. */
+    live: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const openai = new OpenAI({
@@ -47,8 +49,46 @@ export const chat = action({
       message: args.message,
       history: args.conversationHistory,
       activeWorkout: args.activeWorkout ? fromClientWorkout(args.activeWorkout) : null,
+      live: args.live,
     });
     return reply;
+  },
+});
+
+/**
+ * A comment from the live coach on the workout screen (AI Coach subscribers),
+ * for the bigger moments of a session: the start, a PR, a finished exercise.
+ * The app shows its own template line when this fails or returns null.
+ */
+export const liveComment = action({
+  args: {
+    /** What just happened, in plain English (built by the app: src/utils/liveCoach.ts). */
+    event: v.string(),
+    activeWorkout: workoutValidator,
+    /** The coach's previous comments this session. */
+    recent: v.array(v.string()),
+    language: v.optional(v.string()),
+  },
+  handler: async (ctx, args): Promise<string | null> => {
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const user = await requireUserInAction(ctx);
+    await requireAIAccess(ctx, user);
+    await consumeAIQuota(ctx, user, "live");
+
+    const data: CoachData = await ctx.runQuery(internal.coachData.getCoachData, { userId: user._id });
+    try {
+      return await runLiveComment(openai, {
+        user,
+        data,
+        event: args.event,
+        activeWorkout: fromClientWorkout(args.activeWorkout),
+        recent: args.recent.slice(-10),
+        language: args.language,
+      });
+    } catch (e) {
+      console.warn("[liveComment] failed:", e);
+      return null;
+    }
   },
 });
 

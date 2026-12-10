@@ -28,9 +28,9 @@ test("fair-use limits stay generous and keep the worst case affordable", () => {
   }
   // A heavy real user (~200 messages a month, ~7 a day) must never be blocked.
   assert.ok(AI_LIMITS.chat.month >= 400 && AI_LIMITS.chat.day >= 30);
-  // Worst case at GPT-6.1 Terra's measured costs stays under ~$5 a month (price $6.99, ~$5.94 after store fees).
-  const worst = AI_LIMITS.chat.month * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03;
-  assert.ok(worst < 5, `worst case $${worst.toFixed(2)}`);
+  // Worst case at GPT-6.1 Terra's measured costs stays under ~$6 a month (price $9.49, ~$8.07 after store fees).
+  const worst = AI_LIMITS.chat.month * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
+  assert.ok(worst < 6, `worst case $${worst.toFixed(2)}`);
 });
 
 test("usage days are UTC", () => {

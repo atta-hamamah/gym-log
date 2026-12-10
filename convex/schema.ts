@@ -154,7 +154,7 @@ export default defineSchema({
   // One row per user, feature and UTC day.
   aiUsage: defineTable({
     userId: v.id("users"),
-    feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan")),
+    feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan"), v.literal("live")),
     day: v.string(),   // "2026-11-02" (UTC)
     count: v.float64(),
   })

@@ -1095,5 +1095,103 @@
         "2": "You installed a workout app and then… didn’t. Honestly, a legend."
       }
     }
+  },
+  "liveCoach": {
+    "title": "RepAI Coach",
+    "watching": "Live · watching your session",
+    "mutedHint": "Muted · comments only show here",
+    "mute": "Mute comments",
+    "unmute": "Turn comments on",
+    "open": "Open the live coach",
+    "moveHint": "Press and hold, then drag to move it",
+    "empty": "I'm watching your session 👀 Log a set and I'll chime in.",
+    "placeholder": "Ask about your next set...",
+    "suggest1": "What weight next?",
+    "suggest2": "Swap this exercise",
+    "suggest3": "How am I doing vs last time?",
+    "upsellTitle": "Talk back to your coach",
+    "upsellBody": "Ask about your next set, swap exercises and get AI comments with AI Coach.",
+    "upsellCta": "Try AI Coach",
+    "next": "Next: beat {{target}}.",
+    "start": {
+      "history": {
+        "1": "Let's go! Last time on {{exercise}} your best set was {{target}}. Today we beat it 💪",
+        "2": "I'm watching 👀 {{exercise}} first: {{target}} was your top set last time. Let's top it."
+      },
+      "fresh": {
+        "1": "Let's go! I'll be watching every set and keeping score 👀",
+        "2": "Ready when you are. Log your first set and I'll tell you how it stacks up 💪"
+      }
+    },
+    "set": {
+      "prWeight": {
+        "1": "NEW PR! 🏆 {{set}} on {{exercise}}: {{diff}} heavier than ever.",
+        "2": "That's the heaviest {{exercise}} you've ever done 🏆 {{set}}, +{{diff}}!"
+      },
+      "prE1rm": {
+        "1": "PR alert 🏆 {{set}} is your strongest {{exercise}} set ever.",
+        "2": "Best {{exercise}} set of your life: {{set}} 🏆 Screenshot that."
+      },
+      "firstTime": {
+        "1": "First time logging {{exercise}}: {{set}} is your baseline. Next time we beat it.",
+        "2": "New exercise, new record book 📒 {{set}} is the number to beat next time."
+      },
+      "extra": {
+        "1": "Set {{setNo}}: one more than last time. Bonus work counts 💪",
+        "2": "Extra set unlocked: {{set}}. Last time you'd already stopped here."
+      },
+      "beatLoad": {
+        "1": "+{{diff}} on last time ({{was}}) 💪",
+        "2": "{{set}} beats last time's {{was}}. Heavier and still moving 🔥"
+      },
+      "beatReps": {
+        "1": "{{set}} vs {{was}} last time: more reps, same weight 💪",
+        "2": "More reps than last time ({{was}}). That's progress 📈"
+      },
+      "beatTime": {
+        "1": "+{{diff}} longer than last time ({{was}}) 🔥",
+        "2": "{{set}}: you held it {{diff}} longer than last time."
+      },
+      "heavier": {
+        "1": "Heavier than last time ({{was}}), fewer reps, still stronger overall 💪",
+        "2": "{{set}} vs {{was}}: more weight, the reps will follow."
+      },
+      "matched": {
+        "1": "Matched last time exactly ({{was}}). One more rep next set?",
+        "2": "Same as last time: {{was}}. Solid. Now let's edge past it."
+      },
+      "below": {
+        "1": "{{set}} vs {{was}} last time. Off days happen: rest a bit longer and go again.",
+        "2": "A little under last time ({{was}}). Shake it off 💨"
+      }
+    },
+    "exercise": {
+      "up": {
+        "1": "{{exercise}} done ✅ Volume up {{pct}}% on last time. That's how you grow.",
+        "2": "All {{sets}} sets of {{exercise}} done, +{{pct}}% volume vs last time 📈"
+      },
+      "down": {
+        "1": "{{exercise}} done ✅ {{pct}}% less volume than last time. Fine for a lighter day, next one we push.",
+        "2": "{{exercise}} in the bag, {{pct}}% under last time. Recovery day or warm-up for a comeback?"
+      },
+      "same": {
+        "1": "{{exercise}} done ✅ Exactly last time's volume. Next session: add a rep or a little weight.",
+        "2": "{{exercise}} done, same volume as last time. Consistency ✅ Now let's nudge it up."
+      },
+      "done": {
+        "1": "{{exercise}} done ✅ All {{sets}} sets in. On to the next one.",
+        "2": "{{sets}} sets of {{exercise}} done. That's your baseline for next time 📒"
+      },
+      "added": {
+        "1": "{{exercise}}: last time {{sets}}. First target: beat {{target}}.",
+        "2": "I remember your {{exercise}}: {{sets}}. Let's top {{target}} today 👀"
+      }
+    },
+    "rest": {
+      "over": {
+        "1": "Rest timer ended {{over}}s ago ⏰ The bar misses you.",
+        "2": "Still resting? It's been {{over}}s past the timer. Next set's waiting 👀"
+      }
+    }
   }
 }

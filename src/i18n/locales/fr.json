@@ -1095,5 +1095,103 @@
         "2": "T'as installé une appli de sport et puis… rien. Franchement, une légende."
       }
     }
+  },
+  "liveCoach": {
+    "title": "Coach RepAI",
+    "watching": "En direct · je suis ta séance",
+    "mutedHint": "Muet · les commentaires restent ici",
+    "mute": "Couper les commentaires",
+    "unmute": "Activer les commentaires",
+    "open": "Ouvrir le coach en direct",
+    "moveHint": "Maintiens appuyé et fais glisser pour le déplacer",
+    "empty": "Je suis ta séance 👀 Note une série et je te dis ce que j'en pense.",
+    "placeholder": "Une question sur ta prochaine série ?",
+    "suggest1": "Quelle charge ensuite ?",
+    "suggest2": "Remplace cet exercice",
+    "suggest3": "Je fais mieux que la dernière fois ?",
+    "upsellTitle": "Parle à ton coach",
+    "upsellBody": "Pose tes questions sur la prochaine série, change d'exercice et reçois des commentaires IA avec AI Coach.",
+    "upsellCta": "Essayer AI Coach",
+    "next": "Prochaine : bats {{target}}.",
+    "start": {
+      "history": {
+        "1": "C'est parti ! La dernière fois sur {{exercise}}, ta meilleure série était {{target}}. Aujourd'hui, on la bat 💪",
+        "2": "Je te regarde 👀 On commence par {{exercise}} : {{target}} la dernière fois. On fait mieux."
+      },
+      "fresh": {
+        "1": "C'est parti ! Je suis chaque série et je compte les points 👀",
+        "2": "Quand tu veux. Note ta première série et je te dis où tu en es 💪"
+      }
+    },
+    "set": {
+      "prWeight": {
+        "1": "NOUVEAU RECORD ! 🏆 {{set}} sur {{exercise}} : {{diff}} de plus que jamais.",
+        "2": "Ton {{exercise}} le plus lourd de tous les temps 🏆 {{set}}, +{{diff}} !"
+      },
+      "prE1rm": {
+        "1": "Record 🏆 {{set}}, c'est ta meilleure série de {{exercise}}.",
+        "2": "Meilleure série de {{exercise}} de ta vie : {{set}} 🏆 Fais une capture."
+      },
+      "firstTime": {
+        "1": "Premier {{exercise}} enregistré : {{set}}, c'est ta référence. La prochaine fois, on la bat.",
+        "2": "Nouvel exercice, nouveau carnet 📒 {{set}}, c'est le chiffre à battre."
+      },
+      "extra": {
+        "1": "Série {{setNo}} : une de plus que la dernière fois. Le bonus compte 💪",
+        "2": "Série bonus : {{set}}. La dernière fois, tu t'arrêtais là."
+      },
+      "beatLoad": {
+        "1": "+{{diff}} par rapport à la dernière fois ({{was}}) 💪",
+        "2": "{{set}} bat le {{was}} de la dernière fois. Plus lourd, et ça bouge encore 🔥"
+      },
+      "beatReps": {
+        "1": "{{set}} contre {{was}} la dernière fois : plus de reps, même charge 💪",
+        "2": "Plus de reps que la dernière fois ({{was}}). Ça, c'est du progrès 📈"
+      },
+      "beatTime": {
+        "1": "+{{diff}} de plus que la dernière fois ({{was}}) 🔥",
+        "2": "{{set}} : tu as tenu {{diff}} de plus que la dernière fois."
+      },
+      "heavier": {
+        "1": "Plus lourd que la dernière fois ({{was}}), moins de reps, mais plus fort au total 💪",
+        "2": "{{set}} contre {{was}} : plus de charge, les reps suivront."
+      },
+      "matched": {
+        "1": "Pile comme la dernière fois ({{was}}). Une rep de plus à la prochaine ?",
+        "2": "Comme la dernière fois : {{was}}. Solide. Maintenant, on dépasse."
+      },
+      "below": {
+        "1": "{{set}} contre {{was}} la dernière fois. Ça arrive : repose-toi un peu plus et repars.",
+        "2": "Un peu en dessous de la dernière fois ({{was}}). On secoue ça 💨"
+      }
+    },
+    "exercise": {
+      "up": {
+        "1": "{{exercise}} terminé ✅ Volume +{{pct}} % par rapport à la dernière fois. C'est comme ça qu'on progresse.",
+        "2": "Les {{sets}} séries de {{exercise}} sont faites, +{{pct}} % de volume 📈"
+      },
+      "down": {
+        "1": "{{exercise}} terminé ✅ {{pct}} % de volume en moins que la dernière fois. OK pour un jour plus léger, la prochaine on pousse.",
+        "2": "{{exercise}} dans la boîte, {{pct}} % sous la dernière fois. Jour de récup ou échauffement avant le retour ?"
+      },
+      "same": {
+        "1": "{{exercise}} terminé ✅ Exactement le même volume que la dernière fois. Prochaine séance : une rep ou un peu de charge en plus.",
+        "2": "{{exercise}} terminé, même volume. La régularité ✅ Maintenant, on monte un peu."
+      },
+      "done": {
+        "1": "{{exercise}} terminé ✅ Les {{sets}} séries sont faites. Au suivant.",
+        "2": "{{sets}} séries de {{exercise}} faites. C'est ta référence pour la prochaine fois 📒"
+      },
+      "added": {
+        "1": "{{exercise}} : la dernière fois {{sets}}. Premier objectif : battre {{target}}.",
+        "2": "Je me souviens de ton {{exercise}} : {{sets}}. On dépasse {{target}} aujourd'hui 👀"
+      }
+    },
+    "rest": {
+      "over": {
+        "1": "Le minuteur a sonné il y a {{over}} s ⏰ La barre s'ennuie.",
+        "2": "Toujours en pause ? {{over}} s après le minuteur. La prochaine série t'attend 👀"
+      }
+    }
   }
 }
