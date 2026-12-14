@@ -69,12 +69,23 @@ async function clearAlerts(): Promise<void> {
   await Notifications.dismissNotificationAsync(REST_END_ID).catch(() => {});
 }
 
+/**
+ * Off when the user turned off all notifications or the rest alarm
+ * (Notifications & Crew settings, set by NotificationsContext). The in-app
+ * rest sound keeps working.
+ */
+let alarmEnabled = true;
+export function setRestAlarmEnabled(on: boolean): void {
+  alarmEnabled = on;
+  if (!on) cancelRestAlerts();
+}
+
 /** Rest ends at `endAt` (ms): schedule the alarm and show the live countdown, replacing any previous ones. */
 export function scheduleRestAlerts(endAt: number, texts: RestAlertTexts): void {
   if (!SUPPORTED) return;
   enqueue(async () => {
     await clearAlerts();
-    if (endAt - Date.now() < 1000) return;
+    if (!alarmEnabled || endAt - Date.now() < 1000) return;
     if (!(await canNotify(texts))) return;
     await ensureChannel(texts.channelName);
     await Notifications.scheduleNotificationAsync({

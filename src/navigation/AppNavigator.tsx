@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Platform, ActivityIndicator } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import { NavigationContainer, DefaultTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -15,7 +16,10 @@ import { ProgramDetailScreen } from '../screens/ProgramDetailScreen';
 import { PaywallScreen } from '../screens/PaywallScreen';
 import { AIGateScreen } from '../screens/AIGateScreen';
 import { AIOnboardingScreen } from '../screens/AIOnboardingScreen';
-import { AIChatScreen } from '../screens/AIChatScreen';
+import { CrewScreen } from '../screens/CrewScreen';
+import { CompanionChatScreen } from '../screens/CompanionChatScreen';
+import { NotificationSettingsScreen } from '../screens/NotificationSettingsScreen';
+import { isCrewId } from '../companions/roster';
 import WorkoutAuraScreen from '../screens/WorkoutAuraScreen';
 import { AIWorkoutPreviewScreen } from '../screens/AIWorkoutPreviewScreen';
 import { TrainingPlanScreen } from '../screens/TrainingPlanScreen';
@@ -44,6 +48,11 @@ const TabNavigator = () => {
     const { colors } = useTheme();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
+    // Unread messages from the crew, as a badge on the AI tab.
+    const { isAISubscriber } = useSubscription();
+    const { isAuthenticated } = useConvexAuth();
+    const crew = useQuery(api.companions.home, isAISubscriber && isAuthenticated ? {} : 'skip');
+    const unread = crew?.unreadTotal ?? 0;
 
     return (
         <Tab.Navigator
@@ -115,6 +124,8 @@ const TabNavigator = () => {
                 options={{
                     tabBarIcon: ({ color, focused }) => <Sparkles color={color} size={22} strokeWidth={focused ? 2.2 : 1.8} />,
                     title: t('tabs.ai'),
+                    tabBarBadge: unread > 0 ? (unread > 9 ? '9+' : unread) : undefined,
+                    tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onPrimary, fontSize: 10, fontWeight: '700' },
                 }}
             />
             <Tab.Screen
@@ -136,9 +147,9 @@ const AITabScreen = (props: any) => {
     // Skip until Convex is authenticated, so "not loaded" isn't mistaken for "no profile"
     const profile = useQuery(api.users.me, isAISubscriber && isAuthenticated ? {} : 'skip');
 
-    // Active subscription linked to the signed-in account, profile complete → chat
+    // Active subscription linked to the signed-in account, profile complete → the crew
     if (isAISubscriber && isProfileComplete(profile)) {
-        return <AIChatScreen {...props} />;
+        return <CrewScreen {...props} />;
     }
 
     // Otherwise the gate shows whatever step is missing (subscribe, account, profile)
@@ -175,6 +186,30 @@ export const AppNavigator = () => {
             notification: colors.accent,
         },
     };
+
+    // Tapping a message from the crew (or a reminder they sent) opens that chat,
+    // also when the tap launched the app.
+    const handledResponse = useRef<string | null>(null);
+    useEffect(() => {
+        if (loading || Platform.OS === 'web') return;
+        const open = (response: Notifications.NotificationResponse | null) => {
+            if (!response) return;
+            const id = response.notification.request.identifier;
+            const data = response.notification.request.content.data as { type?: string; character?: string } | undefined;
+            if (handledResponse.current === id || data?.type !== 'companion' || !isCrewId(data.character)) return;
+            handledResponse.current = id;
+            const character = data.character;
+            let tries = 0;
+            const go = () => {
+                if (navigationRef.isReady()) navigationRef.navigate('CompanionChat', { character });
+                else if (tries++ < 20) setTimeout(go, 150);
+            };
+            go();
+        };
+        Notifications.getLastNotificationResponseAsync().then(open).catch(() => {});
+        const sub = Notifications.addNotificationResponseReceivedListener(open);
+        return () => sub.remove();
+    }, [loading]);
 
     // Show loading while checking subscription state
     if (loading) {
@@ -264,6 +299,16 @@ export const AppNavigator = () => {
                 <Stack.Screen
                     name="PlanBuilder"
                     component={PlanBuilderScreen}
+                    options={{ presentation: 'card', headerShown: false, animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                    name="CompanionChat"
+                    component={CompanionChatScreen}
+                    options={{ presentation: 'card', headerShown: false, animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                    name="NotificationSettings"
+                    component={NotificationSettingsScreen}
                     options={{ presentation: 'card', headerShown: false, animation: 'slide_from_right' }}
                 />
                 <Stack.Screen

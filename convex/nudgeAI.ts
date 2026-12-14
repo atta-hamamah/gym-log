@@ -12,7 +12,10 @@ import { describeWorkout, fmtWeight, unitsOf, type Units } from "./coachPrompt";
 import { AI_MODEL, temperatureFor } from "./aiModels";
 import { languageName } from "./language";
 import { characterLanguage, characterVoice } from "./personas";
+import { crewTitle, expoHeaders, type PushResult } from "./push";
+import { deliver } from "./companionOutreach";
 import { resolveSession } from "../src/utils/trainingPlan";
+import { reminderSender, type CrewId } from "../src/companions/roster";
 import {
   coachFor,
   localTime,
@@ -21,39 +24,30 @@ import {
   sampleNudge,
   toNudgeWorkouts,
   weekdayOf,
-  type Coach,
   type Nudge,
   type NudgeWorkout,
 } from "../src/notifications/nudges";
 
 /**
- * AI-written coach nudges for AI subscribers (scheduled by notifications.ts).
+ * AI-written training reminders for AI subscribers (scheduled by notifications.ts).
  *
  * Order matters for cost: subscription → a device to send to → the shared
  * rules find something worth saying today → today's slot is claimed → only
  * then one short AI call (~1k tokens). Most days end before the AI call.
  *
- * Environment (optional): EXPO_ACCESS_TOKEN, if "enhanced push security"
- * is turned on for the project at expo.dev.
+ * With the crew (companions.ts), a reminder comes from one of the user's
+ * crew members (Notifications & Crew settings decide who, or nobody) and is
+ * also stored in that character's chat, so the user can reply to it.
  */
 
 const NUDGE_MODEL = AI_MODEL;
 const MAX_BODY = 180;
 
-/** Notification title per coach, as the app shows the names (locales: nudges.coachName). */
-const COACH_TITLES: Record<string, Record<Coach, string>> = {
-  en: { repai: "RepAI Coach", chad: "Chad 🔥", kevin: "Kevin 🛋️" },
-  es: { repai: "Coach RepAI", chad: "Chad 🔥", kevin: "Kevin 🛋️" },
-  fr: { repai: "Coach RepAI", chad: "Chad 🔥", kevin: "Kevin 🛋️" },
-  hi: { repai: "RepAI कोच", chad: "Chad 🔥", kevin: "Kevin 🛋️" },
-  ar: { repai: "مدرب RepAI", chad: "تشاد 🔥", kevin: "كيفن 🛋️" },
-};
-
 const REPAI_PERSONA =
   "You are RepAI Coach, an elite personal trainer: warm, motivating, specific and data-driven. Never sarcastic. Speak in the first person, straight to them.";
 
-/** Who writes the nudge, and in which language (Chad and Kevin get their culture-specific voice). */
-function persona(coach: Coach, language: string): { intro: string; writeIn: string } {
+/** Who writes the nudge, and in which language (the crew get their culture-specific voice). */
+function persona(coach: CrewId, language: string): { intro: string; writeIn: string } {
   if (coach === "repai") return { intro: REPAI_PERSONA, writeIn: languageName(language) };
   return { intro: characterVoice(coach, language), writeIn: characterLanguage(language) };
 }
@@ -131,8 +125,13 @@ async function runNudge(ctx: ActionCtx, userId: Id<"users">, test: boolean): Pro
   if (!picked) return "Nothing to say today";
   const nudge: Nudge = picked;
 
-  // 3. One nudge a day: claim today's slot before spending anything.
-  const coach = coachFor(settings.coach, today);
+  // 3. Who sends it: a crew member the user allows (or the coach picked in older app versions).
+  const coach: CrewId | null = info.crew
+    ? reminderSender(info.crew.settings, info.crew.unlocked, today)
+    : coachFor(settings.coach, today);
+  if (!coach) return "Reminders are off";
+
+  // 4. One nudge a day: claim today's slot before spending anything.
   let logId: Id<"nudgeLog"> | null = null;
   if (!test) {
     logId = await ctx.runMutation(internal.notifications.claimNudge, {
@@ -145,7 +144,7 @@ async function runNudge(ctx: ActionCtx, userId: Id<"users">, test: boolean): Pro
     if (!logId) return "Already nudged today";
   }
 
-  // 4. The AI writes it.
+  // 5. The AI writes it.
   let body: string | null = null;
   try {
     body = await writeNudge({ user, data, nudge, workouts, coach, language: settings.language, now });
@@ -157,33 +156,19 @@ async function runNudge(ctx: ActionCtx, userId: Id<"users">, test: boolean): Pro
     return "AI failed";
   }
 
-  // 5. Send it to every device of the account.
-  const messages = tokens.map((to) => ({
-    to,
-    title: (COACH_TITLES[settings.language] ?? COACH_TITLES.en)[coach],
-    body,
-    sound: "default" as const,
-    channelId: "coach",
-    data: { type: "nudge", kind: nudge.kind, coach },
-  }));
-  let results: PushResult[] = [];
-  try {
-    results = await sendPush(messages);
-  } catch (e) {
-    console.error("[nudges] Push failed:", e);
-    if (logId) await ctx.runMutation(internal.notifications.finishNudge, { logId, status: "failed", body });
-    return "Push failed";
+  // 6. In the sender's chat (so the user can reply), then to every device of the account.
+  if (info.crew) {
+    await ctx.runMutation(internal.companions.insertCharacterMessage, { userId, character: coach, text: body, kind: "reminder" });
   }
-  if (logId) await ctx.runMutation(internal.notifications.finishNudge, { logId, status: "sent", body });
-
-  const gone = results
-    .map((r, i) => (r.status === "error" && r.details?.error === "DeviceNotRegistered" ? tokens[i] : null))
-    .filter((t): t is string => !!t);
-  if (gone.length) await ctx.runMutation(internal.notifications.removeTokens, { tokens: gone });
-  const tickets = results
-    .map((r, i) => (r.status === "ok" && r.id ? { id: r.id, token: tokens[i] } : null))
-    .filter((t): t is { id: string; token: string } => !!t);
-  if (tickets.length) await ctx.scheduler.runAfter(15 * 60 * 1000, internal.nudgeAI.checkReceipts, { tickets });
+  const sent = await deliver(ctx, tokens, crewTitle(settings.language, coach), body, {
+    type: info.crew ? "companion" : "nudge",
+    character: coach,
+    coach,
+    kind: "reminder",
+    nudge: nudge.kind,
+  });
+  if (logId) await ctx.runMutation(internal.notifications.finishNudge, { logId, status: sent ? "sent" : "failed", body });
+  if (!sent) return "Push failed";
 
   return `Sent (${nudge.kind}, ${coach}): ${body}`;
 }
@@ -232,7 +217,7 @@ async function writeNudge(opts: {
   data: CoachData;
   nudge: Nudge;
   workouts: NudgeWorkout[];
-  coach: Coach;
+  coach: CrewId;
   language: string;
   now: number;
 }): Promise<string | null> {
@@ -304,31 +289,4 @@ export function cleanBody(raw: unknown): string | null {
     body = (space > MAX_BODY / 2 ? cut.slice(0, space) : cut).trimEnd() + "…";
   }
   return body;
-}
-
-// ── Expo push service ────────────────────────────────────
-
-interface PushResult {
-  status: "ok" | "error";
-  id?: string;
-  message?: string;
-  details?: { error?: string };
-}
-
-function expoHeaders(): Record<string, string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
-  if (process.env.EXPO_ACCESS_TOKEN) headers.Authorization = `Bearer ${process.env.EXPO_ACCESS_TOKEN}`;
-  return headers;
-}
-
-/** Send up to 100 messages; returns one ticket per message, in order. */
-async function sendPush(messages: Record<string, unknown>[]): Promise<PushResult[]> {
-  const response = await fetch("https://exp.host/--/api/v2/push/send", {
-    method: "POST",
-    headers: expoHeaders(),
-    body: JSON.stringify(messages.slice(0, 100)),
-  });
-  if (!response.ok) throw new Error(`Expo push ${response.status}: ${await response.text()}`);
-  const json = (await response.json()) as { data?: PushResult[] };
-  return json.data ?? [];
 }

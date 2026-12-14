@@ -11,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ConvexReactClient } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import type { CoachChoice, NudgeKind, SentNudge } from '../notifications/nudges';
+import type { CrewSettings } from '../companions/roster';
 
 export const NUDGES_SUPPORTED = Platform.OS === 'android' || Platform.OS === 'ios';
 
@@ -41,6 +42,10 @@ export interface NudgeStore {
   registered?: { token: string; userId: string };
   /** Asked for notification permission after a workout already (only once). */
   askedAfterWorkout?: boolean;
+  /** Notifications & Crew settings (missing before the crew: built from enabled / coach). */
+  crew?: CrewSettings;
+  /** The crew settings last saved on the server (JSON), so they're only sent again when changed. */
+  crewPushed?: string;
 }
 
 export const DEFAULT_NUDGE_STORE: NudgeStore = { enabled: true, coach: 'mix', sent: [], scheduled: [] };

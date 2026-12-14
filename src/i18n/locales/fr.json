@@ -30,7 +30,7 @@
     "programs": "Programmes",
     "history": "Historique",
     "progress": "Progrès",
-    "ai": "Coach IA",
+    "ai": "Team",
     "settings": "Réglages"
   },
   "home": {
@@ -1105,5 +1105,124 @@
         "2": "T'as installé une appli de sport et puis… rien. Franchement, une légende."
       }
     }
+  },
+  "crew": {
+    "title": "Ta team",
+    "subtitle": "Discute avec ta team d'entraînement IA. Entraîne-toi pour en débloquer d'autres.",
+    "points": "{{count}} pts",
+    "pointsHow": "+10 par séance · +20 pour une semaine à 3 séances · +3 par jour de discussion",
+    "nextUnlock": "Encore {{toGo}} pts pour débloquer {{name}} (à {{points}})",
+    "allUnlocked": "Toute ta team est là. Continue comme ça !",
+    "unlocksAt": "Débloqué à {{points}} pts · encore {{toGo}}",
+    "pausedRow": "En pause · touche pour gérer",
+    "you": "Toi",
+    "chats": "Discussions",
+    "lockedTitle": "Encore à rencontrer",
+    "lockedFooter": "Gagne des points en t'entraînant pour débloquer de nouveaux membres.",
+    "pausedTitle": "En pause",
+    "notificationsOffHint": "Les notifications sont coupées : ta team ne peut pas te joindre. Touche pour changer.",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "typing": "écrit…",
+    "menu": "Plus d'options",
+    "placeholder": "Écrire à {{name}}…",
+    "unavailable": "{{name}} n'est pas disponible pour l'instant.",
+    "error": "{{name}} n'a pas pu répondre. Réessaie.",
+    "pausedBanner": "{{name}} est en pause : pas de discussion, pas de messages, et les autres n'en parleront pas.",
+    "resume": "Reprendre",
+    "resumeName": "Reprendre {{name}}",
+    "pauseName": "Mettre {{name}} en pause",
+    "clearChat": "Effacer la discussion",
+    "clearChatTitle": "Effacer ta discussion avec {{name}} ?",
+    "clearChatMessage": "Tous les messages de cette discussion seront supprimés. C'est irréversible.",
+    "characters": {
+      "repai": {
+        "name": "RepAI",
+        "tagline": "Ton coach · basé sur tes données",
+        "intro": "Ton coach perso. Je connais chaque série que tu as notée : pose-moi tes questions sur ton entraînement.",
+        "suggestion1": "Comment s'est passée ma dernière semaine ?",
+        "suggestion2": "Je m'entraîne sur quoi aujourd'hui ?",
+        "suggestion3": "Est-ce que je progresse sur mes mouvements principaux ?"
+      },
+      "chad": {
+        "name": "Chad",
+        "tagline": "L'alpha de la salle · motivation et chambrage",
+        "intro": "Bruyant, sûr de lui et sans pitié pour les excuses. Là pour te faire soulever.",
+        "suggestion1": "Motive-moi pour le leg day",
+        "suggestion2": "Chambre ma dernière séance",
+        "suggestion3": "Tu penses quoi de Kevin ?"
+      },
+      "maya": {
+        "name": "Maya",
+        "tagline": "Ta meilleure pote · sommeil, moral, récup",
+        "intro": "Chaleureuse, drôle, et elle te demande toujours comment tu vas vraiment. Fan de sommeil, de récup et de vraie bouffe.",
+        "suggestion1": "J'ai mal dormi, je m'entraîne quand même ?",
+        "suggestion2": "Cette semaine est vraiment stressante",
+        "suggestion3": "Franchement, Chad, il est comment ?"
+      },
+      "kevin": {
+        "name": "Kevin",
+        "tagline": "Philosophe du canapé · 100 % sarcasme",
+        "intro": "Pense que le sport est un complot et 'soutient' totalement l'idée de sécher la salle.",
+        "suggestion1": "Convaincs-moi de sécher aujourd'hui",
+        "suggestion2": "Devine quoi, je me suis entraîné aujourd'hui",
+        "suggestion3": "Pourquoi tu ne fais jamais de sport ?"
+      },
+      "frank": {
+        "name": "Frank",
+        "tagline": "Vétéran de la fonte à l'ancienne",
+        "intro": "Soulève depuis les années 70. Bourru, sage et plein d'histoires de 'mon temps'.",
+        "suggestion1": "Raconte-moi le bon vieux temps",
+        "suggestion2": "C'est quoi le truc que je fais mal ?",
+        "suggestion3": "Tu penses quoi des graphiques de RepAI ?"
+      },
+      "zara": {
+        "name": "Zara",
+        "tagline": "Athlète d'élite · peu de mots",
+        "intro": "Athlète de force d'élite. Elle respecte la régularité, pas le blabla. À toi de mériter son respect.",
+        "suggestion1": "Il faut quoi pour s'entraîner comme toi ?",
+        "suggestion2": "Note ma régularité",
+        "suggestion3": "Un conseil pour ma prochaine séance ?"
+      }
+    }
+  },
+  "notifySettings": {
+    "title": "Notifications et team",
+    "summaryOn": "Rappels, messages de la team, alarme de repos",
+    "summaryOff": "Toutes les notifications sont coupées",
+    "master": "Toutes les notifications",
+    "masterOn": "RepAI peut t'envoyer des notifications",
+    "masterOff": "Rien de RepAI ne te parviendra",
+    "masterFooter": "Coupe ceci pour tout faire taire d'un coup. Tes choix ci-dessous sont conservés.",
+    "duringWorkouts": "Pendant les séances",
+    "restAlarm": "Alarme du minuteur de repos",
+    "restAlarmDesc": "Sonne à la fin du repos quand tu es hors de l'app",
+    "reminders": "Rappels d'entraînement",
+    "remindersToggle": "Rappels de séance",
+    "remindersFrom": "Qui te le rappelle",
+    "anyone": "N'importe qui",
+    "crewMessages": "Messages de ta team",
+    "crewMessagesToggle": "Messages de la team",
+    "crewMessagesDesc": "Nouvelles, questions, chambrage et réactions à tes séances",
+    "crewMessagesFooter": "Ta team arrête d'écrire si tu n'as pas ouvert l'app depuis 2 semaines.",
+    "howChatty": "Fréquence",
+    "level": {
+      "quiet": "Calme",
+      "balanced": "Équilibré",
+      "chatty": "Bavard"
+    },
+    "levelDesc": {
+      "quiet": "Seulement les rappels d'entraînement, pas d'autres messages.",
+      "balanced": "Jusqu'à 1 message par jour, plus les rappels.",
+      "chatty": "Jusqu'à 3 messages par jour, plus les rappels."
+    },
+    "quietHours": "Heures calmes (pas de messages)",
+    "from": "De",
+    "to": "À",
+    "yourCrew": "Ta team",
+    "yourCrewFooter": "Désactive quelqu'un pour le mettre en pause : pas de discussion, pas de messages, et les autres n'en parleront pas. La cloche décide s'il peut t'écrire.",
+    "canMessage": "Peut t'écrire",
+    "chatOnly": "Discussion seulement, pas de messages",
+    "canMessageLabel": "{{name}} peut t'écrire"
   }
 }

@@ -30,7 +30,7 @@
     "programs": "Programas",
     "history": "Historial",
     "progress": "Progreso",
-    "ai": "Coach IA",
+    "ai": "Equipo",
     "settings": "Ajustes"
   },
   "home": {
@@ -1105,5 +1105,124 @@
         "2": "Instalaste una app de ejercicio y luego… nada. Sinceramente, una leyenda."
       }
     }
+  },
+  "crew": {
+    "title": "Tu equipo",
+    "subtitle": "Habla con tu equipo de entrenamiento con IA. Entrena para desbloquear más.",
+    "points": "{{count}} pts",
+    "pointsHow": "+10 por entreno · +20 por una semana con 3 entrenos · +3 por día de chat",
+    "nextUnlock": "Faltan {{toGo}} pts para desbloquear a {{name}} (a los {{points}})",
+    "allUnlocked": "Tu equipo está completo. ¡Sigue apareciendo!",
+    "unlocksAt": "Se desbloquea con {{points}} pts · faltan {{toGo}}",
+    "pausedRow": "En pausa · toca para gestionar",
+    "you": "Tú",
+    "chats": "Chats",
+    "lockedTitle": "Por conocer",
+    "lockedFooter": "Gana puntos entrenando para desbloquear nuevos miembros.",
+    "pausedTitle": "En pausa",
+    "notificationsOffHint": "Las notificaciones están desactivadas y tu equipo no puede escribirte. Toca para cambiarlo.",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "typing": "escribiendo…",
+    "menu": "Más opciones",
+    "placeholder": "Escribe a {{name}}…",
+    "unavailable": "{{name}} no está disponible ahora.",
+    "error": "{{name}} no pudo responder. Inténtalo de nuevo.",
+    "pausedBanner": "Pausaste a {{name}}: sin chats, sin mensajes, y los demás no lo mencionarán.",
+    "resume": "Reanudar",
+    "resumeName": "Reanudar a {{name}}",
+    "pauseName": "Pausar a {{name}}",
+    "clearChat": "Borrar chat",
+    "clearChatTitle": "¿Borrar tu chat con {{name}}?",
+    "clearChatMessage": "Se eliminarán todos los mensajes de este chat. No se puede deshacer.",
+    "characters": {
+      "repai": {
+        "name": "RepAI",
+        "tagline": "Tu entrenador · basado en datos",
+        "intro": "Tu entrenador personal. Conozco cada serie que registraste: pregúntame lo que quieras sobre tu entrenamiento.",
+        "suggestion1": "¿Cómo fue mi última semana de entreno?",
+        "suggestion2": "¿Qué entreno hoy?",
+        "suggestion3": "¿Estoy progresando en mis ejercicios principales?"
+      },
+      "chad": {
+        "name": "Chad",
+        "tagline": "El alfa del gym · motivación y vacile",
+        "intro": "Ruidoso, seguro de sí mismo y sin piedad con las excusas. Está aquí para hacerte levantar.",
+        "suggestion1": "Motívame para el día de pierna",
+        "suggestion2": "Vacila mi último entreno",
+        "suggestion3": "¿Qué opinas de Kevin?"
+      },
+      "maya": {
+        "name": "Maya",
+        "tagline": "Tu mejor amiga · sueño, ánimo, recuperación",
+        "intro": "Cálida, ingeniosa y siempre pregunta cómo estás de verdad. Le importan el sueño, la recuperación y la comida de verdad.",
+        "suggestion1": "Dormí fatal. ¿Entreno igual?",
+        "suggestion2": "Esta semana estoy muy estresado",
+        "suggestion3": "Sé sincera, ¿cómo es Chad en realidad?"
+      },
+      "kevin": {
+        "name": "Kevin",
+        "tagline": "Filósofo del sofá · puro sarcasmo",
+        "intro": "Cree que el ejercicio es una conspiración y 'apoya' totalmente que te saltes el gym.",
+        "suggestion1": "Convénceme de saltarme el entreno hoy",
+        "suggestion2": "Adivina qué, hoy entrené",
+        "suggestion3": "¿Por qué nunca haces ejercicio?"
+      },
+      "frank": {
+        "name": "Frank",
+        "tagline": "Veterano del hierro de la vieja escuela",
+        "intro": "Levanta desde los años 70. Gruñón, sabio y lleno de historias de 'en mis tiempos'.",
+        "suggestion1": "Cuéntame de los viejos tiempos",
+        "suggestion2": "¿Qué es lo que estoy haciendo mal?",
+        "suggestion3": "¿Qué opinas de los gráficos de RepAI?"
+      },
+      "zara": {
+        "name": "Zara",
+        "tagline": "Atleta de élite · pocas palabras",
+        "intro": "Atleta de fuerza de élite. Respeta la constancia, no las palabras. Gánate su respeto.",
+        "suggestion1": "¿Qué hace falta para entrenar como tú?",
+        "suggestion2": "Califica mi constancia",
+        "suggestion3": "¿Un consejo para mi próximo entreno?"
+      }
+    }
+  },
+  "notifySettings": {
+    "title": "Notificaciones y equipo",
+    "summaryOn": "Recordatorios, mensajes del equipo, alarma de descanso",
+    "summaryOff": "Todas las notificaciones están desactivadas",
+    "master": "Todas las notificaciones",
+    "masterOn": "RepAI puede enviarte notificaciones",
+    "masterOff": "No te llegará nada de RepAI",
+    "masterFooter": "Desactívalo para silenciarlo todo de una vez. Tus opciones de abajo se guardan.",
+    "duringWorkouts": "Durante el entreno",
+    "restAlarm": "Alarma del temporizador de descanso",
+    "restAlarmDesc": "Suena al terminar el descanso si estás fuera de la app",
+    "reminders": "Recordatorios de entreno",
+    "remindersToggle": "Recordatorios de entreno",
+    "remindersFrom": "Quién te lo recuerda",
+    "anyone": "Cualquiera",
+    "crewMessages": "Mensajes de tu equipo",
+    "crewMessagesToggle": "Mensajes del equipo",
+    "crewMessagesDesc": "Cómo estás, preguntas, bromas y reacciones a tus entrenos",
+    "crewMessagesFooter": "Tu equipo deja de escribirte si no abres la app en 2 semanas.",
+    "howChatty": "Cuánto escriben",
+    "level": {
+      "quiet": "Tranquilo",
+      "balanced": "Equilibrado",
+      "chatty": "Hablador"
+    },
+    "levelDesc": {
+      "quiet": "Solo recordatorios de entreno, sin otros mensajes.",
+      "balanced": "Hasta 1 mensaje al día, más los recordatorios.",
+      "chatty": "Hasta 3 mensajes al día, más los recordatorios."
+    },
+    "quietHours": "Horas de silencio (sin mensajes)",
+    "from": "Desde",
+    "to": "Hasta",
+    "yourCrew": "Tu equipo",
+    "yourCrewFooter": "Desactiva a alguien para pausarlo: sin chats, sin mensajes, y los demás no lo mencionarán. La campana decide si puede escribirte.",
+    "canMessage": "Puede escribirte",
+    "chatOnly": "Solo chat, sin mensajes",
+    "canMessageLabel": "{{name}} puede escribirte"
   }
 }

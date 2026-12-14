@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import { internal } from "./_generated/api";
 import {
   getCurrentUser,
   requireCurrentUser,
@@ -23,6 +24,9 @@ import { workoutValidator } from "./validators";
  * an active AI subscription (the app calls entitlements.ensureAccess first so
  * a fresh purchase is confirmed with RevenueCat before syncing).
  */
+
+/** Workouts that ended longer ago than this (e.g. an old history uploaded) get no reaction. */
+const REACTION_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 /** Signed-in user with an active AI subscription, or throws. */
 async function requireSyncAccess(ctx: QueryCtx | MutationCtx): Promise<Doc<"users">> {
@@ -214,6 +218,8 @@ export const pushWorkouts = mutation({
     const user = await requireSyncAccess(ctx);
     const results: { id: string; cloudId: Id<"workouts"> }[] = [];
     let inserted = 0;
+    /** The newest workout finished just now, for a reaction from the crew. */
+    let justFinished: { id: Id<"workouts">; endTime: number } | null = null;
 
     for (const w of args.workouts) {
       const existing = await ctx.db
@@ -270,9 +276,23 @@ export const pushWorkouts = mutation({
 
       results.push({ id: w.id, cloudId: workoutId });
       inserted++;
+      if (w.endTime && w.endTime > Date.now() - REACTION_WINDOW_MS && (!justFinished || w.endTime > justFinished.endTime)) {
+        justFinished = { id: workoutId, endTime: w.endTime };
+      }
     }
 
-    if (inserted > 0) await bumpDataVersion(ctx, user);
+    if (inserted > 0) {
+      await bumpDataVersion(ctx, user);
+      // The crew: points and unlocks, and someone reacts to a workout finished just now.
+      await ctx.scheduler.runAfter(0, internal.companions.refreshUnlocks, { userId: user._id });
+      if (justFinished) {
+        const delay = (20 + Math.floor(Math.random() * 40)) * 60 * 1000;
+        await ctx.scheduler.runAfter(delay, internal.companionOutreach.sendReaction, {
+          userId: user._id,
+          workoutId: justFinished.id,
+        });
+      }
+    }
     return results;
   },
 });

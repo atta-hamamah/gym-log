@@ -30,7 +30,7 @@
     "programs": "Programs",
     "history": "History",
     "progress": "Progress",
-    "ai": "AI Coach",
+    "ai": "Crew",
     "settings": "Settings"
   },
   "home": {
@@ -1105,5 +1105,124 @@
         "2": "You installed a workout app and then… didn’t. Honestly, a legend."
       }
     }
+  },
+  "crew": {
+    "title": "Your Crew",
+    "subtitle": "Chat with your AI training crew. Train to unlock more.",
+    "points": "{{count}} pts",
+    "pointsHow": "+10 per workout · +20 for a 3-workout week · +3 per chat day",
+    "nextUnlock": "{{toGo}} pts to unlock {{name}} (at {{points}})",
+    "allUnlocked": "Your whole crew is here. Keep showing up!",
+    "unlocksAt": "Unlocks at {{points}} pts · {{toGo}} to go",
+    "pausedRow": "Paused · tap to manage",
+    "you": "You",
+    "chats": "Chats",
+    "lockedTitle": "Still to meet",
+    "lockedFooter": "Earn points by training to unlock new crew members.",
+    "pausedTitle": "Paused",
+    "notificationsOffHint": "Notifications are off, so your crew can't reach you. Tap to change.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "typing": "typing…",
+    "menu": "More options",
+    "placeholder": "Message {{name}}…",
+    "unavailable": "{{name}} isn't available right now.",
+    "error": "{{name}} couldn't answer. Please try again.",
+    "pausedBanner": "You paused {{name}}: no chats, no messages, and the others won't mention them.",
+    "resume": "Resume",
+    "resumeName": "Resume {{name}}",
+    "pauseName": "Pause {{name}}",
+    "clearChat": "Clear chat",
+    "clearChatTitle": "Clear your chat with {{name}}?",
+    "clearChatMessage": "Every message in this chat will be deleted. This can't be undone.",
+    "characters": {
+      "repai": {
+        "name": "RepAI",
+        "tagline": "Your coach · data-driven",
+        "intro": "Your personal coach. I know every set you've logged, so ask me anything about your training.",
+        "suggestion1": "How was my last week of training?",
+        "suggestion2": "What should I train today?",
+        "suggestion3": "Am I progressing on my main lifts?"
+      },
+      "chad": {
+        "name": "Chad",
+        "tagline": "Gym alpha · hype and roasts",
+        "intro": "Loud, confident and brutally honest about excuses. Here to make you lift.",
+        "suggestion1": "Hype me up for leg day",
+        "suggestion2": "Roast my last workout",
+        "suggestion3": "What do you think of Kevin?"
+      },
+      "maya": {
+        "name": "Maya",
+        "tagline": "Your best friend · sleep, mood, recovery",
+        "intro": "Warm, witty and always asking how you really are. Big on sleep, recovery and real food.",
+        "suggestion1": "I slept badly. Should I still train?",
+        "suggestion2": "This week is really stressful",
+        "suggestion3": "Be honest, what's Chad really like?"
+      },
+      "kevin": {
+        "name": "Kevin",
+        "tagline": "Couch philosopher · pure sarcasm",
+        "intro": "Thinks exercise is a conspiracy and fully 'supports' you skipping the gym.",
+        "suggestion1": "Convince me to skip today",
+        "suggestion2": "Guess what, I trained today",
+        "suggestion3": "Why don't you ever work out?"
+      },
+      "frank": {
+        "name": "Frank",
+        "tagline": "Old-school iron veteran",
+        "intro": "Lifting since the 70s. Gruff, wise and full of 'back in my day' stories.",
+        "suggestion1": "Tell me about the old days",
+        "suggestion2": "What's the one thing I'm doing wrong?",
+        "suggestion3": "What do you think of RepAI's charts?"
+      },
+      "zara": {
+        "name": "Zara",
+        "tagline": "Elite athlete · few words",
+        "intro": "Elite strength athlete. Respects consistency, not talk. Earn it.",
+        "suggestion1": "What does it take to train like you?",
+        "suggestion2": "Rate my consistency",
+        "suggestion3": "One tip for my next session?"
+      }
+    }
+  },
+  "notifySettings": {
+    "title": "Notifications & Crew",
+    "summaryOn": "Reminders, crew messages, rest alarm",
+    "summaryOff": "All notifications are off",
+    "master": "All notifications",
+    "masterOn": "RepAI can send you notifications",
+    "masterOff": "Nothing from RepAI will reach you",
+    "masterFooter": "Turn this off to silence everything at once. Your choices below are kept.",
+    "duringWorkouts": "During workouts",
+    "restAlarm": "Rest timer alarm",
+    "restAlarmDesc": "Rings when rest ends while you're outside the app",
+    "reminders": "Training reminders",
+    "remindersToggle": "Workout reminders",
+    "remindersFrom": "Who reminds you",
+    "anyone": "Anyone",
+    "crewMessages": "Messages from your crew",
+    "crewMessagesToggle": "Crew messages",
+    "crewMessagesDesc": "Check-ins, questions, banter and reactions to your workouts",
+    "crewMessagesFooter": "Your crew stops messaging if you haven't opened the app for 2 weeks.",
+    "howChatty": "How chatty",
+    "level": {
+      "quiet": "Quiet",
+      "balanced": "Balanced",
+      "chatty": "Chatty"
+    },
+    "levelDesc": {
+      "quiet": "Only training reminders, no other messages.",
+      "balanced": "Up to 1 message a day, plus reminders.",
+      "chatty": "Up to 3 messages a day, plus reminders."
+    },
+    "quietHours": "Quiet hours (no messages)",
+    "from": "From",
+    "to": "To",
+    "yourCrew": "Your crew",
+    "yourCrewFooter": "Switch someone off to pause them: no chats, no messages, and the others won't mention them. The bell decides whether they can message you.",
+    "canMessage": "Can message you",
+    "chatOnly": "Chat only, no messages",
+    "canMessageLabel": "{{name}} can message you"
   }
 }

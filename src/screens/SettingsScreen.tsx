@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TextInput, ScrollView, Share, TouchableOpacity, I18nManager, NativeModules, Modal, Switch } from 'react-native';
+import { View, StyleSheet, TextInput, ScrollView, Share, TouchableOpacity, I18nManager, NativeModules, Modal } from 'react-native';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Button } from '../components/Button';
@@ -30,7 +30,6 @@ import { ScreenHeader } from '../components/ScreenHeader';
 import { useTheme } from '../context/ThemeContext';
 import { useUnits, UnitSystem } from '../context/UnitsContext';
 import { useNotifications } from '../context/NotificationsContext';
-import { COACH_CHOICES } from '../notifications/nudges';
 
 
 export const SettingsScreen = ({ navigation }: any) => {
@@ -794,45 +793,12 @@ export const SettingsScreen = ({ navigation }: any) => {
                         footer={nudges.blocked ? t('settings.notificationsBlocked') : undefined}
                     >
                         <ListRow
-                            title={t('settings.coachNudges')}
-                            subtitle={nudges.aiNudges ? t('settings.coachNudgesAI') : t('settings.coachNudgesDesc')}
+                            title={t('notifySettings.title')}
+                            subtitle={nudges.enabled ? t('notifySettings.summaryOn') : t('notifySettings.summaryOff')}
                             icon={c => <Bell color={c} size={17} />}
                             iconTone="secondary"
-                            onPress={() => nudges.setEnabled(!nudges.enabled)}
-                            right={
-                                <Switch
-                                    value={nudges.enabled}
-                                    onValueChange={nudges.setEnabled}
-                                    trackColor={{ false: colors.border, true: colors.primary }}
-                                    thumbColor={colors.onPrimary}
-                                />
-                            }
+                            onPress={() => navigation.navigate('NotificationSettings')}
                         />
-                        {nudges.enabled && (
-                            <View style={styles.rowBody}>
-                                <Typography variant="label" style={styles.fieldLabel}>
-                                    {t('settings.nudgeCoach')}
-                                </Typography>
-                                <View style={styles.chipWrap}>
-                                    {COACH_CHOICES.map(choice => (
-                                        <Chip
-                                            key={choice}
-                                            label={choice === 'mix' ? t('settings.coachMix') : t(`nudges.coachName.${choice}`)}
-                                            selected={nudges.coach === choice}
-                                            onPress={() => nudges.setCoach(choice)}
-                                        />
-                                    ))}
-                                </View>
-                                <Button
-                                    title={t('settings.nudgePreview')}
-                                    variant="secondary"
-                                    size="small"
-                                    icon={c => <Bell color={c} size={14} />}
-                                    onPress={nudges.sendPreview}
-                                    style={styles.nudgePreview}
-                                />
-                            </View>
-                        )}
                     </ListGroup>
                 )}
 

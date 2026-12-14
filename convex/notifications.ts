@@ -5,6 +5,8 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { getCurrentUser, requireCurrentUser } from "./users";
 import { aiNudgesAllowed } from "./entitlements";
 import { isValidTimeZone, localTime, zonedTime, type NudgeKind, type SentNudge } from "../src/notifications/nudges";
+import type { CrewSettings } from "../src/companions/roster";
+import { settingsOf } from "./companions";
 
 /**
  * Coach nudges for AI subscribers.
@@ -171,6 +173,8 @@ export interface NudgeContext {
   settings: Doc<"nudgeSettings">;
   tokens: string[];
   sent: SentNudge[];
+  /** The crew (companions.ts): who may send reminders. Null for app versions before the crew. */
+  crew: { settings: CrewSettings; unlocked: string[] } | null;
 }
 
 export const nudgeContext = internalQuery({
@@ -192,6 +196,10 @@ export const nudgeContext = internalQuery({
       .query("nudgeLog")
       .withIndex("by_userId_day", (q) => q.eq("userId", args.userId).gte("day", today - 14))
       .collect();
+    const crew = await ctx.db
+      .query("companionProfile")
+      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
+      .first();
     return {
       user,
       settings,
@@ -199,6 +207,7 @@ export const nudgeContext = internalQuery({
       sent: log
         .filter((l) => l.status !== "failed")
         .map((l) => ({ day: l.day, kind: l.kind as NudgeKind, group: l.group })),
+      crew: crew ? { settings: settingsOf(crew), unlocked: crew.unlocked } : null,
     };
   },
 });

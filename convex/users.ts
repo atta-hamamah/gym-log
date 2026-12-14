@@ -50,9 +50,11 @@ const HISTORY_TABLES = ["sets", "exerciseLogs", "workouts", "personalRecords"] a
 const ALL_DATA_TABLES = [...HISTORY_TABLES, "customExercises", "bodyMeasurements", "trainingPlans"] as const;
 /**
  * Account deletion also removes the AI usage counters (kept on "clear all data", so limits can't be reset)
- * and the coach-nudge devices, settings and log (see notifications.ts).
+ * the coach-nudge devices, settings and log (see notifications.ts), and the crew's chats and profile (companions.ts).
  */
-const ACCOUNT_TABLES = [...ALL_DATA_TABLES, "aiUsage", "pushTokens", "nudgeSettings", "nudgeLog"] as const;
+const ACCOUNT_TABLES = [
+  ...ALL_DATA_TABLES, "aiUsage", "pushTokens", "nudgeSettings", "nudgeLog", "companionMessages", "companionProfile",
+] as const;
 type UserDataTable = (typeof ACCOUNT_TABLES)[number];
 
 export type WipeScope = "history" | "all";

@@ -21,6 +21,9 @@ import {
   type NudgeWorkout,
 } from '../notifications/nudges';
 import { renderNudge } from '../notifications/templates';
+import { COACHES, type Coach } from '../notifications/nudges';
+import { normalizeCrewSettings, type CrewSettings } from '../companions/roster';
+import { setRestAlarmEnabled } from '../services/restAlerts';
 import {
   NUDGES_SUPPORTED,
   cancelScheduledNudges,
@@ -52,7 +55,29 @@ import {
  *
  * Template nudges are rescheduled whenever the data they depend on changes
  * (a finished workout, the plan, settings, language, units, the day).
+ *
+ * It also holds the Notifications & Crew settings (one place for every
+ * notification and the crew, see CrewSettings in src/companions/roster.ts):
+ * kept on the phone, and mirrored to the server for AI subscribers, whose
+ * crew sends reminders and messages from there (convex/companions.ts).
  */
+
+/** The template nudges only have RepAI, Chad and Kevin: anyone else (or "any") rotates between them. */
+function coachChoiceOf(settings: CrewSettings): CoachChoice {
+  return (COACHES as readonly string[]).includes(settings.reminderFrom) ? (settings.reminderFrom as Coach) : 'mix';
+}
+
+/** The crew settings of a store, built from the older "enabled" / "coach" when it has none. */
+function crewOf(store: NudgeStore | null): CrewSettings {
+  if (store?.crew) return normalizeCrewSettings(store.crew);
+  return normalizeCrewSettings({
+    master: store?.enabled ?? true,
+    reminderFrom: !store || store.coach === 'mix' ? 'any' : store.coach,
+  });
+}
+
+/** Don't tell the server the app opened more often than this. */
+const APP_OPENED_THROTTLE_MS = 10 * 60 * 1000;
 
 /** Days ahead to schedule template nudges (the app reschedules whenever it opens). */
 const HORIZON_DAYS = 7;
@@ -63,15 +88,17 @@ const SYNC_DEBOUNCE_MS = 1500;
 interface NotificationsContextType {
   /** Notifications work on this platform. */
   supported: boolean;
-  /** Nudges are on and the phone allows notifications. */
+  /** All notifications are on and the phone allows them. */
   enabled: boolean;
   /** Notifications are blocked in the phone's settings (the app can't ask again). */
   blocked: boolean;
-  coach: CoachChoice;
-  /** The server writes nudges with AI (AI subscribers). */
+  /** The server writes reminders and the crew's messages with AI (AI subscribers). */
   aiNudges: boolean;
+  /** The master switch: turning it on asks for the phone's permission if needed. */
   setEnabled: (on: boolean) => Promise<void>;
-  setCoach: (coach: CoachChoice) => void;
+  /** Notifications & Crew settings. */
+  crewSettings: CrewSettings;
+  updateCrewSettings: (patch: Partial<CrewSettings>) => void;
   /** Show a template nudge right now, in the chosen coach's voice. */
   sendPreview: () => Promise<void>;
 }
@@ -109,6 +136,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     (async () => {
       const loaded = await loadNudgeStore();
       if (loaded.firstSeenDay === undefined) loaded.firstSeenDay = dateToDay(new Date());
+      loaded.crew = crewOf(loaded);
       storeRef.current = loaded;
       setStore(loaded);
       saveNudgeStore(loaded);
@@ -155,7 +183,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     // Wait until it's saved as finished (a cancelled workout never is).
     if (!workouts.some(w => w.id === id && w.endTime)) return;
     justEndedId.current = null;
-    if (store.askedAfterWorkout || !store.enabled || permission.granted || !permission.canAskAgain) return;
+    if (store.askedAfterWorkout || !crewOf(store).master || permission.granted || !permission.canAskAgain) return;
     updateStore({ askedAfterWorkout: true });
     // Let the end-of-workout screen appear first.
     setTimeout(() => {
@@ -194,12 +222,15 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     // Signed out (or another account): the server registration isn't ours anymore.
     if (next.registered && next.registered.userId !== L.userId) next.registered = undefined;
 
-    const active = next.enabled && L.permission.granted;
+    const crew = crewOf(next);
+    // Anything may reach the phone at all; and training reminders in particular.
+    const pushOk = crew.master && L.permission.granted;
+    const active = pushOk && crew.reminders;
     const hour = nudgeHourFor(L.nudgeWorkouts);
 
-    // 1. AI subscribers: the server writes and sends the nudges.
+    // 1. AI subscribers: the server writes and sends reminders and the crew's messages.
     let serverSends = false;
-    if (active && L.aiMode && L.userId) {
+    if (pushOk && L.aiMode && L.userId) {
       if (L.isAuthenticated) {
         const token = await getPushToken();
         if (token) {
@@ -207,7 +238,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
             await convex.mutation(api.notifications.registerDevice, {
               token,
               platform: Platform.OS === 'ios' ? 'ios' : 'android',
-              coach: next.coach,
+              coach: coachChoiceOf(crew),
               language: i18n.language,
               timeZone: deviceTimeZone(),
               hour,
@@ -249,7 +280,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       for (const n of nudges) {
         const at = zonedTime(n.day, hour);
         if (at <= now + 60_000) continue;
-        const { title, body } = renderNudge(n, coachFor(next.coach, n.day), L.formatVolume);
+        const { title, body } = renderNudge(n, coachFor(coachChoiceOf(crew), n.day), L.formatVolume);
         try {
           await scheduleNudge(nudgeId(n.day), new Date(at), title, body, n.kind);
           next.scheduled.push({ id: nudgeId(n.day), at, day: n.day, kind: n.kind, group: n.group });
@@ -261,7 +292,14 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Settings may have changed while we were busy: keep the user's latest choices.
     const current = storeRef.current ?? next;
-    const merged: NudgeStore = { ...next, enabled: current.enabled, coach: current.coach, askedAfterWorkout: current.askedAfterWorkout };
+    const merged: NudgeStore = {
+      ...next,
+      enabled: current.enabled,
+      coach: current.coach,
+      askedAfterWorkout: current.askedAfterWorkout,
+      crew: current.crew,
+      crewPushed: current.crewPushed,
+    };
     storeRef.current = merged;
     setStore(merged);
     await saveNudgeStore(merged);
@@ -287,6 +325,37 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [syncOnce]);
 
+  const crewSettings = useMemo(() => crewOf(store), [store]);
+  const crewJson = JSON.stringify(crewSettings);
+
+  // The rest timer alarm follows the master switch and its own switch.
+  useEffect(() => {
+    setRestAlarmEnabled(crewSettings.master && crewSettings.restAlarm);
+  }, [crewSettings.master, crewSettings.restAlarm]);
+
+  // ── The crew on the server (AI subscribers): app opened, and the settings when they change ──
+  const lastAppOpened = useRef(0);
+  useEffect(() => {
+    if (!aiMode || !isAuthenticated || !store) return;
+    const timer = setTimeout(async () => {
+      const now = Date.now();
+      if (now - lastAppOpened.current > APP_OPENED_THROTTLE_MS) {
+        lastAppOpened.current = now;
+        convex.mutation(api.companions.appOpened, { timeZone: deviceTimeZone(), language: i18n.language })
+          .catch(e => { lastAppOpened.current = 0; console.warn('[crew] appOpened failed:', e); });
+      }
+      const current = storeRef.current;
+      if (!current || current.crewPushed === crewJson) return;
+      try {
+        await convex.mutation(api.companions.updateSettings, { settings: JSON.parse(crewJson) });
+        updateStore({ crewPushed: crewJson });
+      } catch (e) {
+        console.warn('[crew] Could not save settings:', e);
+      }
+    }, SYNC_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [aiMode, isAuthenticated, !!store, crewJson, tick, convex, i18n.language, updateStore]);
+
   const ready = !!store && !!permission && !loading;
   useEffect(() => {
     if (!NUDGES_SUPPORTED || !ready) return;
@@ -295,8 +364,7 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [
     ready,
     sync,
-    store?.enabled,
-    store?.coach,
+    crewJson,
     permission?.granted,
     nudgeWorkouts,
     plan,
@@ -310,9 +378,14 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
   ]);
 
   // ── Settings actions ──
+  const updateCrewSettings = useCallback((patch: Partial<CrewSettings>) => {
+    const crew = normalizeCrewSettings({ ...crewOf(storeRef.current), ...patch });
+    updateStore({ crew, enabled: crew.master });
+  }, [updateStore]);
+
   const setEnabled = useCallback(async (on: boolean) => {
     if (!on) {
-      updateStore({ enabled: false });
+      updateCrewSettings({ master: false });
       return;
     }
     let perm = permission ?? (await getNotificationPermission());
@@ -325,10 +398,9 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       perm = await requestNotificationPermission();
       setPermission(perm);
     }
-    updateStore({ enabled: true, askedAfterWorkout: true });
-  }, [permission, updateStore]);
-
-  const setCoach = useCallback((coach: CoachChoice) => updateStore({ coach }), [updateStore]);
+    updateCrewSettings({ master: true });
+    updateStore({ askedAfterWorkout: true });
+  }, [permission, updateStore, updateCrewSettings]);
 
   const previewCount = useRef(0);
   const sendPreview = useCallback(async () => {
@@ -348,19 +420,19 @@ export const NotificationsProvider: React.FC<{ children: React.ReactNode }> = ({
       today + HORIZON_DAYS,
     )[0];
     const nudge = upcoming ? { ...upcoming, day: today + previewCount.current } : sampleNudge(today, L.nudgeWorkouts);
-    const coach = coachFor(storeRef.current?.coach ?? 'mix', today + previewCount.current++);
+    const coach = coachFor(coachChoiceOf(crewOf(storeRef.current)), today + previewCount.current++);
     const { title, body } = renderNudge(nudge, coach, L.formatVolume);
     await presentNow(title, body);
   }, [permission]);
 
   const value: NotificationsContextType = {
     supported: NUDGES_SUPPORTED,
-    enabled: !!store?.enabled && !!permission?.granted,
+    enabled: crewSettings.master && !!permission?.granted,
     blocked: !!permission && !permission.granted && !permission.canAskAgain,
-    coach: store?.coach ?? 'mix',
     aiNudges: aiMode,
     setEnabled,
-    setCoach,
+    crewSettings,
+    updateCrewSettings,
     sendPreview,
   };
 

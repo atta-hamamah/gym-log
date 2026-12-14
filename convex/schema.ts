@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { planFields, sourceValidator } from "./validators";
+import { crewMessageKind, crewSettingsValidator, planFields, sourceValidator } from "./validators";
 
 export default defineSchema({
   // ── User Profile ──────────────────────────────────────
@@ -214,4 +214,48 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_userId_day", ["userId", "day"]),
+
+  // ── The crew: AI companions (see companions.ts) ────────
+  // Every message of every chat with a crew member, both directions.
+  companionMessages: defineTable({
+    userId: v.id("users"),
+    character: v.string(),                 // CrewId (src/companions/roster.ts)
+    role: v.union(v.literal("user"), v.literal("character")),
+    text: v.string(),
+    kind: crewMessageKind,
+    createdAt: v.float64(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_createdAt", ["userId", "createdAt"])
+    .index("by_userId_character_createdAt", ["userId", "character", "createdAt"]),
+
+  // One row per user: unlocks, points, read markers, settings and outreach schedule.
+  companionProfile: defineTable({
+    userId: v.id("users"),
+    unlocked: v.array(v.string()),
+    /** Characters that already sent their first message. */
+    introduced: v.array(v.string()),
+    points: v.float64(),
+    /** Days (UTC day numbers) the user chatted with anyone: a count, and the last one. */
+    chatDays: v.float64(),
+    lastChatDay: v.optional(v.float64()),
+    /** Character → last time the user read their chat (ms). */
+    lastRead: v.record(v.string(), v.float64()),
+    settings: crewSettingsValidator,
+    timeZone: v.optional(v.string()),
+    language: v.optional(v.string()),
+    /** Last time the user opened the app or wrote to the crew. */
+    lastActiveAt: v.optional(v.float64()),
+    /** Next time to consider a social message (missing = none planned). */
+    nextOutreachAt: v.optional(v.float64()),
+    /** Social messages (and workout reactions) sent on `outreachDay` (user's local day). */
+    outreachDay: v.optional(v.float64()),
+    outreachCount: v.optional(v.float64()),
+    lastOutreachAt: v.optional(v.float64()),
+    /** Character → last time they messaged the user on their own. */
+    lastMessagedAt: v.optional(v.record(v.string(), v.float64())),
+    updatedAt: v.float64(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_nextOutreachAt", ["nextOutreachAt"]),
 });

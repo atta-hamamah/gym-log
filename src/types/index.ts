@@ -320,6 +320,10 @@ export type RootStackParamList = {
   PlanBuilder: undefined;
   Paywall: undefined;
   AIOnboarding: { mode?: 'signin' | 'signup' } | undefined;
+  /** A chat with one crew member (src/companions/roster.ts). */
+  CompanionChat: { character: string };
+  /** Notifications & Crew settings. */
+  NotificationSettings: undefined;
   WorkoutAura: {
     workoutId?: string;
     localStats?: {

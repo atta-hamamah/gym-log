@@ -122,3 +122,31 @@ export const workoutValidator = v.object({
     })
   ),
 });
+
+// ── The crew (see companions.ts and src/companions/roster.ts) ──
+
+export const characterSettingsValidator = v.object({
+  active: v.boolean(),
+  canMessage: v.boolean(),
+});
+
+/** One place for every notification and the crew (CrewSettings in roster.ts). */
+export const crewSettingsValidator = v.object({
+  master: v.boolean(),
+  restAlarm: v.boolean(),
+  reminders: v.boolean(),
+  reminderFrom: v.string(),
+  messages: v.boolean(),
+  level: v.union(v.literal("quiet"), v.literal("balanced"), v.literal("chatty")),
+  quietStart: v.float64(),
+  quietEnd: v.float64(),
+  characters: v.record(v.string(), characterSettingsValidator),
+});
+
+export const crewMessageKind = v.union(
+  v.literal("chat"),
+  v.literal("reminder"),
+  v.literal("outreach"),
+  v.literal("reaction"),
+  v.literal("intro"),
+);
