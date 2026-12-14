@@ -9,13 +9,26 @@ import { inAITrial, isAllowlisted } from "./entitlements";
  * unbounded OpenAI bill. Counted per user in UTC days and calendar months.
  *
  * Sized on GPT-6.1 Terra's measured costs (evals, Nov 2026: ~$0.004-0.006
- * per chat answer, ~$0.0075 per workout, ~$0.004 per summary): a user who
- * maxes out everything costs about $4/month, while a heavy real user
- * (~200 chat messages a month) never gets near a limit. Change the numbers
- * here; nothing else needs to change.
+ * per chat answer, ~$0.0075 per workout, ~$0.004 per summary). Chat is
+ * shared by every crew member and was doubled in Dec 2026 (owner's call):
+ * 1,000 chats cost ~$5, and someone maxing every feature ~$7.55/month,
+ * above what the yearly plan nets (~$5.58), but real users stay far below
+ * (a heavy chatter rarely also maxes the live coach, summaries and plans).
+ * Change the numbers here; nothing else needs to change.
  */
+export interface AILimit {
+  day: number;
+  /** null: no monthly limit, only the daily one. */
+  month: number | null;
+}
+
 export const AI_LIMITS = {
-  chat: { day: 50, month: 500 },
+  /**
+   * All six crew members together (companionChat.ts) and the old RepAI chat
+   * (ai.chat). Daily limit only (owner's call, Dec 2026): at most 100 × 31
+   * days ≈ $15 for one user in a month, though real chatters stay far below.
+   */
+  chat: { day: 100, month: null },
   workout: { day: 10, month: 60 },
   /** Post-workout summaries; switching character (Coach / Chad / Kevin) is another call. */
   aura: { day: 30, month: 200 },
@@ -27,7 +40,7 @@ export const AI_LIMITS = {
    * most 6 a session, so a 5-day-a-week lifter uses ~100 a month.
    */
   live: { day: 20, month: 150 },
-} as const;
+} satisfies Record<string, AILimit>;
 
 export type AIFeature = keyof typeof AI_LIMITS;
 
@@ -45,16 +58,16 @@ export const TRIAL_DAY_LIMITS: Record<AIFeature, number> = {
 };
 
 /** Limits for a user: the trial lowers the daily ones. */
-export function limitsFor(feature: AIFeature, trial: boolean): { day: number; month: number } {
-  const limit = AI_LIMITS[feature];
+export function limitsFor(feature: AIFeature, trial: boolean): AILimit {
+  const limit: AILimit = AI_LIMITS[feature];
   return trial ? { day: Math.min(limit.day, TRIAL_DAY_LIMITS[feature]), month: limit.month } : limit;
 }
 
 export const AI_LIMIT_REACHED = "AI_LIMIT_REACHED";
 
 /** Which limit (if any) blocks one more use. */
-export function quotaDecision(used: { day: number; month: number }, limit: { day: number; month: number }): "ok" | "day" | "month" {
-  if (used.month >= limit.month) return "month";
+export function quotaDecision(used: { day: number; month: number }, limit: AILimit): "ok" | "day" | "month" {
+  if (limit.month !== null && used.month >= limit.month) return "month";
   if (used.day >= limit.day) return "day";
   return "ok";
 }
@@ -81,7 +94,7 @@ export const consume = internalMutation({
 
     const limit = limitsFor(feature, !!trial);
     const decision = quotaDecision(used, limit);
-    if (decision !== "ok") return { ok: false, period: decision, limit: limit[decision] };
+    if (decision !== "ok") return { ok: false, period: decision, limit: limit[decision] ?? 0 };
 
     if (todayRow) await ctx.db.patch(todayRow._id, { count: todayRow.count + 1 });
     else await ctx.db.insert("aiUsage", { userId, feature, day: today, count: 1 });

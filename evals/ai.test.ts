@@ -20,18 +20,24 @@ test("fair-use limits block at the daily or monthly cap", () => {
   assert.equal(quotaDecision({ day: 50, month: 300 }, limit), "day");
   assert.equal(quotaDecision({ day: 3, month: 500 }, limit), "month");
   assert.equal(quotaDecision({ day: 50, month: 500 }, limit), "month");
+  // No monthly limit: only the daily one counts.
+  assert.equal(quotaDecision({ day: 3, month: 5000 }, { day: 100, month: null }), "ok");
+  assert.equal(quotaDecision({ day: 100, month: 5000 }, { day: 100, month: null }), "day");
 });
 
-test("fair-use limits stay generous and keep the worst case affordable", () => {
-  for (const [feature, l] of Object.entries(AI_LIMITS)) {
-    assert.ok(l.day > 0 && l.month >= l.day, feature);
+test("fair-use limits stay generous and keep the worst case bounded", () => {
+  for (const [feature, l] of Object.entries(AI_LIMITS) as [string, { day: number; month: number | null }][]) {
+    assert.ok(l.day > 0 && (l.month === null || l.month >= l.day), feature);
   }
-  // A heavy real user (~200 messages a month, ~7 a day) must never be blocked.
-  assert.ok(AI_LIMITS.chat.month >= 400 && AI_LIMITS.chat.day >= 30);
-  // Worst case at GPT-6.1 Terra's measured costs stays under ~$6 a month
-  // (monthly $11.25 → ~$9.56 after store fees; yearly $78.75 → ~$5.58 a month).
-  const worst = AI_LIMITS.chat.month * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
-  assert.ok(worst < 6, `worst case $${worst.toFixed(2)}`);
+  // Chat (all six crew members) has a daily limit only, and a generous one.
+  assert.equal(AI_LIMITS.chat.month, null);
+  assert.ok(AI_LIMITS.chat.day >= 100);
+  // Worst case at GPT-6.1 Terra's measured costs: someone at every limit every
+  // day of a 31-day month. Since chat has no monthly cap (owner's call, Dec
+  // 2026) this is above what a subscription nets (~$9.56 monthly, ~$5.58
+  // yearly); real users stay far below it. This keeps it from growing unnoticed.
+  const worst = AI_LIMITS.chat.day * 31 * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
+  assert.ok(worst < 22, `worst case $${worst.toFixed(2)}`);
 });
 
 test("the free trial has lower daily limits, but enough to try everything", () => {
