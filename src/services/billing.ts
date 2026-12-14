@@ -4,12 +4,8 @@
  * This is the ONLY file that touches RevenueCat directly.
  * All other code interacts with billing through this service.
  *
- * Two products:
- *  - "RepAI Pro"  → one-time purchase, full local features forever
- *  - "RepAI AI"   → monthly subscription, AI coach + cloud sync
- *
- * Anyone who has ever subscribed to AI also keeps Pro forever. RevenueCat
- * remembers expired entitlements, so this follows the account across devices.
+ * One product: "RepAI AI", the subscription for the AI coach + cloud sync,
+ * sold monthly or yearly. Everything else in the app is free.
  *
  * Identity: the RevenueCat app user ID mirrors the account user ID while signed
  * in, and is anonymous while signed out. Purchases made while anonymous are
@@ -19,45 +15,56 @@
 import { Platform } from 'react-native';
 import Purchases, {
   LOG_LEVEL,
+  PERIOD_UNIT,
   PURCHASES_ERROR_CODE,
   type CustomerInfo,
+  type PurchasesOffering,
+  type PurchasesPackage,
+  type PurchasesStoreProduct,
 } from 'react-native-purchases';
 
 // ── Configuration ────────────────────────────────────────
 const REVENUECAT_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY || '';
-const ENTITLEMENT_PRO = 'RepAI Pro';
 const ENTITLEMENT_AI  = 'RepAI AI';
 
 // Offering identifiers — must match what's configured in RevenueCat dashboard
-const OFFERING_PRO = 'pro_lifetime';
 const OFFERING_AI  = 'ai_monthly';
 
 const ANONYMOUS_PREFIX = '$RCAnonymousID:';
 
 // ── Types ────────────────────────────────────────────────
-export interface BillingProduct {
-  productId: string;
-  title: string;
-  description: string;
-  price: string;
-  localizedPrice: string;
-  currency: string;
-}
-
 /** Everything the app needs to know about the current store customer. */
 export interface BillingSnapshot {
   appUserId: string;
   isAnonymous: boolean;
-  /** Bought the one-time Pro unlock. */
-  hasProPurchase: boolean;
   /** AI subscription is currently active. */
   hasAI: boolean;
-  /** Subscribed to AI at least once (active or expired) → lifetime Pro. */
+  /** Subscribed to AI at least once (active or expired), for "Resubscribe" wording. */
   everHadAI: boolean;
   aiExpiresAt: number | null;
+  /** The AI subscription is in its free trial (aiExpiresAt is when the trial ends). */
+  aiInTrial: boolean;
   aiWillRenew: boolean;
   aiBillingIssue: boolean;
   managementURL: string | null;
+}
+
+/** Billing plans of the AI subscription. */
+export type AIPlan = 'monthly' | 'annual';
+
+/** What the store will charge for AI Coach, as shown before buying. */
+export interface AIOffer {
+  plan: AIPlan;
+  /** Localized full price, e.g. "$7.99". */
+  price: string;
+  /** Full price as a number, in the store currency. */
+  amount: number;
+  /** Localized price of one month at this plan's rate, e.g. "$5.00". */
+  pricePerMonth: string | null;
+  /** Billing period of the full price. */
+  period: 'month' | 'year' | 'other';
+  /** Length of the free trial this store account can still get, or null. */
+  trialDays: number | null;
 }
 
 export interface BillingPurchaseResult {
@@ -95,10 +102,10 @@ function toSnapshot(info: CustomerInfo, appUserId: string): BillingSnapshot {
   return {
     appUserId,
     isAnonymous: appUserId.startsWith(ANONYMOUS_PREFIX),
-    hasProPurchase: info.entitlements.active[ENTITLEMENT_PRO] !== undefined,
     hasAI: ai !== undefined,
     everHadAI: info.entitlements.all[ENTITLEMENT_AI] !== undefined,
     aiExpiresAt: ai?.expirationDateMillis ?? null,
+    aiInTrial: ai?.periodType === 'TRIAL',
     aiWillRenew: ai?.willRenew ?? false,
     aiBillingIssue: !!ai?.billingIssueDetectedAt,
     managementURL: info.managementURL,
@@ -174,20 +181,28 @@ export function addBillingListener(onChange: (snapshot: BillingSnapshot) => void
   };
 }
 
+/** The package of a plan. Falls back to the monthly package, then to the first one. */
+function pickPackage(offering: PurchasesOffering, plan: AIPlan): PurchasesPackage | null {
+  const wanted = plan === 'annual' ? offering.annual : offering.monthly;
+  return wanted ?? offering.monthly ?? offering.availablePackages[0] ?? null;
+}
+
 async function purchaseFromOffering(
   offeringId: string,
+  plan: AIPlan,
   entitlement: string,
 ): Promise<BillingPurchaseResult> {
   try {
     const offerings = await Purchases.getOfferings();
     const offering = offerings.all[offeringId];
+    const pkg = offering ? pickPackage(offering, plan) : null;
 
-    if (!offering || offering.availablePackages.length === 0) {
+    if (!pkg) {
       console.warn(`[Billing] Offering "${offeringId}" not found or has no packages.`);
       return { success: false, error: 'Product not found' };
     }
 
-    const { customerInfo } = await Purchases.purchasePackage(offering.availablePackages[0]);
+    const { customerInfo } = await Purchases.purchasePackage(pkg);
     const snapshot = toSnapshot(customerInfo, await Purchases.getAppUserID());
 
     if (customerInfo.entitlements.active[entitlement] !== undefined) {
@@ -205,14 +220,66 @@ async function purchaseFromOffering(
   }
 }
 
-/** Buy the one-time Pro unlock (first package of the 'pro_lifetime' offering). */
-export function purchaseProPackage(): Promise<BillingPurchaseResult> {
-  return purchaseFromOffering(OFFERING_PRO, ENTITLEMENT_PRO);
+function periodDays(unit: PERIOD_UNIT, value: number): number | null {
+  switch (unit) {
+    case PERIOD_UNIT.DAY: return value;
+    case PERIOD_UNIT.WEEK: return value * 7;
+    case PERIOD_UNIT.MONTH: return value * 30;
+    case PERIOD_UNIT.YEAR: return value * 365;
+    default: return null;
+  }
 }
 
-/** Buy the AI subscription (first package of the 'ai_monthly' offering). */
-export function purchaseAIPackage(): Promise<BillingPurchaseResult> {
-  return purchaseFromOffering(OFFERING_AI, ENTITLEMENT_AI);
+function toAIOffer(plan: AIPlan, product: PurchasesStoreProduct): AIOffer {
+  const iso = product.subscriptionPeriod ?? product.defaultOption?.billingPeriod?.iso8601 ?? null;
+  const period = iso === 'P1M' ? 'month' : iso === 'P1Y' ? 'year' : 'other';
+
+  // Google Play: the default option is the best offer this account is eligible
+  // for, so a free phase means the account can still get the trial.
+  const free = product.defaultOption?.freePhase?.billingPeriod;
+  let trialDays = free ? periodDays(free.unit, free.value) : null;
+  // App Store: a free introductory price.
+  if (trialDays === null && product.introPrice && product.introPrice.price === 0) {
+    trialDays = periodDays(product.introPrice.periodUnit as PERIOD_UNIT, product.introPrice.periodNumberOfUnits * product.introPrice.cycles);
+  }
+  return {
+    plan,
+    price: product.priceString,
+    amount: product.price,
+    pricePerMonth: product.pricePerMonthString ?? null,
+    period,
+    trialDays,
+  };
+}
+
+/** Both plans of the AI subscription, as the store sells them to this account. */
+export interface AIOffers {
+  monthly: AIOffer | null;
+  annual: AIOffer | null;
+}
+
+/** Prices and free trials of the AI plans, or null if the store can't be reached. */
+export async function getAIOffers(): Promise<AIOffers | null> {
+  if (!isInitialized) return null;
+  try {
+    const offerings = await Purchases.getOfferings();
+    const offering = offerings.all[OFFERING_AI];
+    if (!offering) return null;
+    const monthly = offering.monthly ?? (offering.annual ? null : offering.availablePackages[0] ?? null);
+    const offers: AIOffers = {
+      monthly: monthly ? toAIOffer('monthly', monthly.product) : null,
+      annual: offering.annual ? toAIOffer('annual', offering.annual.product) : null,
+    };
+    return offers.monthly || offers.annual ? offers : null;
+  } catch (e) {
+    console.warn('[Billing] Could not load the AI offers:', e);
+    return null;
+  }
+}
+
+/** Buy a plan of the AI subscription (the 'ai_monthly' offering holds both). */
+export function purchaseAIPackage(plan: AIPlan): Promise<BillingPurchaseResult> {
+  return purchaseFromOffering(OFFERING_AI, plan, ENTITLEMENT_AI);
 }
 
 /**
@@ -233,28 +300,4 @@ export function getManagementURL(snapshot: BillingSnapshot | null): string {
   return Platform.OS === 'ios'
     ? 'https://apps.apple.com/account/subscriptions'
     : 'https://play.google.com/store/account/subscriptions';
-}
-
-/**
- * Get current offerings (products) from RevenueCat.
- */
-export async function getStoreProducts(): Promise<BillingProduct[]> {
-  try {
-    const offerings = await Purchases.getOfferings();
-    // Force it to read from the Pro offering, not the 'current/default' one
-    const proOffering = offerings.all[OFFERING_PRO];
-    if (!proOffering) return [];
-
-    return proOffering.availablePackages.map((pkg) => ({
-      productId: pkg.product.identifier,
-      title: pkg.product.title,
-      description: pkg.product.description,
-      price: pkg.product.priceString,
-      localizedPrice: pkg.product.priceString,
-      currency: pkg.product.currencyCode,
-    }));
-  } catch (error) {
-    console.warn('[Billing] Failed to get products:', error);
-    return [];
-  }
 }

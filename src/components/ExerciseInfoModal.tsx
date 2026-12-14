@@ -1,7 +1,7 @@
 import { View, Modal, StyleSheet, TouchableOpacity, Pressable, Platform, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import { Typography } from './Typography';
-import { ExerciseAnimation } from './ExerciseAnimation';
+import { ExerciseAnimationViews } from './ExerciseAnimation';
 import { borderRadius } from '../theme/colors';
 import { getExerciseGif } from '../assets/exercises';
 import { getAnimation } from '../animations';
@@ -88,13 +88,13 @@ export const ExerciseInfoModal: React.FC<ExerciseInfoModalProps> = ({
                                 />
                             </View>
                         ) : hasVector ? (
-                            <View style={styles.animationContainer}>
-                                <ExerciseAnimation
-                                    exerciseId={exerciseId}
-                                    paused={!visible}
-                                    accessibilityLabel={exerciseName}
-                                />
-                            </View>
+                            // Two camera angles (e.g. side and front) so the movement reads clearly.
+                            <ExerciseAnimationViews
+                                exerciseId={exerciseId}
+                                paused={!visible}
+                                accessibilityLabel={exerciseName}
+                                panelStyle={styles.animationPanel}
+                            />
                         ) : (
                             <View style={styles.placeholderContainer}>
                                 <PlayCircle color={colors.textMuted} size={48} />
@@ -187,12 +187,9 @@ const createStyles = (colors: any) => StyleSheet.create({
         width: '100%',
         height: '100%',
     },
-    animationContainer: {
-        width: '100%',
-        aspectRatio: 1,
+    animationPanel: {
         backgroundColor: colors.surfaceLight,
         borderRadius: borderRadius.m,
-        overflow: 'hidden',
     },
     placeholderContainer: {
         width: '100%',

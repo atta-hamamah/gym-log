@@ -14,6 +14,8 @@ import { ListGroup } from '../components/ListRow';
 import { CrewAvatar } from '../components/CrewAvatar';
 import { usePlanNavigation } from '../components/PlanHomeCard';
 import { GenerateWorkoutOptions, GenerateWorkoutSheet } from '../components/GenerateWorkoutSheet';
+import { OrbLoaderModal } from '../components/premium/OrbLoader';
+import { useIsFocused } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useNotifications } from '../context/NotificationsContext';
@@ -38,6 +40,8 @@ export const CrewScreen = ({ navigation }: any) => {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const home = useCrewHome();
+  // RepAI's orb only turns while this tab is in front.
+  const focused = useIsFocused();
   const notifications = useNotifications();
   const openPlan = usePlanNavigation();
   const { refreshSubscriptionState } = useSubscription();
@@ -90,7 +94,7 @@ export const CrewScreen = ({ navigation }: any) => {
         accessibilityRole="button"
         accessibilityLabel={name(id)}
       >
-        <CrewAvatar id={id} size={50} locked={locked} paused={paused} online={!locked && !paused} />
+        <CrewAvatar id={id} size={50} locked={locked} paused={paused} online={!locked && !paused} animate={focused} />
         <View style={styles.rowTexts}>
           <View style={styles.rowTop}>
             <Typography variant="body" style={[styles.rowName, locked && { color: colors.textMuted }]} numberOfLines={1}>
@@ -220,6 +224,8 @@ export const CrewScreen = ({ navigation }: any) => {
       </ScrollView>
 
       <GenerateWorkoutSheet visible={sheetVisible} onCancel={() => setSheetVisible(false)} onGenerate={handleGenerate} />
+      {/* While the workout is built, the coach's orb keeps turning into a dumbbell. */}
+      <OrbLoaderModal visible={generating} target="dumbbell" title={t('aiWorkout.generating')} />
     </ScreenLayout>
   );
 };

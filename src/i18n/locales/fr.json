@@ -30,7 +30,7 @@
     "programs": "Programmes",
     "history": "Historique",
     "progress": "Progrès",
-    "ai": "Team",
+    "ai": "Coach IA",
     "settings": "Réglages"
   },
   "home": {
@@ -427,40 +427,11 @@
   },
   "subscription": {
     "statusTitle": "Abonnement",
-    "trialBanner": "{{days}} jours restants d'essai gratuit",
-    "proTrialBanner": "{{days}} jours de Pro restants",
-    "proTrialHint": "Profitez de toutes les fonctionnalités gratuitement !",
-    "upgradeProBanner": "Passer à Pro",
-    "upgradeProHint": "Débloquez toutes les fonctionnalités — 4,99 $ une fois",
-    "tapToUnlock": "Appuyez pour débloquer premium",
-    "trialExpired": "Votre essai gratuit est terminé",
-    "unlockForever": "Débloquer à vie",
-    "restorePurchase": "Restaurer l'achat",
-    "premiumActive": "Pro — Accès à vie",
-    "premiumTagline": "Pro débloqué • Accès à vie",
-    "oneTimePayment": "Paiement unique. Sans abonnement.",
-    "everythingYouNeed": "Tout ce dont vous avez besoin",
     "processing": "Traitement en cours...",
-    "purchaseError": "Échec de l'achat",
     "noRestoreFound": "Aucun achat trouvé",
     "noRestoreFoundMessage": "Aucun achat précédent n'a été trouvé sur ce compte.",
     "restored": "Restauré",
-    "restoredMessage": "Votre achat a été restauré !",
-    "features": {
-      "tracking": "Suivi d'entraînement illimité",
-      "programs": "Tous les programmes d'entraînement",
-      "progress": "Analyses complètes des progrès",
-      "pr": "Détection & Célébration des RP",
-      "export": "Exporter des données CSV",
-      "noLimits": "Sans limites, sans pub — Pour toujours"
-    }
-  },
-  "proGate": {
-    "unlockPro": "Débloquer avec Pro",
-    "proFeature": "Fonction Pro",
-    "upgradeMessage": "Passez à Pro pour débloquer cette fonction — paiement unique",
-    "upgrade": "Passer à Pro",
-    "badge": "Pro"
+    "restoredMessage": "Votre achat a été restauré !"
   },
   "aiGate": {
     "title": "Rencontrez votre Coach IA",
@@ -507,7 +478,92 @@
     "retry": "Réessayer",
     "trustAI": "Propulsé par l'IA",
     "trustSecure": "Sécurisé et privé",
-    "trustPremium": "Premium"
+    "trustPremium": "Premium",
+    "startTrial": "Essai gratuit de {{days}} jours",
+    "perMonth": "{{price}}/mois",
+    "perYear": "{{price}}/an",
+    "trialTerms": "{{days}} jours gratuits, puis {{price}}. Annulez à tout moment dans {{store}} avant la fin de l'essai et vous ne paierez rien.",
+    "priceTerms": "{{price}}. Annulez à tout moment dans {{store}}.",
+    "planYearly": "Annuel",
+    "planMonthly": "Mensuel",
+    "billedYearly": "Seulement {{price}}/mois, facturé à l'année",
+    "billedYearlyShort": "Facturé une fois par an",
+    "billedMonthly": "Facturé chaque mois",
+    "savePercent": "-{{percent}} %"
+  },
+  "premium": {
+    "eyebrow": "Coach RepAI",
+    "eyebrowTrial": "{{days}} jours d’essai gratuit",
+    "titleA": "Voici votre coach IA.",
+    "titleB": "Il a lu chaque rep.",
+    "plan": {
+      "name": "Coach IA",
+      "desc": "Tout le Gratuit, plus un coach qui connaît vos données.",
+      "popular": "Le plus complet",
+      "f1": "Tout le Gratuit",
+      "f2": "Chat avec le coach IA",
+      "f3": "Programmes IA",
+      "f4": "Cartes Workout Aura",
+      "f5": "Rappels du coach",
+      "f6": "Synchro et sauvegarde cloud"
+    },
+    "inAction": "En action",
+    "inActionTitle": "Des conseils basés sur vos vrais chiffres.",
+    "chat": {
+      "coach": "Coach RepAI",
+      "status": "Connaît vos 47 dernières séances",
+      "user": "Pourquoi je bloque au développé ?",
+      "reply": "Vos trois dernières séances : 80 kg × 5, 5, 4 avec moins de 90 s de repos. Vous n'êtes pas faible, vous manquez de repos. Prenez 2–3 minutes entre les séries et ajoutez du développé avec pause jeudi.",
+      "user2": "Et si je bloque encore ?",
+      "reply2": "On passe à 75 kg × 6 pendant une semaine et on remonte. C'est déjà dans votre programme."
+    },
+    "aura": {
+      "eyebrow": "Workout Aura",
+      "titleA": "Votre séance, jugée.",
+      "titleB": "Par trois critiques très différents.",
+      "coach": {
+        "name": "Coach RepAI",
+        "vibe": "Le pro",
+        "title": "Briseur de records de volume",
+        "comparison": "≈ 2 éléphants d'Afrique soulevés",
+        "text": "14 200 kg aujourd'hui, 9 % de plus que votre meilleure séance jambes de l'année. Gardez ce rythme et le record au squat tombe le mois prochain."
+      },
+      "chad": {
+        "name": "Chad",
+        "vibe": "Le clash",
+        "title": "Le Roi du Quart de Rep",
+        "comparison": "≈ 2 éléphants. Chad s'échauffe avec 3.",
+        "text": "Quatorze tonnes et tu as quand même zappé la dernière série de fentes ? Respectable. De justesse. Reviens jeudi prouver que ce n'était pas un coup de chance."
+      },
+      "kevin": {
+        "name": "Kevin",
+        "vibe": "Le canapé",
+        "title": "Surdoué professionnel",
+        "comparison": "≈ 2 éléphants. Kevin a soulevé 1 paquet de chips.",
+        "text": "Tu as soulevé deux éléphants. Moi, la télécommande. Franchement, on a tous les deux eu une grosse journée. La mienne était juste plus confortable."
+      },
+      "stats": {
+        "volume": "Volume",
+        "sets": "Séries",
+        "time": "Durée"
+      },
+      "values": {
+        "volume": "14 200 kg",
+        "sets": "22",
+        "time": "58 min"
+      }
+    },
+    "ready": "Prêt pour votre prochain record ?",
+    "sheet": {
+      "auraTitle": "Faites juger votre séance par une IA",
+      "auraDesc": "Chad vous clashe, Kevin fait la sieste et le Coach vous dit quoi corriger. Workout Aura est inclus avec le Coach IA.",
+      "coachTitle": "Entraînez-vous avec un coach qui vous connaît",
+      "coachDesc": "Séances, programmes et conseils IA basés sur vos vrais chiffres.",
+      "cta": "Essayer le Coach IA gratuitement",
+      "ctaNoTrial": "Découvrir le Coach IA",
+      "trialLine": "{{days}} jours gratuits · Annulable à tout moment",
+      "notNow": "Plus tard"
+    }
   },
   "aiOnboarding": {
     "createAccount": "Créez votre compte",
@@ -543,7 +599,6 @@
     "linkErrorDesc": "Vérifiez votre connexion internet et réessayez. Vos séances sont en sécurité sur cet appareil.",
     "inactiveTitle": "Vous êtes connecté",
     "inactiveDesc": "Le Coach IA n'est pas actif sur ce compte. Vos séances restent sur cet appareil.",
-    "inactiveLifetime": "Vos fonctionnalités Pro restent débloquées à vie.",
     "inactiveCloudNote": "Abonnez-vous pour utiliser le Coach IA et synchroniser votre sauvegarde cloud.",
     "subscribe": "S'abonner au Coach IA",
     "syncError": "La synchronisation n'a pas abouti. Vos données sont en sécurité sur cet appareil.",
@@ -598,7 +653,7 @@
     "dataCleared": "Données supprimées",
     "dataClearedMessage": "Toutes les données ont été supprimées.",
     "version": "RepAI v1.0.0",
-    "tagline": "Sans pub • Paiement unique • Accès à vie",
+    "tagline": "Sans pub • Gratuit pour toujours",
     "language": "Langue",
     "languageDescription": "Choisissez votre langue préférée",
     "theme": "Thème",
@@ -835,8 +890,10 @@
     "aiRenews": "Renouvellement le {{date}}",
     "aiEnds": "Actif jusqu'au {{date}} · ne sera pas renouvelé",
     "aiBillingIssue": "Problème de paiement — mettez à jour votre moyen de paiement dans Google Play pour garder le Coach IA.",
-    "proFromAI": "Inclus à vie avec votre abonnement Coach IA.",
-    "resubscribeAI": "Se réabonner au Coach IA"
+    "freeBadge": "Offre gratuite · toutes les fonctions du carnet",
+    "resubscribeAI": "Se réabonner au Coach IA",
+    "aiTrialRenews": "Essai gratuit jusqu'au {{date}}, puis votre abonnement commence",
+    "aiTrialEnds": "L'essai gratuit se termine le {{date}} · vous ne serez pas débité"
   },
   "trainingProfile": {
     "title": "Profil d'entraînement",
@@ -914,7 +971,14 @@
     "secondaryMuscles": "Muscles secondaires",
     "equipment": "Équipement",
     "bodyweight": "Poids du corps (sans matériel)",
-    "level": "Niveau"
+    "level": "Niveau",
+    "views": {
+      "side": "Côté",
+      "front": "Face",
+      "back": "Dos",
+      "angle": "Angle",
+      "top": "Dessus"
+    }
   },
   "programContent": {
     "prog-ppl-3": {
@@ -1103,6 +1167,104 @@
       "kevin": {
         "1": "Pas encore de séance ? Moi non plus. On monte un club ? Réunions sur le canapé.",
         "2": "T'as installé une appli de sport et puis… rien. Franchement, une légende."
+      }
+    }
+  },
+  "liveCoach": {
+    "title": "Coach RepAI",
+    "watching": "En direct · je suis ta séance",
+    "mutedHint": "Muet · les commentaires restent ici",
+    "mute": "Couper les commentaires",
+    "unmute": "Activer les commentaires",
+    "open": "Ouvrir le coach en direct",
+    "moveHint": "Maintiens appuyé et fais glisser pour le déplacer",
+    "empty": "Je suis ta séance 👀 Note une série et je te dis ce que j'en pense.",
+    "placeholder": "Une question sur ta prochaine série ?",
+    "suggest1": "Quelle charge ensuite ?",
+    "suggest2": "Remplace cet exercice",
+    "suggest3": "Je fais mieux que la dernière fois ?",
+    "upsellTitle": "Parle à ton coach",
+    "upsellBody": "Pose tes questions sur la prochaine série, change d'exercice et reçois des commentaires IA avec AI Coach.",
+    "upsellCta": "Essayer AI Coach",
+    "next": "Prochaine : bats {{target}}.",
+    "start": {
+      "history": {
+        "1": "C'est parti ! La dernière fois sur {{exercise}}, ta meilleure série était {{target}}. Aujourd'hui, on la bat 💪",
+        "2": "Je te regarde 👀 On commence par {{exercise}} : {{target}} la dernière fois. On fait mieux."
+      },
+      "fresh": {
+        "1": "C'est parti ! Je suis chaque série et je compte les points 👀",
+        "2": "Quand tu veux. Note ta première série et je te dis où tu en es 💪"
+      }
+    },
+    "set": {
+      "prWeight": {
+        "1": "NOUVEAU RECORD ! 🏆 {{set}} sur {{exercise}} : {{diff}} de plus que jamais.",
+        "2": "Ton {{exercise}} le plus lourd de tous les temps 🏆 {{set}}, +{{diff}} !"
+      },
+      "prE1rm": {
+        "1": "Record 🏆 {{set}}, c'est ta meilleure série de {{exercise}}.",
+        "2": "Meilleure série de {{exercise}} de ta vie : {{set}} 🏆 Fais une capture."
+      },
+      "firstTime": {
+        "1": "Premier {{exercise}} enregistré : {{set}}, c'est ta référence. La prochaine fois, on la bat.",
+        "2": "Nouvel exercice, nouveau carnet 📒 {{set}}, c'est le chiffre à battre."
+      },
+      "extra": {
+        "1": "Série {{setNo}} : une de plus que la dernière fois. Le bonus compte 💪",
+        "2": "Série bonus : {{set}}. La dernière fois, tu t'arrêtais là."
+      },
+      "beatLoad": {
+        "1": "+{{diff}} par rapport à la dernière fois ({{was}}) 💪",
+        "2": "{{set}} bat le {{was}} de la dernière fois. Plus lourd, et ça bouge encore 🔥"
+      },
+      "beatReps": {
+        "1": "{{set}} contre {{was}} la dernière fois : plus de reps, même charge 💪",
+        "2": "Plus de reps que la dernière fois ({{was}}). Ça, c'est du progrès 📈"
+      },
+      "beatTime": {
+        "1": "+{{diff}} de plus que la dernière fois ({{was}}) 🔥",
+        "2": "{{set}} : tu as tenu {{diff}} de plus que la dernière fois."
+      },
+      "heavier": {
+        "1": "Plus lourd que la dernière fois ({{was}}), moins de reps, mais plus fort au total 💪",
+        "2": "{{set}} contre {{was}} : plus de charge, les reps suivront."
+      },
+      "matched": {
+        "1": "Pile comme la dernière fois ({{was}}). Une rep de plus à la prochaine ?",
+        "2": "Comme la dernière fois : {{was}}. Solide. Maintenant, on dépasse."
+      },
+      "below": {
+        "1": "{{set}} contre {{was}} la dernière fois. Ça arrive : repose-toi un peu plus et repars.",
+        "2": "Un peu en dessous de la dernière fois ({{was}}). On secoue ça 💨"
+      }
+    },
+    "exercise": {
+      "up": {
+        "1": "{{exercise}} terminé ✅ Volume +{{pct}} % par rapport à la dernière fois. C'est comme ça qu'on progresse.",
+        "2": "Les {{sets}} séries de {{exercise}} sont faites, +{{pct}} % de volume 📈"
+      },
+      "down": {
+        "1": "{{exercise}} terminé ✅ {{pct}} % de volume en moins que la dernière fois. OK pour un jour plus léger, la prochaine on pousse.",
+        "2": "{{exercise}} dans la boîte, {{pct}} % sous la dernière fois. Jour de récup ou échauffement avant le retour ?"
+      },
+      "same": {
+        "1": "{{exercise}} terminé ✅ Exactement le même volume que la dernière fois. Prochaine séance : une rep ou un peu de charge en plus.",
+        "2": "{{exercise}} terminé, même volume. La régularité ✅ Maintenant, on monte un peu."
+      },
+      "done": {
+        "1": "{{exercise}} terminé ✅ Les {{sets}} séries sont faites. Au suivant.",
+        "2": "{{sets}} séries de {{exercise}} faites. C'est ta référence pour la prochaine fois 📒"
+      },
+      "added": {
+        "1": "{{exercise}} : la dernière fois {{sets}}. Premier objectif : battre {{target}}.",
+        "2": "Je me souviens de ton {{exercise}} : {{sets}}. On dépasse {{target}} aujourd'hui 👀"
+      }
+    },
+    "rest": {
+      "over": {
+        "1": "Le minuteur a sonné il y a {{over}} s ⏰ La barre s'ennuie.",
+        "2": "Toujours en pause ? {{over}} s après le minuteur. La prochaine série t'attend 👀"
       }
     }
   },

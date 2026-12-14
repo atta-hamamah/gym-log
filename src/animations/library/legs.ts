@@ -1,5 +1,5 @@
-import { AnimSpec, ANKLE_Y, GROUND, Limb, Pose } from '../rig';
-import { atNeck, bench, both, box, fk, frame, ik, planted, seat, sym, wall } from '../kit';
+import { AnimSpec, ANKLE_Y, FRONT_CAM, GROUND, HIGH_CAM, Limb, Pose } from '../rig';
+import { atNeck, bench, both, box, fk, fkb, frame, ik, planted, rod, seat, slab, wall, wide } from '../kit';
 import { SHIN_BACK, kneelHip, upright } from './common';
 
 const QUADS: AnimSpec['hl'] = ['thigh', 'glutes'];
@@ -7,18 +7,21 @@ const HAMS: AnimSpec['hl'] = ['thigh', 'glutes'];
 
 const BACK_BAR = atNeck(-5, 1, 'down');
 
-/** Squat from standing to the bottom position, feet planted at x=101. */
-const squat = (arms: Limb, bottom: { hip: [number, number]; trunk: number; head?: number }, extra: Partial<AnimSpec> = {}, armsBottom: Limb = arms): AnimSpec => ({
-  frames: [upright(100, { aN: arms }), both({ ...bottom, aN: armsBottom, lN: planted(101) } as Pose)],
+/** Squat from standing to the bottom position, feet planted at x=101 (stance = foot distance from the midline, knees pushed out). */
+const squat = (arms: Limb, bottom: { hip: [number, number]; trunk: number; head?: number }, extra: Partial<AnimSpec> = {}, armsBottom: Limb = arms, stance?: number): AnimSpec => ({
+  frames: [
+    upright(100, { aN: arms, ...(stance ? { lN: planted(101, ANKLE_Y, stance, 0.5) } : {}) }),
+    both({ ...bottom, aN: armsBottom, lN: stance ? planted(101, ANKLE_Y, stance, 0.5) : planted(101) } as Pose),
+  ],
   hl: QUADS,
   thumb: 1,
   ...extra,
 });
 
-const hinge = (gear: AnimSpec['gear'], arms: Limb = fk(180, 180), bottomArms: Limb = fk(170, 170)): AnimSpec => ({
+const hinge = (gear: AnimSpec['gear'], arms: Limb = fk(180, 180), bottomArms: Limb = fk(170, 170), feet?: number): AnimSpec => ({
   frames: [
-    upright(98, { aN: arms, lN: planted(96) }),
-    both({ hip: [68, 106], trunk: 72, head: 82, aN: bottomArms, lN: planted(96) } as Pose),
+    upright(98, { aN: arms, lN: planted(96, ANKLE_Y, feet) }),
+    both({ hip: [68, 106], trunk: 72, head: 82, aN: bottomArms, lN: planted(96, ANKLE_Y, feet) } as Pose),
   ],
   gear,
   hl: HAMS,
@@ -29,20 +32,35 @@ const hinge = (gear: AnimSpec['gear'], arms: Limb = fk(180, 180), bottomArms: Li
 const lungeBottom = (hipX: number, front: number, back: number, over: Partial<Pose> = {}): Pose =>
   both({ hip: [hipX, 138], trunk: 2, aN: fk(180, 180), lN: planted(front), lF: ik(back, 175), fF: 128, ...over } as Pose);
 
+// Seated hip adduction / abduction machine: thighs forward, spread by `b` degrees.
+export const adductor = (b: number): Pose =>
+  both({ hip: [90, 131], trunk: -6, aN: ik(108, 140, 'back', { z: 22 }), lN: fkb(90, 180, b, 0), fN: 100 } as Pose);
+export const ADDUCTOR: AnimSpec['scene'] = [
+  ...seat(70, 118, 140, { x: 72, top: 64, lean: 6 }),
+  slab([100, 150], [100, 160], 6, 6, 'equipLight'),
+];
+
 // Seated machine: seat pan at y=140 from 66→120 with a back rest.
 const MACHINE_SEAT = seat(64, 120, 140, { x: 68, top: 70, lean: 6 });
 
 export const LEGS: Record<string, AnimSpec> = {
   'ex-squat': squat(BACK_BAR, { hip: [79, 146], trunk: 42 }, { gear: [{ kind: 'barbell', at: 'nape' }] }),
-  'ex-front-squat': squat(atNeck(3.1, -4.6, 'up'), { hip: [84, 150], trunk: 24 }, { gear: [{ kind: 'barbell', at: 'clav', size: 12 }] }),
-  'ex-goblet-squat': squat(atNeck(15, -12, 'down'), { hip: [83, 150], trunk: 28 }, { gear: [{ kind: 'dumbbell', at: 'hands', size: 7.5 }] }),
-  'ex-bw-squat': squat(fk(150, 150), { hip: [80, 148], trunk: 38 }, {}, fk(88, 88)),
+  // Bar racked on the front of the shoulders, elbows high and pointing forward, torso stays upright.
+  'ex-front-squat': squat(atNeck(3.1, -4.6, 'fwd', { z: 19, flare: 0.25 }), { hip: [84, 150], trunk: 24 }, { gear: [{ kind: 'barbell', at: 'clav', size: 12 }] }, undefined, 16),
+  // Dumbbell held upright against the chest, elbows inside the knees at the bottom.
+  'ex-goblet-squat': squat(atNeck(15, -12, 'down', { z: 4, flare: 0.7 }), { hip: [83, 150], trunk: 28 }, { gear: [{ kind: 'dumbbell', at: 'hands', size: 7.5, axis: 'y', len: 8 }] }, undefined, 17),
+  // Arms reach forward for balance as the hips sit back.
+  'ex-bw-squat': squat(fkb(150, 150, 4, 4), { hip: [80, 148], trunk: 38 }, {}, fkb(88, 88, 4, 4), 16),
+  // Bar runs in the Smith machine's rails; the feet sit a little in front of the bar.
   'ex-smith-squat': {
     frames: [
-      upright(100, { aN: BACK_BAR, lN: planted(108) }),
-      both({ hip: [76, 146], trunk: 30, aN: BACK_BAR, lN: planted(108) } as Pose),
+      upright(100, { aN: wide(BACK_BAR, 26, 0.6), lN: planted(108, ANKLE_Y, 15, 0.4) }),
+      both({ hip: [76, 146], trunk: 30, aN: wide(BACK_BAR, 26, 0.6), lN: planted(108, ANKLE_Y, 15, 0.4) } as Pose),
     ],
-    scene: [frame([[93, 12], [93, GROUND]], 3), frame([[60, 12], [130, 12]], 4)],
+    scene: [
+      rod([93, 12, -56], [93, GROUND, -56], 4), rod([93, 12, 56], [93, GROUND, 56], 4),
+      rod([93, 12, -58], [93, 12, 58], 4),
+    ],
     gear: [{ kind: 'barbell', at: 'nape' }],
     hl: QUADS,
     thumb: 1,
@@ -90,7 +108,7 @@ export const LEGS: Record<string, AnimSpec> = {
       both({ hip: [114, 100], trunk: 4, aN: fk(180, 180), lN: planted(118), lF: ik(84, 174), fF: 145 } as Pose),
       both({ hip: [118, 98], trunk: 2, aN: fk(180, 180), lN: planted(118), lF: ik(130, 150, 'fwd'), fF: 120 } as Pose),
     ],
-    gear: [{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }],
+    gear: [{ kind: 'dumbbell', at: 'hF', axis: 'x' }, { kind: 'dumbbell', at: 'hN', axis: 'x' }],
     hl: QUADS,
   },
   'ex-reverse-lunge': {
@@ -153,28 +171,30 @@ export const LEGS: Record<string, AnimSpec> = {
   },
   'ex-wall-sit': {
     frames: [
-      both({ hip: [72, 140], trunk: 0, aN: ik(104, 134, 'back'), lN: planted(113) } as Pose),
-      both({ hip: [72, 141.5], trunk: 0, aN: ik(104, 135.5, 'back'), lN: planted(113) } as Pose),
+      both({ hip: [72, 140], trunk: 0, aN: ik(104, 134, 'back', { z: 13 }), lN: planted(113, ANKLE_Y, 12) } as Pose),
+      both({ hip: [72, 141.5], trunk: 0, aN: ik(104, 135.5, 'back', { z: 13 }), lN: planted(113, ANKLE_Y, 12) } as Pose),
     ],
     dur: 1400,
     scene: [wall(60)],
     hl: QUADS,
   },
   'ex-rdl': hinge([{ kind: 'barbell', at: 'hands', size: 12 }]),
-  'ex-db-rdl': hinge([{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }]),
+  // Dumbbells slide down the front of the thighs as the hips push back, knees soft.
+  'ex-db-rdl': hinge([{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }], fkb(180, 180, -3, -3), fkb(170, 170, -3, -3), 10),
+  // Balance on the near leg; the far leg swings back in line with the torso, the weight in the opposite hand.
   'ex-single-leg-rdl': {
     frames: [
-      both({ hip: [100, 100], trunk: 2, aN: fk(180, 180), lN: planted(101), lF: fk(188, 190), fF: 150 } as Pose),
-      both({ hip: [94, 102], trunk: 86, head: 92, aN: fk(180, 180), lN: planted(101), lF: fk(270, 272), fF: 190 } as Pose),
+      both({ hip: [100, 100], trunk: 2, aN: fk(180, 180), lN: planted(101, ANKLE_Y, 5), lF: fk(188, 190), fF: 150 } as Pose),
+      both({ hip: [94, 102], trunk: 86, head: 92, aN: fk(180, 180), lN: planted(101, ANKLE_Y, 5), lF: fk(270, 272), fF: 190 } as Pose),
     ],
-    gear: [{ kind: 'dumbbell', at: 'hN' }],
+    gear: [{ kind: 'dumbbell', at: 'hF' }],
     hl: HAMS,
     thumb: 1,
   },
   'ex-good-morning': {
     frames: [
-      upright(98, { aN: BACK_BAR, lN: planted(98) }),
-      both({ hip: [74, 104], trunk: 78, head: 88, aN: BACK_BAR, lN: planted(98) } as Pose),
+      upright(98, { aN: wide(BACK_BAR, 26, 0.6), lN: planted(98, ANKLE_Y, 12) }),
+      both({ hip: [74, 104], trunk: 78, head: 88, aN: wide(BACK_BAR, 26, 0.6), lN: planted(98, ANKLE_Y, 12) } as Pose),
     ],
     gear: [{ kind: 'barbell', at: 'nape' }],
     hl: HAMS,
@@ -190,13 +210,18 @@ export const LEGS: Record<string, AnimSpec> = {
     hl: ['thigh'],
     thumb: 1,
   },
+  // Thigh pad holds the legs down; the shin pad (on a lever pivoting level with the knee) is pulled down and under.
   'ex-seated-leg-curl': {
     frames: [
-      both({ hip: [86, 130], trunk: -10, aN: ik(108, 138, 'back'), lN: fk(92, 92), fN: 0 } as Pose),
-      both({ hip: [86, 130], trunk: -10, aN: ik(108, 138, 'back'), lN: fk(92, 200), fN: 110 } as Pose),
+      both({ hip: [86, 130], trunk: -10, aN: ik(108, 138, 'back', { z: 18 }), lN: fk(92, 92), fN: 0 } as Pose),
+      both({ hip: [86, 130], trunk: -10, aN: ik(108, 138, 'back', { z: 18 }), lN: fk(92, 200), fN: 110 } as Pose),
     ],
-    scene: [...MACHINE_SEAT, frame([[124, 116], [140, 116], [140, GROUND]], 4)],
-    gear: [{ kind: 'pad', at: 'kN', off: [-8, -8], size: 6 }, { kind: 'lever', at: 'aN', from: [130, 148], size: 5 }],
+    scene: [...MACHINE_SEAT, frame([[128, 116], [146, 116], [146, GROUND]], 4), rod([128, 116, -18], [128, 116, 18], 6, 'equip')],
+    gear: [
+      { kind: 'pad', at: 'kN', off: [-8, -8, -9], size: 6 },
+      { kind: 'lever', at: 'aN', off: [0, 3, -9], from: [128, 132, -9], size: 1 },
+      { kind: 'stick', at: 'aN', off: [0, 3, -9], axis: 'z', size: 34 },
+    ],
     hl: ['thigh'],
     thumb: 1,
   },
@@ -220,19 +245,17 @@ export const LEGS: Record<string, AnimSpec> = {
     hl: ['thigh'],
     thumb: 1,
   },
+  // Seated with the knees spread against pads on the inner thighs, squeezing the legs together.
   'ex-hip-adduction': {
-    view: 'front',
-    frames: [
-      sym({ hip: [100, 128], trunk: 0, aN: fk(196, 176), lN: ik(58, 170), qN: 0.5 }),
-      sym({ hip: [100, 128], trunk: 0, aN: fk(196, 176), lN: ik(86, 176), qN: 0.5 }),
+    frames: [adductor(40), adductor(4)],
+    scene: ADDUCTOR,
+    gear: [
+      { kind: 'pad', at: 'kF', off: [-4, -1, 5], size: 5.5 }, { kind: 'pad', at: 'kN', off: [-4, -1, -5], size: 5.5 },
+      { kind: 'lever', at: 'kF', off: [-4, -1, 5], from: [100, 148, -4], size: 1 },
+      { kind: 'lever', at: 'kN', off: [-4, -1, -5], from: [100, 148, 4], size: 1 },
     ],
-    scene: [
-      { t: 'p', pts: [[78, 46], [122, 46], [122, 132], [78, 132]], r: 'equipLight' },
-      frame([[100, 140], [100, GROUND]], 5),
-      { t: 'l', a: [72, 140], b: [128, 140], w: 8, r: 'equip' },
-    ],
-    gear: [{ kind: 'pad', at: 'kN', off: [6, 0], size: 5 }, { kind: 'pad', at: 'kF', off: [-6, 0], size: 5 }],
     hl: ['thigh'],
+    cams: [FRONT_CAM, HIGH_CAM],
   },
   'ex-calf-raise': {
     frames: [

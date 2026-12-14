@@ -30,7 +30,7 @@
     "programs": "Programs",
     "history": "History",
     "progress": "Progress",
-    "ai": "Crew",
+    "ai": "AI Coach",
     "settings": "Settings"
   },
   "home": {
@@ -427,40 +427,11 @@
   },
   "subscription": {
     "statusTitle": "Subscription",
-    "trialBanner": "{{days}} days left in your free trial",
-    "proTrialBanner": "{{days}} days of Pro remaining",
-    "proTrialHint": "Enjoying all features for free!",
-    "upgradeProBanner": "Upgrade to Pro",
-    "upgradeProHint": "Unlock all features — one-time $4.99",
-    "tapToUnlock": "Tap to unlock premium",
-    "trialExpired": "Your free trial has ended",
-    "unlockForever": "Unlock Forever",
-    "restorePurchase": "Restore Purchase",
-    "premiumActive": "Pro — Lifetime Access",
-    "premiumTagline": "Pro unlocked • Lifetime access",
-    "oneTimePayment": "One-time payment. No subscriptions.",
-    "everythingYouNeed": "Everything you need",
     "processing": "Processing...",
-    "purchaseError": "Purchase Failed",
     "noRestoreFound": "No Purchase Found",
     "noRestoreFoundMessage": "No previous purchase was found on this account.",
     "restored": "Restored",
-    "restoredMessage": "Your purchase has been restored!",
-    "features": {
-      "tracking": "Unlimited Workout Tracking",
-      "programs": "All Training Programs",
-      "progress": "Full Progress Analytics",
-      "pr": "PR Detection & Celebrations",
-      "export": "CSV Data Export",
-      "noLimits": "No Limits, No Ads — Forever"
-    }
-  },
-  "proGate": {
-    "unlockPro": "Unlock with Pro",
-    "proFeature": "Pro Feature",
-    "upgradeMessage": "Upgrade to Pro to unlock this feature — one-time payment",
-    "upgrade": "Upgrade to Pro",
-    "badge": "Pro"
+    "restoredMessage": "Your purchase has been restored!"
   },
   "aiGate": {
     "title": "Meet Your AI Coach",
@@ -507,7 +478,92 @@
     "retry": "Retry",
     "trustAI": "AI-Powered",
     "trustSecure": "Secure & Private",
-    "trustPremium": "Premium"
+    "trustPremium": "Premium",
+    "startTrial": "Start {{days}}-day free trial",
+    "perMonth": "{{price}}/month",
+    "perYear": "{{price}}/year",
+    "trialTerms": "{{days}} days free, then {{price}}. Cancel anytime in {{store}} before the trial ends and you won't be charged.",
+    "priceTerms": "{{price}}. Cancel anytime in {{store}}.",
+    "planYearly": "Yearly",
+    "planMonthly": "Monthly",
+    "billedYearly": "Just {{price}}/month, billed yearly",
+    "billedYearlyShort": "Billed once a year",
+    "billedMonthly": "Billed every month",
+    "savePercent": "Save {{percent}}%"
+  },
+  "premium": {
+    "eyebrow": "RepAI Coach",
+    "eyebrowTrial": "{{days}}-day free trial",
+    "titleA": "Meet your AI Coach.",
+    "titleB": "It has read every rep.",
+    "plan": {
+      "name": "AI Coach",
+      "desc": "Everything in Free, plus a coach that knows your data.",
+      "popular": "Most powerful",
+      "f1": "Everything in Free",
+      "f2": "AI Coach chat",
+      "f3": "AI training plans",
+      "f4": "Workout Aura cards",
+      "f5": "Coach nudges",
+      "f6": "Cloud sync and backup"
+    },
+    "inAction": "See it in action",
+    "inActionTitle": "Advice built on your real numbers.",
+    "chat": {
+      "coach": "RepAI Coach",
+      "status": "Knows your last 47 workouts",
+      "user": "Why is my bench stuck?",
+      "reply": "Your last three sessions were 80 kg × 5, 5, 4 with under 90 s of rest. You're not weak, you're under-rested. Take 2–3 minutes between sets and add paused bench on Thursday.",
+      "user2": "And if I still stall?",
+      "reply2": "Then we drop to 75 kg × 6 for a week and build back up. I've already put it in your plan."
+    },
+    "aura": {
+      "eyebrow": "Workout Aura",
+      "titleA": "Your session, judged.",
+      "titleB": "By three very different critics.",
+      "coach": {
+        "name": "RepAI Coach",
+        "vibe": "The pro",
+        "title": "Volume PR Crusher",
+        "comparison": "≈ 2 African elephants lifted",
+        "text": "14,200 kg today, 9% more than your best leg day this year. Keep this rhythm and the squat PR falls next month."
+      },
+      "chad": {
+        "name": "Chad",
+        "vibe": "The roast",
+        "title": "The Quarter-Rep King",
+        "comparison": "≈ 2 elephants. Chad warms up with 3.",
+        "text": "Fourteen tonnes and you still skipped the last set of lunges? Respectable. Barely. Come back Thursday and prove it wasn't a fluke."
+      },
+      "kevin": {
+        "name": "Kevin",
+        "vibe": "The couch",
+        "title": "Professional Overachiever",
+        "comparison": "≈ 2 elephants. Kevin lifted 1 bag of chips.",
+        "text": "You lifted two elephants. I lifted the remote. Honestly, we both had a big day. Mine was just comfier."
+      },
+      "stats": {
+        "volume": "Volume",
+        "sets": "Sets",
+        "time": "Time"
+      },
+      "values": {
+        "volume": "14,200 kg",
+        "sets": "22",
+        "time": "58 min"
+      }
+    },
+    "ready": "Ready for your next PR?",
+    "sheet": {
+      "auraTitle": "Let an AI judge your workout",
+      "auraDesc": "Chad roasts, Kevin naps and Coach tells you what to fix. Workout Aura comes with AI Coach.",
+      "coachTitle": "Train with a coach that knows you",
+      "coachDesc": "AI workouts, plans and advice built on your real numbers.",
+      "cta": "Try AI Coach free",
+      "ctaNoTrial": "See AI Coach",
+      "trialLine": "{{days}} days free · Cancel anytime",
+      "notNow": "Not now"
+    }
   },
   "aiOnboarding": {
     "createAccount": "Create Your Account",
@@ -543,7 +599,6 @@
     "linkErrorDesc": "Check your internet connection and try again. Your workouts are safe on this device.",
     "inactiveTitle": "You're Signed In",
     "inactiveDesc": "AI Coach isn't active on this account. Your workouts stay on this device.",
-    "inactiveLifetime": "Your Pro features stay unlocked for life.",
     "inactiveCloudNote": "Subscribe to use AI Coach and sync with your cloud backup.",
     "subscribe": "Subscribe to AI Coach",
     "syncError": "Sync didn't finish. Your data is safe on this device.",
@@ -598,7 +653,7 @@
     "dataCleared": "Data Cleared",
     "dataClearedMessage": "All data has been removed.",
     "version": "RepAI v1.0.0",
-    "tagline": "No ads • One time payment • Lifetime access",
+    "tagline": "No ads • Free forever",
     "language": "Language",
     "languageDescription": "Choose your preferred language",
     "theme": "Theme",
@@ -835,8 +890,10 @@
     "aiRenews": "Renews on {{date}}",
     "aiEnds": "Active until {{date}} · won't renew",
     "aiBillingIssue": "Payment problem — update your payment method in Google Play to keep AI Coach.",
-    "proFromAI": "Included for life with your AI Coach subscription.",
-    "resubscribeAI": "Resubscribe to AI Coach"
+    "freeBadge": "Free plan · every logging feature",
+    "resubscribeAI": "Resubscribe to AI Coach",
+    "aiTrialRenews": "Free trial until {{date}}, then your subscription starts",
+    "aiTrialEnds": "Free trial ends {{date}} · you won't be charged"
   },
   "trainingProfile": {
     "title": "Training profile",
@@ -914,7 +971,14 @@
     "secondaryMuscles": "Secondary muscles",
     "equipment": "Equipment",
     "bodyweight": "Bodyweight (no equipment)",
-    "level": "Level"
+    "level": "Level",
+    "views": {
+      "side": "Side",
+      "front": "Front",
+      "back": "Back",
+      "angle": "Angle",
+      "top": "Top"
+    }
   },
   "programContent": {
     "prog-ppl-3": {
@@ -1103,6 +1167,104 @@
       "kevin": {
         "1": "No workouts yet? Same. We should start a club. Meetings are on the couch.",
         "2": "You installed a workout app and then… didn’t. Honestly, a legend."
+      }
+    }
+  },
+  "liveCoach": {
+    "title": "RepAI Coach",
+    "watching": "Live · watching your session",
+    "mutedHint": "Muted · comments only show here",
+    "mute": "Mute comments",
+    "unmute": "Turn comments on",
+    "open": "Open the live coach",
+    "moveHint": "Press and hold, then drag to move it",
+    "empty": "I'm watching your session 👀 Log a set and I'll chime in.",
+    "placeholder": "Ask about your next set...",
+    "suggest1": "What weight next?",
+    "suggest2": "Swap this exercise",
+    "suggest3": "How am I doing vs last time?",
+    "upsellTitle": "Talk back to your coach",
+    "upsellBody": "Ask about your next set, swap exercises and get AI comments with AI Coach.",
+    "upsellCta": "Try AI Coach",
+    "next": "Next: beat {{target}}.",
+    "start": {
+      "history": {
+        "1": "Let's go! Last time on {{exercise}} your best set was {{target}}. Today we beat it 💪",
+        "2": "I'm watching 👀 {{exercise}} first: {{target}} was your top set last time. Let's top it."
+      },
+      "fresh": {
+        "1": "Let's go! I'll be watching every set and keeping score 👀",
+        "2": "Ready when you are. Log your first set and I'll tell you how it stacks up 💪"
+      }
+    },
+    "set": {
+      "prWeight": {
+        "1": "NEW PR! 🏆 {{set}} on {{exercise}}: {{diff}} heavier than ever.",
+        "2": "That's the heaviest {{exercise}} you've ever done 🏆 {{set}}, +{{diff}}!"
+      },
+      "prE1rm": {
+        "1": "PR alert 🏆 {{set}} is your strongest {{exercise}} set ever.",
+        "2": "Best {{exercise}} set of your life: {{set}} 🏆 Screenshot that."
+      },
+      "firstTime": {
+        "1": "First time logging {{exercise}}: {{set}} is your baseline. Next time we beat it.",
+        "2": "New exercise, new record book 📒 {{set}} is the number to beat next time."
+      },
+      "extra": {
+        "1": "Set {{setNo}}: one more than last time. Bonus work counts 💪",
+        "2": "Extra set unlocked: {{set}}. Last time you'd already stopped here."
+      },
+      "beatLoad": {
+        "1": "+{{diff}} on last time ({{was}}) 💪",
+        "2": "{{set}} beats last time's {{was}}. Heavier and still moving 🔥"
+      },
+      "beatReps": {
+        "1": "{{set}} vs {{was}} last time: more reps, same weight 💪",
+        "2": "More reps than last time ({{was}}). That's progress 📈"
+      },
+      "beatTime": {
+        "1": "+{{diff}} longer than last time ({{was}}) 🔥",
+        "2": "{{set}}: you held it {{diff}} longer than last time."
+      },
+      "heavier": {
+        "1": "Heavier than last time ({{was}}), fewer reps, still stronger overall 💪",
+        "2": "{{set}} vs {{was}}: more weight, the reps will follow."
+      },
+      "matched": {
+        "1": "Matched last time exactly ({{was}}). One more rep next set?",
+        "2": "Same as last time: {{was}}. Solid. Now let's edge past it."
+      },
+      "below": {
+        "1": "{{set}} vs {{was}} last time. Off days happen: rest a bit longer and go again.",
+        "2": "A little under last time ({{was}}). Shake it off 💨"
+      }
+    },
+    "exercise": {
+      "up": {
+        "1": "{{exercise}} done ✅ Volume up {{pct}}% on last time. That's how you grow.",
+        "2": "All {{sets}} sets of {{exercise}} done, +{{pct}}% volume vs last time 📈"
+      },
+      "down": {
+        "1": "{{exercise}} done ✅ {{pct}}% less volume than last time. Fine for a lighter day, next one we push.",
+        "2": "{{exercise}} in the bag, {{pct}}% under last time. Recovery day or warm-up for a comeback?"
+      },
+      "same": {
+        "1": "{{exercise}} done ✅ Exactly last time's volume. Next session: add a rep or a little weight.",
+        "2": "{{exercise}} done, same volume as last time. Consistency ✅ Now let's nudge it up."
+      },
+      "done": {
+        "1": "{{exercise}} done ✅ All {{sets}} sets in. On to the next one.",
+        "2": "{{sets}} sets of {{exercise}} done. That's your baseline for next time 📒"
+      },
+      "added": {
+        "1": "{{exercise}}: last time {{sets}}. First target: beat {{target}}.",
+        "2": "I remember your {{exercise}}: {{sets}}. Let's top {{target}} today 👀"
+      }
+    },
+    "rest": {
+      "over": {
+        "1": "Rest timer ended {{over}}s ago ⏰ The bar misses you.",
+        "2": "Still resting? It's been {{over}}s past the timer. Next set's waiting 👀"
       }
     }
   },

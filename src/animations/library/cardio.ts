@@ -1,5 +1,5 @@
-import { AnimSpec, GROUND, Limb, Pose, Shape, Vec } from '../rig';
-import { atNeck, both, fk, frame, ik, planted, sym } from '../kit';
+import { ANGLE_CAM, AnimSpec, Cam, FRONT_CAM, SIDE_CAM, GROUND, Limb, Pose, Shape, Vec } from '../rig';
+import { atNeck, both, fk, fkb, frame, ik, planted, post, rod, slab, sym } from '../kit';
 import { walkCycle } from './common';
 
 const LEGS: AnimSpec['hl'] = ['thigh', 'shin'];
@@ -47,6 +47,34 @@ const BIKE: Shape[] = [
   frame([[96, 150], [86, GROUND]], 4),
   frame([[150, 160], [150, GROUND]], 4),
 ];
+// Machines stand in front of the athlete, so the second view looks from behind.
+const REAR: Cam = { yaw: -52, pitch: 14, label: 'back' };
+
+const PEDAL_Z = 10;
+const HANDLE_Z = 19;
+const airBikeLegs = (near: Vec, far: Vec) => ({
+  lN: ik(near[0] - PEDAL_OFF[0], near[1] - PEDAL_OFF[1], undefined, { z: PEDAL_Z }),
+  lF: ik(far[0] - PEDAL_OFF[0], far[1] - PEDAL_OFF[1], undefined, { z: PEDAL_Z }),
+  fN: 110, fF: 110,
+});
+const FLOOR = GROUND - 2;
+const AIR_BIKE: Shape[] = [
+  // Floor feet and rail.
+  rod([62, FLOOR, -22], [62, FLOOR, 22], 5),
+  rod([162, FLOOR, -22], [162, FLOOR, 22], 5),
+  rod([62, FLOOR, 0], [162, FLOOR, 0], 5),
+  // Seat post, saddle, down tube to the crank and on to the fan.
+  rod([86, FLOOR, 0], [96, 150, 0], 4),
+  rod([96, 150, 0], [84, 104, 0], 5),
+  slab([70, 102], [96, 102], 6, 8, 'equip'),
+  rod([96, 150, 0], [112, 156, 0], 5),
+  rod([112, 156, 0], [150, 160, 0], 5),
+  rod([150, 160, 0], [150, FLOOR, 0], 4),
+  rod([112, 156, -PEDAL_Z], [112, 156, PEDAL_Z], 3, 'equip'),
+  // Fan wheel and the handle pivot axle.
+  { t: 'D3', c: [150, 160, 0], rad: 20, n: [0, 0, 1], r: 'equipLight', hub: 'hub' },
+  rod([140, 150, -HANDLE_Z], [140, 150, HANDLE_Z], 4),
+];
 const CRANKS: AnimSpec['gear'] = [
   { kind: 'lever', at: 'aF', off: PEDAL_OFF, from: CRANK, size: 3 },
   { kind: 'lever', at: 'aN', off: PEDAL_OFF, from: CRANK, size: 3 },
@@ -78,13 +106,35 @@ const swim = (a: number, kick: number): Pose => ({
   lN: fk(270 + kick, 272 + kick), lF: fk(270 - kick, 272 - kick), fN: 270, fF: 270,
 });
 
+const SKI_Z = 11;
+const SKI_ERG: Shape[] = [
+  rod([170, 10, 0], [170, GROUND, 0], 9),
+  rod([170, 12, 0], [152, 14, -SKI_Z], 4),
+  rod([170, 12, 0], [152, 14, SKI_Z], 4),
+  rod([148, GROUND - 2, 0], [190, GROUND - 2, 0], 5),
+  rod([170, GROUND - 2, -24], [170, GROUND - 2, 24], 5),
+];
+
+// Water surface: a sheet for raised cameras plus the side-view water line.
+const WATER: Shape[] = [
+  { t: 'P3', pts: [[-20, 104, -46], [220, 104, -46], [220, 104, 46], [-20, 104, 46]], r: 'floor' },
+  rod([0, 104, -46], [200, 104, -46], 2),
+];
+
+// Jump rope (front view; the spec is backed by a demo clip).
 const jump = (phase: number, hipY: number): Pose =>
   sym({ hip: [100, hipY], trunk: 0, aN: ik(70, 112), lN: ik(94, hipY + 81), phase });
 
-const jack = (open: boolean): Pose =>
-  open
-    ? sym({ hip: [100, 96], trunk: 0, aN: fk(-28, -14), lN: ik(68, 176) })
-    : sym({ hip: [100, 100], trunk: 0, aN: fk(186, 184), lN: planted(94) });
+// Jumping jacks: arms sweep out to the sides and overhead while the feet jump wide.
+const jack = (open: boolean): Pose => {
+  const leg = open ? planted(100, undefined, 32, 0.2) : planted(100, undefined, 9);
+  return {
+    hip: [100, open ? 104 : 100], trunk: 0,
+    aN: open ? fkb(180, 180, 160, 176) : fkb(180, 180, 6, 4),
+    aF: open ? fkb(180, 180, 160, 176) : fkb(180, 180, 6, 4),
+    lN: leg, lF: leg,
+  };
+};
 
 const knees = (swap: boolean): Pose => {
   const up = ik(140, 136, 'fwd');
@@ -100,18 +150,20 @@ const knees = (swap: boolean): Pose => {
 };
 
 // Boxing stance: lead (near) foot forward, rear heel up.
-const GUARD_N = atNeck(16, 6, 'down');
-const GUARD_F = atNeck(12, 3, 'down');
-const PUNCH = atNeck(58, 4, 'down');
-const boxer = (aN: Limb, aF: Limb, trunk = 8): Pose => ({
-  hip: [96, 102], trunk, head: trunk - 6, aN, aF,
-  lN: planted(118), lF: ik(78, 177), fF: 130,
+const GUARD_N = atNeck(16, 6, 'down', { wz: 6 });
+const GUARD_F = atNeck(12, 3, 'down', { wz: -3 });
+// Aimed past arm's reach so the punching arm locks out straight.
+const PUNCH_N = atNeck(72, 4, 'down', { wz: 1 });
+const PUNCH_F = atNeck(72, 4, 'down', { wz: -1 });
+const boxer = (aN: Limb, aF: Limb, trunk = 8, twist = 22): Pose => ({
+  hip: [96, 102], trunk, head: trunk - 6, twist, aN, aF,
+  lN: planted(118, undefined, 7), lF: ik(78, 177, undefined, { z: 11 }), fF: 130,
 });
 
 const ropes = (nearUp: boolean): Pose => ({
   hip: [88, 126], trunk: 18,
-  aN: ik(132, nearUp ? 84 : 122, 'down'), aF: ik(130, nearUp ? 122 : 84, 'down'),
-  lN: planted(104), lF: planted(84),
+  aN: ik(132, nearUp ? 84 : 122, 'down', { z: 14 }), aF: ik(130, nearUp ? 122 : 84, 'down', { z: 14 }),
+  lN: planted(104, undefined, 12, 0.25), lF: planted(84, undefined, 12, 0.25),
 });
 
 export const CARDIO: Record<string, AnimSpec> = {
@@ -152,13 +204,14 @@ export const CARDIO: Record<string, AnimSpec> = {
       const swing = 14 * Math.cos(2 * Math.PI * k);
       return {
         hip: [84, 98], trunk: 22, head: 40,
-        aN: ik(140 + swing, 80, 'down'), aF: ik(140 - swing, 80, 'down'),
-        ...bikeLegs(n, f),
+        aN: ik(140 + swing, 80, 'down', { z: HANDLE_Z }), aF: ik(140 - swing, 80, 'down', { z: HANDLE_Z }),
+        ...airBikeLegs(n, f),
       };
     }),
     dur: 130,
     hold: 0,
-    scene: BIKE.filter((_, i) => i !== 2),
+    scene: AIR_BIKE,
+    cams: [SIDE_CAM, REAR],
     gear: [
       ...(CRANKS ?? []),
       { kind: 'lever', at: 'hF', from: [140, 150], size: 3 },
@@ -193,12 +246,16 @@ export const CARDIO: Record<string, AnimSpec> = {
   },
   'ex-ski-erg': {
     frames: [
-      both({ hip: [98, 100], trunk: 4, aN: ik(140, 30, 'down'), lN: planted(100) } as Pose),
-      both({ hip: [80, 126], trunk: 48, head: 60, aN: ik(106, 150, 'back'), lN: planted(100) } as Pose),
+      both({ hip: [98, 100], trunk: 4, aN: ik(140, 30, 'down', { z: SKI_Z }), lN: planted(100, undefined, 11) } as Pose),
+      both({ hip: [80, 126], trunk: 48, head: 60, aN: ik(106, 150, 'back', { z: SKI_Z + 1 }), lN: planted(100, undefined, 11, 0.2) } as Pose),
     ],
     dur: [450, 600],
-    scene: [frame([[166, 10], [166, GROUND]], 8), frame([[150, 12], [166, 12]], 4)],
-    gear: [{ kind: 'cable', at: 'hands', from: [152, 14] }],
+    scene: SKI_ERG,
+    cams: [SIDE_CAM, REAR],
+    gear: [
+      { kind: 'cable', at: 'hF', from: [152, 14, -SKI_Z] },
+      { kind: 'cable', at: 'hN', from: [152, 14, SKI_Z] },
+    ],
     hl: ['upperTrunk', 'upperArm'],
   },
   'ex-elliptical': {
@@ -244,7 +301,7 @@ export const CARDIO: Record<string, AnimSpec> = {
     frames: [swim(90, 6), swim(180, -6), swim(270, 6), swim(360, -6)],
     dur: 330,
     hold: 0,
-    scene: [frame([[0, 104], [200, 104]], 2)],
+    scene: WATER,
     hl: ['upperTrunk', 'upperArm'],
     noGround: true,
     zoom: 0.85,
@@ -261,8 +318,8 @@ export const CARDIO: Record<string, AnimSpec> = {
     hl: ['shin'],
   },
   'ex-jumping-jacks': {
-    view: 'front',
     frames: [jack(false), jack(true)],
+    cams: [FRONT_CAM, ANGLE_CAM],
     dur: 300,
     hold: 40,
     hl: ['delts', 'thigh'],
@@ -279,9 +336,9 @@ export const CARDIO: Record<string, AnimSpec> = {
     mode: 'loop',
     frames: [
       boxer(GUARD_N, GUARD_F),
-      boxer(PUNCH, GUARD_F, 6),
+      boxer(PUNCH_N, GUARD_F, 6, 34),
       boxer(GUARD_N, GUARD_F),
-      boxer(GUARD_N, PUNCH, 16),
+      boxer(GUARD_N, PUNCH_F, 16, -18),
     ],
     dur: [160, 240, 160, 240],
     hold: [160, 60, 160, 60],
@@ -293,9 +350,10 @@ export const CARDIO: Record<string, AnimSpec> = {
     dur: 240,
     hold: 0,
     gear: [
-      { kind: 'rope', at: 'hF', from: [192, 180] },
-      { kind: 'rope', at: 'hN', from: [192, 180] },
+      { kind: 'rope', at: 'hF', from: [192, 180, 0] },
+      { kind: 'rope', at: 'hN', from: [192, 180, 0] },
     ],
+    scene: [post(194, 174, 0, 6, 'equip')],
     hl: ['delts', 'upperArm'],
   },
 };

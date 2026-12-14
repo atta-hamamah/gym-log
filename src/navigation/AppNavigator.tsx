@@ -13,7 +13,6 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { WorkoutDetailsScreen } from '../screens/WorkoutDetailsScreen';
 import { ProgramsScreen } from '../screens/ProgramsScreen';
 import { ProgramDetailScreen } from '../screens/ProgramDetailScreen';
-import { PaywallScreen } from '../screens/PaywallScreen';
 import { AIGateScreen } from '../screens/AIGateScreen';
 import { AIOnboardingScreen } from '../screens/AIOnboardingScreen';
 import { CrewScreen } from '../screens/CrewScreen';
@@ -30,7 +29,8 @@ import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { isProfileComplete } from '../utils/profile';
 import { useTheme } from '../context/ThemeContext';
-import { Home, History, TrendingUp, Settings, BookOpen, Sparkles } from 'lucide-react-native';
+import { Home, History, TrendingUp, Settings, BookOpen } from 'lucide-react-native';
+import { ParticleOrb } from '../components/premium/ParticleOrb';
 import { RootStackParamList, TabParamList } from '../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +45,7 @@ const AppTheme = {
 };
 
 const TabNavigator = () => {
-    const { colors } = useTheme();
+    const { colors, isDark } = useTheme();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     // Unread messages from the crew, as a badge on the AI tab.
@@ -122,7 +122,20 @@ const TabNavigator = () => {
                 name="AI"
                 component={AITabScreen}
                 options={{
-                    tabBarIcon: ({ color, focused }) => <Sparkles color={color} size={22} strokeWidth={focused ? 2.2 : 1.8} />,
+                    // The coach's orb: its dots gather into the sphere each time the tab is opened, then it rests.
+                    tabBarIcon: ({ focused }) => (
+                        <ParticleOrb
+                            key={focused ? 'on' : 'off'}
+                            size={26}
+                            from={focused ? 'scatter' : undefined}
+                            active={false}
+                            halo={false}
+                            density={1.4}
+                            onLight={!isDark}
+                            bleed={6}
+                            style={{ opacity: focused ? 1 : 0.62 }}
+                        />
+                    ),
                     title: t('tabs.ai'),
                     tabBarBadge: unread > 0 ? (unread > 9 ? '9+' : unread) : undefined,
                     tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onPrimary, fontSize: 10, fontWeight: '700' },
@@ -169,7 +182,7 @@ const LoadingScreen = () => {
 export const AppNavigator = () => {
     const { colors, isDark } = useTheme();
     const { t } = useTranslation();
-    const { tier, loading } = useSubscription();
+    const { loading } = useSubscription();
     // The rest timer pill shows everywhere except the workout screen (it has its own timer).
     const [routeName, setRouteName] = useState<string | undefined>();
     const trackRoute = () => setRouteName(navigationRef.getCurrentRoute()?.name);
@@ -221,7 +234,7 @@ export const AppNavigator = () => {
     }
 
 
-    // Normal app flow — app is always accessible, features are gated per tier
+    // Normal app flow — everything is free except the AI features
     return (
         <NavigationContainer ref={navigationRef} theme={appTheme} onReady={trackRoute} onStateChange={trackRoute}>
             <Stack.Navigator
@@ -310,14 +323,6 @@ export const AppNavigator = () => {
                     name="NotificationSettings"
                     component={NotificationSettingsScreen}
                     options={{ presentation: 'card', headerShown: false, animation: 'slide_from_right' }}
-                />
-                <Stack.Screen
-                    name="Paywall"
-                    component={PaywallScreen}
-                    options={{
-                        presentation: 'modal',
-                        animation: 'slide_from_bottom',
-                    }}
                 />
                 <Stack.Screen
                     name="AIOnboarding"

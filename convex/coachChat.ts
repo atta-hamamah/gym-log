@@ -40,6 +40,11 @@ USER DATA:
 ${context}`;
 }
 
+/** Added to the system prompt when the user chats from the floating coach on the workout screen. */
+const LIVE_CHAT_NOTE = `
+
+LIVE SESSION CHAT: the user is chatting with you from the floating coach bubble on the workout screen, in the middle of their session (between sets, phone in hand). Your earlier messages in this conversation include the short comments you made as they logged sets. Answer in 1-3 short sentences unless they ask for more detail. No headings or tables.`;
+
 export interface ChatTurn {
   role: "user" | "assistant";
   content: string;
@@ -57,9 +62,11 @@ export async function runCoachChat(
     now?: number;
     /** Overrides CHAT_MODEL (the evals use it to compare models). */
     model?: string;
+    /** Chatting from the live coach on the workout screen: short answers. */
+    live?: boolean;
   },
 ): Promise<{ reply: string; model: string }> {
-  const systemPrompt = chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now);
+  const systemPrompt = chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now) + (opts.live ? LIVE_CHAT_NOTE : "");
   const model = opts.model ?? CHAT_MODEL;
 
   const history = opts.history.slice(-20).map((m) => ({
@@ -81,4 +88,56 @@ export async function runCoachChat(
   });
 
   return { reply: response.choices[0]?.message?.content || "Sorry, I couldn't generate a response.", model };
+}
+
+/** Longest live comment kept (the bubble is small). */
+const MAX_LIVE_COMMENT = 220;
+
+/** How to name the language for a live comment (Arabic: the Egyptian dialect the app's coaches speak). */
+function liveLanguage(language?: string): string {
+  const code = (language ?? "en").split("-")[0].toLowerCase();
+  if (code === "ar") return "Egyptian colloquial Arabic (عامية مصرية), never formal فصحى";
+  return ({ en: "English", fr: "French", es: "Spanish", hi: "Hindi" } as Record<string, string>)[code] ?? "English";
+}
+
+/**
+ * One short comment from the floating coach on the workout screen, reacting
+ * to something that just happened (a PR, a finished exercise, the start of
+ * the session). Same coach and context as the chat, so the comments and the
+ * chat are one conversation.
+ */
+export async function runLiveComment(
+  openai: OpenAI,
+  opts: {
+    user: Doc<"users">;
+    data: CoachData;
+    event: string;
+    activeWorkout: CoachWorkout;
+    /** Comments already made this session (so it doesn't repeat itself). */
+    recent: string[];
+    language?: string;
+    now?: number;
+    model?: string;
+  },
+): Promise<string | null> {
+  const model = opts.model ?? CHAT_MODEL;
+  const system = `${chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now)}
+
+LIVE COACH COMMENT: you are the floating coach bubble on the workout screen, watching the session live. React to the event you are given in ONE short message: at most 20 words. Be specific to their numbers (compare with last time when it matters) and vary your style: a hype line, a quick tip for the next set, a short question, or a light joke that fits the moment. Never a lecture. No markdown, no quotes around the message, at most one emoji. Write in ${liveLanguage(opts.language)}.`;
+
+  const recent = opts.recent.slice(-6).map((c) => c.slice(0, 300));
+  const response = await openai.chat.completions.create({
+    model,
+    messages: [
+      { role: "system", content: system },
+      {
+        role: "user",
+        content: `EVENT: ${opts.event.slice(0, 1000)}${recent.length ? `\n\nYour last comments this session (don't repeat them):\n- ${recent.join("\n- ")}` : ""}`,
+      },
+    ],
+    max_completion_tokens: 300,
+    ...temperatureFor(model, 0.9),
+  });
+  const text = response.choices[0]?.message?.content?.trim().replace(/^["“]|["”]$/g, "");
+  return text ? text.slice(0, MAX_LIVE_COMMENT) : null;
 }

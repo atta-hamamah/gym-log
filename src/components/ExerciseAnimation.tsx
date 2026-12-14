@@ -1,10 +1,12 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Line, Polygon, Polyline } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
 import { getAnimation } from '../animations';
-import { AnimSpec, Prim, Role, renderScene } from '../animations/rig';
+import { AnimSpec, Prim, Role, cameras, renderScene } from '../animations/rig';
 import { useTheme } from '../context/ThemeContext';
-import { ThemeColors } from '../theme/colors';
+import { ThemeColors, borderRadius } from '../theme/colors';
+import { Typography } from './Typography';
 
 /** Redraw interval while animating (~30 fps). */
 const FRAME_MS = 1000 / 30;
@@ -35,6 +37,8 @@ function makePalette(c: ThemeColors, isDark: boolean): Palette {
         cable: c.textMuted,
         band: c.accent,
         ground: c.border,
+        floor: mix(c.border, bg, 0.55),
+        gap: bg,
     };
 }
 
@@ -60,6 +64,14 @@ function thumbPrims(spec: AnimSpec): Prim[] {
 }
 
 const pts = (list: [number, number][]) => list.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+function AnimationSvg({ prims, palette }: { prims: Prim[]; palette: Palette }) {
+    return (
+        <Svg width="100%" height="100%" viewBox="0 0 200 200">
+            {prims.map((p, i) => renderPrim(p, i, palette))}
+        </Svg>
+    );
+}
 
 function renderPrim(p: Prim, i: number, pal: Palette) {
     const color = pal[p.r];
@@ -114,6 +126,8 @@ interface ExerciseAnimationProps {
     size?: number;
     /** Static thumbnail: draw the spec's `thumb` frame once, no animation. */
     thumbnail?: boolean;
+    /** Camera to draw (index into the spec's cameras). Defaults to the first (main) view. */
+    cam?: number;
     paused?: boolean;
     style?: StyleProp<ViewStyle>;
     accessibilityLabel?: string;
@@ -128,6 +142,7 @@ export const ExerciseAnimation = memo(function ExerciseAnimation({
     spec: specProp,
     size,
     thumbnail = false,
+    cam = 0,
     paused = false,
     style,
     accessibilityLabel,
@@ -140,8 +155,8 @@ export const ExerciseAnimation = memo(function ExerciseAnimation({
 
     const prims = useMemo(() => {
         if (!spec) return null;
-        return thumbnail ? thumbPrims(spec) : renderScene(spec, time);
-    }, [spec, thumbnail, time]);
+        return thumbnail ? thumbPrims(spec) : renderScene(spec, time, undefined, cam);
+    }, [spec, thumbnail, time, cam]);
 
     if (!spec || !prims) return null;
 
@@ -153,9 +168,96 @@ export const ExerciseAnimation = memo(function ExerciseAnimation({
             accessibilityRole={accessibilityLabel ? 'image' : undefined}
             accessibilityLabel={accessibilityLabel}
         >
-            <Svg width="100%" height="100%" viewBox="0 0 200 200">
-                {prims.map((p, i) => renderPrim(p, i, palette))}
-            </Svg>
+            <AnimationSvg prims={prims} palette={palette} />
         </View>
     );
+});
+
+interface ExerciseAnimationViewsProps {
+    exerciseId?: string | null;
+    spec?: AnimSpec;
+    paused?: boolean;
+    /** Style for the row holding the views. */
+    style?: StyleProp<ViewStyle>;
+    /** Style for each view's square panel (background, corners). */
+    panelStyle?: StyleProp<ViewStyle>;
+    accessibilityLabel?: string;
+}
+
+/**
+ * Every camera view of an exercise animation side by side (for example side and
+ * front), run on one clock so the views stay in step. Each view is labelled.
+ * Renders nothing when the exercise has no animation.
+ */
+export const ExerciseAnimationViews = memo(function ExerciseAnimationViews({
+    exerciseId,
+    spec: specProp,
+    paused = false,
+    style,
+    panelStyle,
+    accessibilityLabel,
+}: ExerciseAnimationViewsProps) {
+    const { t } = useTranslation();
+    const { colors, isDark } = useTheme();
+    const spec = specProp ?? getAnimation(exerciseId);
+    const animate = !!spec && !paused && spec.frames.length > 1;
+    const time = useAnimationClock(animate);
+    const palette = paletteFor(colors, isDark);
+    const cams = useMemo(() => (spec ? cameras(spec) : []), [spec]);
+
+    const views = useMemo(
+        () => (spec ? cams.map((_, i) => renderScene(spec, time, undefined, i)) : []),
+        [spec, cams, time],
+    );
+
+    if (!spec) return null;
+
+    return (
+        <View
+            style={[viewStyles.row, style]}
+            accessible={!!accessibilityLabel}
+            accessibilityRole={accessibilityLabel ? 'image' : undefined}
+            accessibilityLabel={accessibilityLabel}
+        >
+            {views.map((prims, i) => {
+                const label = cams.length > 1 ? cams[i].label : undefined;
+                return (
+                    <View key={i} style={[viewStyles.panel, panelStyle]}>
+                        <AnimationSvg prims={prims} palette={palette} />
+                        {label && (
+                            <View style={[viewStyles.badge, { backgroundColor: colors.surface }]}>
+                                <Typography variant="caption" color={colors.textSecondary} style={viewStyles.badgeText}>
+                                    {t(`exerciseInfo.views.${label}`)}
+                                </Typography>
+                            </View>
+                        )}
+                    </View>
+                );
+            })}
+        </View>
+    );
+});
+
+const viewStyles = StyleSheet.create({
+    row: {
+        width: '100%',
+        flexDirection: 'row',
+        gap: 8,
+    },
+    panel: {
+        flex: 1,
+        aspectRatio: 1,
+        overflow: 'hidden',
+    },
+    badge: {
+        position: 'absolute',
+        top: 6,
+        start: 6,
+        paddingHorizontal: 7,
+        paddingVertical: 2,
+        borderRadius: borderRadius.full,
+    },
+    badgeText: {
+        fontSize: 11,
+    },
 });

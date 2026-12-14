@@ -11,7 +11,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
@@ -51,6 +51,8 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // RepAI's orb only turns while this screen is in front.
+  const focused = useIsFocused();
   const styles = createStyles(colors, insets.bottom);
   const tone = toneColors(colors, CREW_INFO[character].tone);
   const name = t(`crew.characters.${character}.name`);
@@ -178,7 +180,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
       {/* Header */}
       <View style={styles.header}>
         <IconButton icon={c => <BackArrow color={c} size={20} />} variant="ghost" onPress={() => navigation.goBack()} accessibilityLabel={t('common.goBack')} />
-        <CrewAvatar id={character} size={40} online={available} paused={status === 'paused'} />
+        <CrewAvatar id={character} size={40} online={available} paused={status === 'paused'} animate={focused} thinking={sending} />
         <View style={styles.headerTexts}>
           <Typography variant="h3" numberOfLines={1}>{name}</Typography>
           <Typography variant="caption" color={colors.textSecondary} numberOfLines={1}>
@@ -193,7 +195,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
           <View style={styles.center}><ActivityIndicator color={tone.fg} /></View>
         ) : empty ? (
           <View style={styles.welcome}>
-            <CrewAvatar id={character} size={76} />
+            <CrewAvatar id={character} size={76} animate={focused} />
             <Typography variant="h2" align="center" style={{ marginTop: 14 }}>{name}</Typography>
             <Typography variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 6 }}>
               {t(`crew.characters.${character}.intro`)}
@@ -224,7 +226,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
             }}
             ListHeaderComponent={sending ? (
               <View style={styles.messageRow}>
-                <CrewAvatar id={character} size={28} />
+                <CrewAvatar id={character} size={28} animate={focused} thinking />
                 <View style={[styles.bubble, styles.typing, { backgroundColor: colors.surface, borderColor: tone.soft, borderWidth: 1 }]}>
                   <ActivityIndicator size="small" color={tone.fg} />
                   <Typography variant="caption" color={colors.textSecondary}>{t('crew.typing')}</Typography>

@@ -1,20 +1,28 @@
-import { AnimSpec, ANKLE_Y, GROUND, Pose } from '../rig';
-import { atNeck, bench, both, box, cableTower, fk, frame, ik, inclineBench, planted, seat, sym } from '../kit';
+import { AnimSpec, ANKLE_Y, FRONT_CAM, GROUND, HIGH_CAM, Limb, Pose, SIDE_CAM } from '../rig';
+import { atNeck, bench, both, box, cableTower, fk, fkb, frame, frame3Pair, ik, inclineBench, planted, rod, seat, slab, sym, wide } from '../kit';
 import { ON_INCLINE, lyingOnBench, plank } from './common';
+
+/** Grip width (hand distance from the midline) at the top and bottom of a press, plus elbow flare. */
+type Grip = { top: number; bottom: number; flare?: number };
+const gripped = (l: Limb, z: number | undefined, flare?: number): Limb => (z === undefined ? l : wide(l, z, flare));
 
 const PRESS_HL: AnimSpec['hl'] = ['upperTrunk', 'upperArm'];
 
-const flatPress = (gear: AnimSpec['gear'], extra: Partial<AnimSpec> = {}): AnimSpec => ({
-  frames: [lyingOnBench(ik(78, 84, 'down')), lyingOnBench(ik(84, 124, 'down'))],
+const flatPress = (gear: AnimSpec['gear'], extra: Partial<AnimSpec> = {}, grip?: Grip): AnimSpec => ({
+  frames: [
+    lyingOnBench(gripped(ik(78, 84, 'down'), grip?.top, grip?.flare)),
+    lyingOnBench(gripped(ik(84, 124, 'down'), grip?.bottom, grip?.flare)),
+  ],
   scene: bench(42, 138),
   gear,
   hl: PRESS_HL,
   ...extra,
 });
 
-const inclinePose = (hand: [number, number]): Pose => both({ ...ON_INCLINE, aN: ik(hand[0], hand[1], 'down') } as Pose);
-const inclinePress = (gear: AnimSpec['gear']): AnimSpec => ({
-  frames: [inclinePose([82, 52]), inclinePose([93, 98])],
+const inclinePose = (hand: [number, number], z?: number, flare?: number): Pose =>
+  both({ ...ON_INCLINE, aN: gripped(ik(hand[0], hand[1], 'down'), z, flare) } as Pose);
+const inclinePress = (gear: AnimSpec['gear'], grip?: Grip): AnimSpec => ({
+  frames: [inclinePose([82, 52], grip?.top, grip?.flare), inclinePose([93, 98], grip?.bottom, grip?.flare)],
   scene: inclineBench(112, 142, 150, 50),
   gear,
   hl: PRESS_HL,
@@ -24,10 +32,11 @@ const inclinePress = (gear: AnimSpec['gear']): AnimSpec => ({
 const declinePose = (hand: [number, number]): Pose =>
   both({ hip: [118, 128], trunk: -105, head: -108, aN: ik(hand[0], hand[1], 'down'), lN: ik(150, 150, 'up') } as Pose);
 
-const pushup = (ankle: [number, number], hand: [number, number], top: [number, number], bottom: [number, number], extra: Partial<AnimSpec> = {}): AnimSpec => ({
+// Hands a little wider than the shoulders (handZ), elbows bending out and back.
+const pushup = (ankle: [number, number], hand: [number, number], top: [number, number], bottom: [number, number], extra: Partial<AnimSpec> = {}, handZ = 21, flare = 0.5): AnimSpec => ({
   frames: [
-    both({ ...plank(ankle, top), aN: ik(hand[0], hand[1], 'up'), lN: ik(ankle[0], ankle[1]), fN: 157 }),
-    both({ ...plank(ankle, bottom), aN: ik(hand[0], hand[1], 'up'), lN: ik(ankle[0], ankle[1]), fN: 157 }),
+    both({ ...plank(ankle, top), aN: ik(hand[0], hand[1], 'up', { z: handZ, flare }), lN: ik(ankle[0], ankle[1], undefined, { z: 7 }), fN: 157 }),
+    both({ ...plank(ankle, bottom), aN: ik(hand[0], hand[1], 'up', { z: handZ, flare }), lN: ik(ankle[0], ankle[1], undefined, { z: 7 }), fN: 157 }),
   ],
   hl: PRESS_HL,
   ...extra,
@@ -35,12 +44,19 @@ const pushup = (ankle: [number, number], hand: [number, number], top: [number, n
 
 export const CHEST: Record<string, AnimSpec> = {
   'ex-bench-press': flatPress([{ kind: 'barbell', at: 'hands' }]),
-  'ex-close-grip-bench': flatPress([{ kind: 'barbell', at: 'hands' }], { hl: ['upperArm'] }),
-  'ex-db-bench': flatPress([{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }]),
+  // Hands about shoulder width apart, elbows tucked along the sides.
+  'ex-close-grip-bench': flatPress([{ kind: 'barbell', at: 'hands' }], { hl: ['upperArm', 'upperTrunk'] }, { top: 12, bottom: 13, flare: 0.1 }),
+  // Dumbbells come together over the chest and lower wide beside it.
+  'ex-db-bench': flatPress([{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }], {}, { top: 17, bottom: 27, flare: 0.9 }),
+  // Bar fixed in the Smith machine's rails at both ends.
   'ex-smith-bench': flatPress([{ kind: 'barbell', at: 'hands' }], {
-    scene: [frame([[81, 18], [81, GROUND]], 4), ...bench(42, 138)],
-  }),
-  'ex-incline-bench': inclinePress([{ kind: 'barbell', at: 'hands' }]),
+    scene: [
+      rod([81, 18, -54], [81, GROUND, -54], 4), rod([81, 18, 54], [81, GROUND, 54], 4),
+      rod([81, 18, -56], [81, 18, 56], 4),
+      ...bench(42, 138),
+    ],
+  }, { top: 23, bottom: 25, flare: 0.7 }),
+  'ex-incline-bench': inclinePress([{ kind: 'barbell', at: 'hands' }], { top: 23, bottom: 25, flare: 0.7 }),
   'ex-incline-db': inclinePress([{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }]),
   'ex-decline-bench': {
     frames: [declinePose([77, 82]), declinePose([84, 122])],
@@ -54,21 +70,30 @@ export const CHEST: Record<string, AnimSpec> = {
     gear: [{ kind: 'barbell', at: 'hands' }],
     hl: PRESS_HL,
   },
+  // Lying on the floor: the upper arms stop when the elbows touch the floor, out at about 45°.
   'ex-floor-press': {
     frames: [
-      both({ hip: [122, 176], trunk: -90, head: -92, aN: ik(78, 120, 'down'), lN: ik(150, ANKLE_Y, 'up') } as Pose),
-      both({ hip: [122, 176], trunk: -90, head: -92, aN: ik(84, 150, 'fwd'), lN: ik(150, ANKLE_Y, 'up') } as Pose),
+      both({ hip: [122, 176], trunk: -90, head: -92, aN: ik(80, 122, 'down', { z: 18, flare: 0.8 }), lN: ik(150, ANKLE_Y, 'up', { z: 12 }) } as Pose),
+      both({ hip: [122, 176], trunk: -90, head: -92, aN: ik(86, 152, 'down', { z: 30, flare: 1.4 }), lN: ik(150, ANKLE_Y, 'up', { z: 12 }) } as Pose),
     ],
     gear: [{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }],
     hl: PRESS_HL,
   },
+  // Handles beside the chest with the elbows back and out, pressed straight forward.
   'ex-machine-chest-press': {
     frames: [
-      both({ hip: [95, 131], trunk: -6, aN: atNeck(14, -12, 'down'), lN: ik(132, ANKLE_Y) } as Pose),
-      both({ hip: [95, 131], trunk: -6, aN: atNeck(55, -10, 'down'), lN: ik(132, ANKLE_Y) } as Pose),
+      both({ hip: [95, 131], trunk: -6, aN: atNeck(8, -14, 'back', { z: 26, flare: 1.2 }), lN: ik(132, ANKLE_Y, undefined, { z: 12 }) } as Pose),
+      both({ hip: [95, 131], trunk: -6, aN: atNeck(54, -12, 'down', { z: 18, flare: 0.4 }), lN: ik(132, ANKLE_Y, undefined, { z: 12 }) } as Pose),
     ],
-    scene: seat(80, 112, 140, { x: 82, top: 58, lean: 6 }),
-    gear: [{ kind: 'lever', at: 'hN', from: [118, 24] }],
+    scene: [
+      ...seat(80, 112, 140, { x: 82, top: 58, lean: 6 }),
+      ...frame3Pair([[72, GROUND], [72, 24], [96, 24]], 5, 30),
+    ],
+    gear: [
+      { kind: 'lever', at: 'hF', from: [96, 24] },
+      { kind: 'lever', at: 'hN', from: [96, 24] },
+      { kind: 'handle', at: 'hF', size: 3.5 }, { kind: 'handle', at: 'hN', size: 3.5 },
+    ],
     hl: PRESS_HL,
   },
   // Flyes seen from the side: the arms swing towards the camera, so they shorten and flip below the shoulder.
@@ -78,14 +103,17 @@ export const CHEST: Record<string, AnimSpec> = {
     gear: [{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }],
     hl: ['upperTrunk'],
   },
+  // Arms sweep in a wide arc: together above the chest, then open out to the sides with soft elbows.
+  // The arms point at 40° (square to the 50° incline) and abduct out of that plane.
   'ex-incline-db-fly': {
     frames: [
-      both({ ...ON_INCLINE, aN: fk(4, 8), kN: 1, kF: 1 } as Pose),
-      both({ ...ON_INCLINE, aN: fk(4, 12), kN: 0.05, kF: 0.05, jN: -0.3, jF: -0.3 } as Pose),
+      both({ ...ON_INCLINE, aN: fkb(40, 40, 8, -8) } as Pose),
+      both({ ...ON_INCLINE, aN: fkb(40, 52, 98, 84) } as Pose),
     ],
     scene: inclineBench(112, 142, 150, 50),
     gear: [{ kind: 'dumbbell', at: 'hF' }, { kind: 'dumbbell', at: 'hN' }],
     hl: ['upperTrunk'],
+    cams: [{ yaw: 50, pitch: 8, label: 'angle' }, SIDE_CAM],
   },
   'ex-cable-cross': {
     view: 'front',
@@ -97,29 +125,37 @@ export const CHEST: Record<string, AnimSpec> = {
     gear: [{ kind: 'cable', at: 'hN', from: [16, 36] }, { kind: 'cable', at: 'hF', from: [184, 36] }],
     hl: ['upperTrunk'],
   },
+  // Low pulleys on both sides: the hands sweep from low and wide up to meet in front of the upper chest.
   'ex-low-cable-fly': {
-    view: 'front',
     frames: [
-      sym({ hip: [100, 100], trunk: 0, aN: fk(-140, -145), lN: planted(91) }),
-      sym({ hip: [100, 100], trunk: 0, aN: fk(150, 155), kN: 0.55, lN: planted(91) }),
+      both({ hip: [100, 100], trunk: 4, aN: fkb(180, 180, 46, 52), lN: planted(101, ANKLE_Y, 13) } as Pose),
+      both({ hip: [100, 100], trunk: 4, aN: fkb(102, 86, 16, -6), lN: planted(101, ANKLE_Y, 13) } as Pose),
     ],
-    scene: [...cableTower(10, 172), ...cableTower(190, 172)],
-    gear: [{ kind: 'cable', at: 'hN', from: [16, 172] }, { kind: 'cable', at: 'hF', from: [184, 172] }],
+    scene: [...cableTower(84, 172, 22, -64), ...cableTower(84, 172, 22, 64)],
+    gear: [{ kind: 'cable', at: 'hF', from: [84, 172, -64] }, { kind: 'cable', at: 'hN', from: [84, 172, 64] }],
     hl: ['upperTrunk'],
+    cams: [FRONT_CAM, SIDE_CAM],
+    thumb: 1,
   },
+  // Seated, upper arms level with the shoulders and forearms upright on the pads: the arms swing
+  // from out to the sides until the pads meet in front of the chest.
   'ex-pec-deck': {
-    view: 'front',
     frames: [
-      sym({ hip: [100, 128], trunk: 0, aN: fk(-90, 0), jN: 1, kN: 1, lN: ik(84, ANKLE_Y), qN: 0.45 }),
-      sym({ hip: [100, 128], trunk: 0, aN: fk(-90, 0), jN: 1, kN: -0.2, lN: ik(84, ANKLE_Y), qN: 0.45 }),
+      both({ hip: [92, 131], trunk: -3, aN: fkb(90, 0, 86, 0), lN: ik(130, ANKLE_Y, undefined, { z: 13 }) } as Pose),
+      both({ hip: [92, 131], trunk: -3, aN: fkb(90, 0, 5, 0), lN: ik(130, ANKLE_Y, undefined, { z: 13 }) } as Pose),
     ],
     scene: [
-      { t: 'p', pts: [[78, 40], [122, 40], [122, 132], [78, 132]], r: 'equipLight' },
-      frame([[100, 140], [100, GROUND]], 5),
-      { t: 'l', a: [74, 140], b: [126, 140], w: 8, r: 'equip' },
+      ...seat(78, 108, 140, { x: 80, top: 50, lean: 4 }),
+      slab([72, 140], [72, 22], 6, 4, 'equipLight'),
+      rod([72, 30, -30], [72, 30, 30], 5),
     ],
-    gear: [{ kind: 'pad', at: 'eN', size: 6 }, { kind: 'pad', at: 'eF', size: 6 }],
+    gear: [
+      { kind: 'pad', at: 'eF', off: [0, -8], size: 5.5 }, { kind: 'pad', at: 'eN', off: [0, -8], size: 5.5 },
+      { kind: 'lever', at: 'eF', off: [0, -8], from: [72, 30, -30], size: 2 },
+      { kind: 'lever', at: 'eN', off: [0, -8], from: [72, 30, 30], size: 2 },
+    ],
     hl: ['upperTrunk'],
+    cams: [FRONT_CAM, HIGH_CAM],
   },
   'ex-chest-dips': {
     frames: [
@@ -130,13 +166,15 @@ export const CHEST: Record<string, AnimSpec> = {
     hl: PRESS_HL,
   },
   'ex-pushup': pushup([31, 172], [150, 180], [150, 125], [160, 165]),
-  'ex-diamond-pushup': { ...pushup([35, 172], [142, 180], [143, 125], [152, 165]), hl: ['upperArm'] },
+  // Hands together under the chest (thumbs and index fingers forming a diamond), elbows bend out.
+  'ex-diamond-pushup': { ...pushup([35, 172], [142, 180], [143, 125], [152, 165], {}, 3, 1.3), hl: ['upperArm', 'upperTrunk'] },
   'ex-incline-pushup': pushup([50, 176], [152, 140], [141, 85], [158, 106], { scene: box(130, 55, 34) }),
   'ex-decline-pushup': pushup([30, 126], [150, 180], [150, 122], [158, 160], { scene: box(8, 45, 55) }),
+  // One dumbbell held over the chest with both hands, lowered in an arc behind the head.
   'ex-db-pullover': {
-    frames: [lyingOnBench(fk(6, 12)), lyingOnBench(fk(-112, -100))],
+    frames: [lyingOnBench(fkb(4, 10, -13, -15)), lyingOnBench(fkb(-112, -100, -13, -15))],
     scene: bench(42, 138),
-    gear: [{ kind: 'dumbbell', at: 'hands', size: 8 }],
+    gear: [{ kind: 'dumbbell', at: 'hands', size: 8, axis: 'x' }],
     hl: ['upperTrunk', 'upperArm'],
   },
 };

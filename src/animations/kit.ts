@@ -2,19 +2,52 @@
  * Building blocks for authoring exercise animations: scenery (benches, bars,
  * machines) and common limb settings. See rig.ts for the coordinate system.
  */
-import { ANKLE_Y, GROUND, Limb, Pose, Shape, Vec } from './rig';
+import { ANKLE_Y, GROUND, Limb, LimbIK, Pose, Shape, Vec, Vec3 } from './rig';
 
 // ── Scenery ──────────────────────────────────────────────
+// Scenery is built in 3D (x forward, y down, z sideways) so every camera can draw it.
 
-const line = (a: Vec, b: Vec, w: number, r: 'equip' | 'equipLight' = 'equip'): Shape =>
+type EquipRole = 'equip' | 'equipLight';
+
+const line = (a: Vec, b: Vec, w: number, r: EquipRole = 'equip'): Shape =>
   ({ t: 'l', a, b, w, r });
+
+/** Rod / post between two 3D points. */
+export const rod = (a: Vec3, b: Vec3, w = 3, r: EquipRole = 'equipLight'): Shape => ({ t: 'L3', a, b, w, r });
+
+/** Side-view thick line extruded sideways over ±half (bench pads, seats, bars). */
+export const slab = (a: Vec, b: Vec, w: number, half: number, r: EquipRole = 'equip', z0 = 0): Shape =>
+  ({ t: 'B3', pts: [a, b], w, z: [z0 - half, z0 + half], r });
+
+/** Side-view polygon extruded sideways over ±half (boxes, pads). */
+export const block = (pts: Vec[], half: number, r: EquipRole = 'equipLight', z0 = 0): Shape =>
+  ({ t: 'B3', pts, z: [z0 - half, z0 + half], r });
+
+/** Vertical post from y down to the floor at (x, z). */
+export const post = (x: number, y: number, z = 0, w = 3, r: EquipRole = 'equipLight'): Shape =>
+  rod([x, y, z], [x, GROUND, z], w, r);
+
+/** A pair of floor posts at ±z. */
+export const posts = (x: number, y: number, z: number, w = 3, r: EquipRole = 'equipLight'): Shape[] =>
+  [post(x, y, -z, w, r), post(x, y, z, w, r)];
+
+/** Polyline of rods at a fixed z. */
+export function frame3(pts: Vec[], w = 4, z = 0, r: EquipRole = 'equipLight'): Shape[] {
+  const out: Shape[] = [];
+  for (let i = 0; i + 1 < pts.length; i++) out.push(rod([pts[i][0], pts[i][1], z], [pts[i + 1][0], pts[i + 1][1], z], w, r));
+  return out;
+}
+
+/** The same polyline on both sides (machine frames). */
+export const frame3Pair = (pts: Vec[], w: number, z: number, r: EquipRole = 'equipLight'): Shape[] =>
+  [...frame3(pts, w, -z, r), ...frame3(pts, w, z, r)];
 
 /** Flat bench with its top at y. */
 export function bench(x1: number, x2: number, y = 150): Shape[] {
   return [
-    line([x1 + 8, y], [x1 + 8, GROUND], 3, 'equipLight'),
-    line([x2 - 8, y], [x2 - 8, GROUND], 3, 'equipLight'),
-    line([x1, y + 2], [x2, y + 2], 8, 'equip'),
+    ...posts(x1 + 8, y, 9),
+    ...posts(x2 - 8, y, 9),
+    slab([x1, y + 2], [x2, y + 2], 8, 12),
   ];
 }
 
@@ -23,29 +56,31 @@ export function inclineBench(x1: number, x2: number, seatY: number, angle: numbe
   const rad = (angle * Math.PI) / 180;
   const top: Vec = [x1 - Math.sin(rad) * backLen, seatY - Math.cos(rad) * backLen];
   return [
-    line([x1 + 6, seatY], [x1 + 6, GROUND], 3, 'equipLight'),
-    line([x2 - 6, seatY], [x2 - 6, GROUND], 3, 'equipLight'),
-    line([x1 + 4, seatY], top, 3, 'equipLight'),
-    line([x1, seatY + 2], [x2, seatY + 2], 8, 'equip'),
-    line([x1 - 2, seatY], [top[0] - 2, top[1] + 2], 8, 'equip'),
+    ...posts(x1 + 6, seatY, 9),
+    ...posts(x2 - 6, seatY, 9),
+    rod([x1 + 4, seatY, 0], [top[0], top[1], 0], 3),
+    slab([x1, seatY + 2], [x2, seatY + 2], 8, 12),
+    slab([x1 - 2, seatY], [top[0] - 2, top[1] + 2], 8, 12),
   ];
 }
 
 /** Plyo box / step. */
-export function box(x: number, w: number, h: number): Shape[] {
-  return [{ t: 'p', pts: [[x, GROUND], [x + w, GROUND], [x + w, GROUND - h], [x, GROUND - h]], r: 'equipLight' }];
+export function box(x: number, w: number, h: number, depth = 22): Shape[] {
+  return [block([[x, GROUND], [x + w, GROUND], [x + w, GROUND - h], [x, GROUND - h]], depth)];
 }
 
-/** Pull-up bar seen end-on at (x, y) with its post behind. */
+/** Pull-up bar running sideways at (x, y) with its posts behind. */
 export function pullupBar(x: number, y: number, postX = x + 34): Shape[] {
+  const half = 46;
   return [
-    line([postX, y - 6], [postX, GROUND], 5, 'equipLight'),
-    line([x, y], [postX, y - 6], 3, 'equipLight'),
-    { t: 'c', c: [x, y], rad: 3.5, r: 'equip' },
+    ...posts(postX, y - 6, half, 5),
+    rod([x, y, -half], [postX, y - 6, -half], 3),
+    rod([x, y, half], [postX, y - 6, half], 3),
+    rod([x, y, -half - 4], [x, y, half + 4], 5, 'equip'),
   ];
 }
 
-/** Horizontal bar seen from the front (pull-up bar, front view). */
+/** Horizontal bar seen from the front (legacy front-view drawings). */
 export function frontBar(y: number, x1 = 30, x2 = 170): Shape[] {
   return [
     line([x1, y], [x1, GROUND], 4, 'equipLight'),
@@ -54,34 +89,35 @@ export function frontBar(y: number, x1 = 30, x2 = 170): Shape[] {
   ];
 }
 
-/** Cable column at x with a pulley at y. */
-export function cableTower(x: number, pulleyY: number, topY = 22): Shape[] {
+/** Cable column at x (and sideways position z) with a pulley at y. */
+export function cableTower(x: number, pulleyY: number, topY = 22, z = 0): Shape[] {
+  const dx = x > 100 ? -6 : 6;
   return [
-    line([x, topY], [x, GROUND], 7, 'equipLight'),
-    line([x - 6, pulleyY], [x, pulleyY], 3, 'equipLight'),
+    rod([x, topY, z], [x, GROUND, z], 7),
+    rod([x + dx, pulleyY, z], [x, pulleyY, z], 3),
   ];
 }
 
 /** Seat (and optional back rest) for machines. */
 export function seat(x1: number, x2: number, y: number, back?: { x: number; top: number; lean?: number }): Shape[] {
   const out: Shape[] = [
-    line([(x1 + x2) / 2, y], [(x1 + x2) / 2, GROUND], 4, 'equipLight'),
-    line([x1, y + 2], [x2, y + 2], 8, 'equip'),
+    post((x1 + x2) / 2, y, 0, 4),
+    slab([x1, y + 2], [x2, y + 2], 8, 13),
   ];
   if (back) {
-    out.push(line([back.x, y], [back.x - (back.lean ?? 0), back.top], 8, 'equip'));
+    out.push(slab([back.x, y], [back.x - (back.lean ?? 0), back.top], 8, 12));
   }
   return out;
 }
 
-/** Generic machine frame line. */
+/** Generic machine frame line (side-view drawing; other cameras extrude it). */
 export const frame = (pts: Vec[], w = 4): Shape => ({ t: 'pl', pts, w, r: 'equipLight' });
 
 /** Floor mat. */
-export const mat = (x1: number, x2: number): Shape => line([x1, GROUND + 1], [x2, GROUND + 1], 4, 'equipLight');
+export const mat = (x1: number, x2: number): Shape => slab([x1, GROUND + 1], [x2, GROUND + 1], 3, 18, 'equipLight');
 
 /** Wall at x. */
-export const wall = (x: number): Shape => line([x, 20], [x, GROUND], 6, 'equipLight');
+export const wall = (x: number): Shape => slab([x, 20], [x, GROUND], 6, 42, 'equipLight');
 
 // ── Limbs ────────────────────────────────────────────────
 
@@ -89,15 +125,25 @@ export const wall = (x: number): Shape => line([x, 20], [x, GROUND], 6, 'equipLi
 export const fk = (upper: number, lower: number = upper): Limb => ({ a: [upper, lower] });
 
 /** Hand / foot target. */
-export const ik = (x: number, y: number, h?: 'fwd' | 'back' | 'up' | 'down'): Limb => ({ t: [x, y], h });
+export const ik = (x: number, y: number, h?: 'fwd' | 'back' | 'up' | 'down', o: Partial<LimbIK> = {}): Limb => ({ t: [x, y], h, ...o });
+
+/** Arm or leg by side-plane angles plus abduction (degrees out to the side, 90 = straight out). */
+export const fkb = (upper: number, lower: number, bu: number, bl: number = bu): Limb => ({ a: [upper, lower], b: [bu, bl] });
 
 /** Hand target relative to the neck in the chest's frame ([forward, up]). */
-export const atNeck = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down'): Limb => ({ t: [fwd, up], rel: 'neck', h });
-export const atHead = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down'): Limb => ({ t: [fwd, up], rel: 'head', h });
-export const atHip = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down'): Limb => ({ t: [fwd, up], rel: 'hip', h });
+export const atNeck = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down', o: Partial<LimbIK> = {}): Limb => ({ t: [fwd, up], rel: 'neck', h, ...o });
+export const atHead = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down', o: Partial<LimbIK> = {}): Limb => ({ t: [fwd, up], rel: 'head', h, ...o });
+export const atHip = (fwd: number, up: number, h?: 'fwd' | 'back' | 'up' | 'down', o: Partial<LimbIK> = {}): Limb => ({ t: [fwd, up], rel: 'hip', h, ...o });
 
-/** Foot planted on the floor at x. */
-export const planted = (x: number, y = ANKLE_Y): Limb => ({ t: [x, y] });
+/** Foot planted on the floor at x (z = sideways distance from the midline, flare = knees out). */
+export const planted = (x: number, y = ANKLE_Y, z?: number, flare?: number): Limb =>
+  ({ t: [x, y], ...(z !== undefined ? { z } : {}), ...(flare !== undefined ? { flare } : {}) });
+
+/** Copy of an IK limb with sideways options (grip / stance width, elbow / knee flare). */
+export function wide(l: Limb, z: number, flare?: number): Limb {
+  if ('a' in l) return l;
+  return { ...l, z, ...(flare !== undefined ? { flare } : {}) };
+}
 
 /** Arms hanging at the sides. */
 export const hang: Limb = { a: [176, 178] };

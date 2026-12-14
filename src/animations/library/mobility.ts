@@ -1,8 +1,11 @@
-import { AnimSpec, Pose } from '../rig';
-import { atHip, both, fk, frame, ik, planted } from '../kit';
+import { AnimSpec, FRONT_CAM, Pose, SIDE_CAM } from '../rig';
+import { atHip, both, fk, fkb, frame, ik, planted } from '../kit';
 import { SHIN_BACK, allFours, kneelHip, upright } from './common';
 
-const circle = (a: number): Pose => upright(100, { aN: fk(a, a) });
+// Arm circles: both arms straight out to the sides, the hands tracing small circles
+// (abduction 70 keeps the arm 20 degrees off horizontal; the angle turns it around).
+const circle = (a: number): Pose => upright(100, { aN: fkb(a, a, 70), aF: fkb(a, a, 70) });
+const CIRCLE_STEPS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 // Child's pose: sitting back on the heels, chest down, arms long.
 const childsPose = (hipX: number, trunk: number): Pose =>
@@ -25,23 +28,24 @@ const quadStretch = (thigh: number): Pose => ({
   lN: fk(thigh, 345), lF: planted(99), fN: 300,
 });
 
-// Pigeon: front (near) shin folded under the body, back leg long behind.
+// Pigeon: the front (near) shin lies across the body, knee forward and out, foot in front of
+// the far hip; the back leg stays long behind.
 const pigeon = (trunk: number, hand: [number, number]): Pose => ({
   hip: [104, 160], trunk, head: trunk + 10,
-  aN: ik(hand[0], hand[1], 'back'), aF: ik(hand[0] - 2, hand[1], 'back'),
-  lN: fk(110, 262), lF: fk(254, 260), fN: 262, fF: 270,
+  aN: ik(hand[0], hand[1], 'back', { z: 18 }), aF: ik(hand[0] - 2, hand[1], 'back', { z: 18 }),
+  lN: ik(122, 177, 'fwd', { wz: -18, flare: 0.8 }), lF: fk(254, 260), fN: 262, fF: 270,
 });
 
 export const MOBILITY: Record<string, AnimSpec> = {
   'ex-arm-circles': {
     mode: 'loop',
     linear: true,
-    frames: [circle(180), circle(270), circle(0), circle(90)],
-    dur: 260,
+    frames: CIRCLE_STEPS.map(circle),
+    dur: 110,
     hold: 0,
     hl: ['delts'],
-    zoom: 0.85,
-    thumb: 3,
+    cams: [FRONT_CAM, { yaw: 34, pitch: 12, label: 'angle' }],
+    thumb: 0,
   },
   'ex-leg-swings': {
     frames: [
@@ -55,8 +59,9 @@ export const MOBILITY: Record<string, AnimSpec> = {
   },
   'ex-cat-cow': {
     frames: [
-      allFours(80, { trunk: 60, chest: 104, head: 150 }),
-      allFours(80, { trunk: 96, chest: 66, head: 40 }),
+      // Cat: spine rounded up, head tucked. Cow: belly drops, chest and head lift.
+      allFours(80, { trunk: 58, chest: 120, head: 160 }),
+      allFours(80, { trunk: 116, chest: 64, head: 30 }),
     ],
     dur: 1100,
     hold: 300,
@@ -103,6 +108,8 @@ export const MOBILITY: Record<string, AnimSpec> = {
   },
   'ex-pigeon-stretch': {
     frames: [pigeon(20, [132, 174]), pigeon(76, [186, 178])],
+    // Raised front three-quarter view: shows the front shin folded across the body.
+    cams: [SIDE_CAM, { yaw: 62, pitch: 32, label: 'angle' }],
     dur: 1300,
     hold: 300,
     hl: ['glutes'],

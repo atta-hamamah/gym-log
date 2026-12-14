@@ -20,7 +20,6 @@ const KEYS = {
   CURRENT_WORKOUT: '@gym_log_current_workout', // For resuming if app crashes
   PERSONAL_RECORDS: '@gym_log_personal_records',
   BODY_MEASUREMENTS: '@gym_log_body_measurements',
-  FIRST_OPEN: '@gym_log_first_open',
   THEME_PREFERENCE: '@gym_log_theme_preference',
   UNIT_PREFERENCE: '@gym_log_unit_preference',
   SYNC_STATE: '@gym_log_sync_state',
@@ -29,17 +28,11 @@ const KEYS = {
 
 // Written by older app versions; read once for migration, then removed.
 const LEGACY_KEYS = {
-  PURCHASE_STATUS: '@gym_log_purchase_status',
   IS_LIVE: '@gym_log_is_live',
   AI_SUBSCRIPTION_STATUS: '@gym_log_ai_sub_status',
 };
 
 export interface BillingCache {
-  /**
-   * This device has seen a Pro purchase or an AI subscription. Pro stays
-   * unlocked here after signing out and while offline.
-   */
-  lifetimePro: boolean;
   hasAI: boolean;
   aiExpiresAt: number | null;
   appUserId: string | null;
@@ -467,39 +460,10 @@ export const StorageService = {
     return withLock(() => raw.readSyncState());
   },
 
-  // SUBSCRIPTION / TRIAL
-  async getFirstOpenDate(): Promise<number | null> {
-    try {
-      const value = await AsyncStorage.getItem(KEYS.FIRST_OPEN);
-      return value ? parseInt(value, 10) : null;
-    } catch (e) {
-      console.error('Failed to get first open date', e);
-      return null;
-    }
-  },
-
-  async setFirstOpenDate(timestamp: number): Promise<void> {
-    try {
-      await AsyncStorage.setItem(KEYS.FIRST_OPEN, timestamp.toString());
-    } catch (e) {
-      console.error('Failed to set first open date', e);
-    }
-  },
-
+  // SUBSCRIPTION
   /** Last known entitlements, used when RevenueCat can't be reached. */
-  async getBillingCache(): Promise<BillingCache | null> {
-    const cached = await readJSON<BillingCache | null>(KEYS.BILLING_CACHE, null);
-    if (cached) return cached;
-    // Older versions only stored whether Pro was bought.
-    try {
-      const legacy = await AsyncStorage.getItem(LEGACY_KEYS.PURCHASE_STATUS);
-      if (legacy === 'pro' || legacy === 'local_premium') {
-        return { lifetimePro: true, hasAI: false, aiExpiresAt: null, appUserId: null };
-      }
-    } catch {
-      // ignore
-    }
-    return null;
+  getBillingCache(): Promise<BillingCache | null> {
+    return readJSON<BillingCache | null>(KEYS.BILLING_CACHE, null);
   },
 
   async setBillingCache(value: BillingCache): Promise<void> {

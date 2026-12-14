@@ -21,6 +21,12 @@ export const AI_LIMITS = {
   aura: { day: 30, month: 200 },
   /** Training plans: building one (~$0.03) and weekly check-ins (~$0.01, about 4 a month). */
   plan: { day: 5, month: 20 },
+  /**
+   * Live coach comments on the workout screen (~$0.005 each: same context as
+   * a chat answer, much shorter reply). The app asks only at big moments, at
+   * most 6 a session, so a 5-day-a-week lifter uses ~100 a month.
+   */
+  live: { day: 20, month: 150 },
 } as const;
 
 export type AIFeature = keyof typeof AI_LIMITS;
@@ -41,7 +47,7 @@ export const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const consume = internalMutation({
   args: {
     userId: v.id("users"),
-    feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan")),
+    feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan"), v.literal("live")),
   },
   handler: async (ctx, { userId, feature }): Promise<{ ok: true } | { ok: false; period: "day" | "month"; limit: number }> => {
     const today = dayKey(Date.now());
