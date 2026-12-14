@@ -10,7 +10,7 @@ import {
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getCurrentUser, requireCurrentUser } from "./users";
-import { aiNudgesAllowed } from "./entitlements";
+import { aiNudgesAllowed, inAITrial } from "./entitlements";
 import { crewSettingsValidator } from "./validators";
 import {
   CREW,
@@ -53,6 +53,8 @@ const CHATTER_MS = 48 * HOUR;
 const MAX_CHATTER = 6;
 const LANGUAGES = ["en", "ar", "fr", "es", "hi"];
 const DISPATCH_BATCH = 100;
+/** During the free trial the crew sends at most this many messages a day ("Balanced"), whatever the setting. */
+const TRIAL_OUTREACH_PER_DAY = 1;
 /** A user message, as stored (the app caps input at 500 characters). */
 const MAX_USER_TEXT = 2000;
 
@@ -458,10 +460,12 @@ export const claimOutreach = internalMutation({
     const now = Date.now();
     const local = localTime(now, timeZone);
     const sentToday = profile.outreachDay === local.day ? profile.outreachCount ?? 0 : 0;
+    const user = await ctx.db.get(args.userId);
+    const trial = !!user && inAITrial(user);
 
     const allowed =
       socialAllowed({ now, settings, lastActiveAt: profile.lastActiveAt }) &&
-      sentToday < LEVEL_DAILY_CAP[settings.level] &&
+      sentToday < Math.min(LEVEL_DAILY_CAP[settings.level], trial ? TRIAL_OUTREACH_PER_DAY : Infinity) &&
       now - (profile.lastOutreachAt ?? 0) >= (args.reaction ? HOUR : MIN_GAP_MS - 5 * MINUTE) &&
       !isQuietHour(local.hour, settings.quietStart, settings.quietEnd);
     const candidates = messagingCrew(settings, profile.unlocked);

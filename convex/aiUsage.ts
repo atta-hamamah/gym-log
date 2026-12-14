@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
-import { isAllowlisted } from "./entitlements";
+import { inAITrial, isAllowlisted } from "./entitlements";
 
 /**
  * Fair-use limits for the AI features, so one user can't run up an
@@ -31,6 +31,25 @@ export const AI_LIMITS = {
 
 export type AIFeature = keyof typeof AI_LIMITS;
 
+/**
+ * Lower daily limits during the 7-day free trial (entitlements.inAITrial):
+ * plenty to try every feature, but a trial that's never paid for costs at
+ * most ~$1.85 instead of ~$5. Monthly limits stay the same (a trial is one week).
+ */
+export const TRIAL_DAY_LIMITS: Record<AIFeature, number> = {
+  chat: 20,
+  workout: 3,
+  aura: 10,
+  plan: 2,
+  live: 8,
+};
+
+/** Limits for a user: the trial lowers the daily ones. */
+export function limitsFor(feature: AIFeature, trial: boolean): { day: number; month: number } {
+  const limit = AI_LIMITS[feature];
+  return trial ? { day: Math.min(limit.day, TRIAL_DAY_LIMITS[feature]), month: limit.month } : limit;
+}
+
 export const AI_LIMIT_REACHED = "AI_LIMIT_REACHED";
 
 /** Which limit (if any) blocks one more use. */
@@ -48,8 +67,9 @@ export const consume = internalMutation({
   args: {
     userId: v.id("users"),
     feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan"), v.literal("live")),
+    trial: v.optional(v.boolean()),
   },
-  handler: async (ctx, { userId, feature }): Promise<{ ok: true } | { ok: false; period: "day" | "month"; limit: number }> => {
+  handler: async (ctx, { userId, feature, trial }): Promise<{ ok: true } | { ok: false; period: "day" | "month"; limit: number }> => {
     const today = dayKey(Date.now());
     const monthStart = `${today.slice(0, 8)}01`;
     const rows = await ctx.db
@@ -59,7 +79,7 @@ export const consume = internalMutation({
     const todayRow = rows.find((r) => r.day === today);
     const used = { day: todayRow?.count ?? 0, month: rows.reduce((sum, r) => sum + r.count, 0) };
 
-    const limit = AI_LIMITS[feature];
+    const limit = limitsFor(feature, !!trial);
     const decision = quotaDecision(used, limit);
     if (decision !== "ok") return { ok: false, period: decision, limit: limit[decision] };
 
@@ -71,14 +91,16 @@ export const consume = internalMutation({
 
 /**
  * For AI actions, after requireAIAccess: counts one use, or throws
- * AI_LIMIT_REACHED (with the period and limit) when the user is over.
- * Test / admin accounts (AI_ACCESS_EMAILS) are never limited.
+ * AI_LIMIT_REACHED (with the period, limit and whether it's the trial's
+ * limit) when the user is over. Test / admin accounts (AI_ACCESS_EMAILS) are
+ * never limited.
  */
 export async function consumeAIQuota(ctx: ActionCtx, user: Doc<"users">, feature: AIFeature): Promise<void> {
   if (isAllowlisted(user.email)) return;
-  const result = await ctx.runMutation(internal.aiUsage.consume, { userId: user._id, feature });
+  const trial = inAITrial(user);
+  const result = await ctx.runMutation(internal.aiUsage.consume, { userId: user._id, feature, trial });
   if (!result.ok) {
-    console.warn(`[aiUsage] ${feature} ${result.period} limit (${result.limit}) reached for user ${user._id}`);
-    throw new ConvexError({ code: AI_LIMIT_REACHED, feature, period: result.period, limit: result.limit });
+    console.warn(`[aiUsage] ${feature} ${result.period} limit (${result.limit}${trial ? ", trial" : ""}) reached for user ${user._id}`);
+    throw new ConvexError({ code: AI_LIMIT_REACHED, feature, period: result.period, limit: result.limit, trial });
   }
 }

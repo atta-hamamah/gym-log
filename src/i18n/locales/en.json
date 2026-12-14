@@ -712,7 +712,8 @@
   },
   "aiLimit": {
     "day": "You've reached today's fair-use limit for the AI Coach. It resets within 24 hours.",
-    "month": "You've reached this month's fair-use limit for the AI Coach. It resets on the 1st of next month."
+    "month": "You've reached this month's fair-use limit for the AI Coach. It resets on the 1st of next month.",
+    "trialDay": "You've used today's free-trial AI limit. It resets within 24 hours, and goes up when your subscription starts."
   },
   "aiPlan": {
     "title": "Training Plan",

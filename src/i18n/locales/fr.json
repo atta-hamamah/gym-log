@@ -712,7 +712,8 @@
   },
   "aiLimit": {
     "day": "Vous avez atteint la limite d'utilisation quotidienne du Coach IA. Elle se réinitialise dans moins de 24 heures.",
-    "month": "Vous avez atteint la limite d'utilisation mensuelle du Coach IA. Elle se réinitialise le 1er du mois prochain."
+    "month": "Vous avez atteint la limite d'utilisation mensuelle du Coach IA. Elle se réinitialise le 1er du mois prochain.",
+    "trialDay": "Tu as atteint la limite IA du jour pour l'essai gratuit. Elle se réinitialise sous 24 heures et augmente quand ton abonnement commence."
   },
   "aiPlan": {
     "title": "Plan d'entraînement",

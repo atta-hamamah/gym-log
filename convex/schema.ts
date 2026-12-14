@@ -28,6 +28,7 @@ export default defineSchema({
     // AI subscription as last reported by RevenueCat (see entitlements.ts).
     aiActive: v.optional(v.boolean()),
     aiExpiresAt: v.optional(v.float64()),   // missing while active = never expires
+    aiTrial: v.optional(v.boolean()),       // in the free trial: lower AI limits (aiUsage.ts)
     entitlementCheckedAt: v.optional(v.float64()),
   })
     .index("by_authId", ["authId"])

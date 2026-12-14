@@ -78,10 +78,14 @@ export function subscriptionRequiredError() {
 interface RevenueCatEntitlement {
   expires_date: string | null;
   grace_period_expires_date?: string | null;
+  product_identifier?: string;
 }
 
-/** Current AI entitlement for a RevenueCat app user ID (= Better Auth user ID). */
-async function fetchAIEntitlement(appUserId: string): Promise<{ active: boolean; expiresAt?: number }> {
+/**
+ * Current AI entitlement for a RevenueCat app user ID (= Better Auth user ID).
+ * `trial`: the subscription behind it is in its free trial (lower AI limits, see aiUsage.ts).
+ */
+async function fetchAIEntitlement(appUserId: string): Promise<{ active: boolean; expiresAt?: number; trial: boolean }> {
   const response = await fetch(
     `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
     { headers: { Authorization: `Bearer ${process.env.REVENUECAT_API_KEY}` } }
@@ -93,8 +97,8 @@ async function fetchAIEntitlement(appUserId: string): Promise<{ active: boolean;
   // Includes expired entitlements, so "missing" means never subscribed.
   const entitlement: RevenueCatEntitlement | undefined =
     body?.subscriber?.entitlements?.[aiEntitlementId()];
-  if (!entitlement) return { active: false };
-  if (entitlement.expires_date === null) return { active: true }; // non-expiring grant
+  if (!entitlement) return { active: false, trial: false };
+  if (entitlement.expires_date === null) return { active: true, trial: false }; // non-expiring grant
 
   const expiresAt = Math.max(
     ...[entitlement.expires_date, entitlement.grace_period_expires_date]
@@ -102,7 +106,9 @@ async function fetchAIEntitlement(appUserId: string): Promise<{ active: boolean;
       .map((d) => Date.parse(d))
       .filter((ms) => Number.isFinite(ms))
   );
-  return { active: expiresAt > Date.now(), expiresAt };
+  const product = entitlement.product_identifier;
+  const trial = !!product && body?.subscriber?.subscriptions?.[product]?.period_type === "trial";
+  return { active: expiresAt > Date.now(), expiresAt, trial };
 }
 
 export const store = internalMutation({
@@ -110,15 +116,26 @@ export const store = internalMutation({
     userId: v.id("users"),
     aiActive: v.boolean(),
     aiExpiresAt: v.optional(v.float64()),
+    aiTrial: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     await ctx.db.patch(args.userId, {
       aiActive: args.aiActive,
       aiExpiresAt: args.aiExpiresAt,
+      aiTrial: args.aiTrial,
       entitlementCheckedAt: Date.now(),
     });
   },
 });
+
+/**
+ * Whether the user is in the free trial (lower AI limits). The trial ends at
+ * aiExpiresAt: after that the cached state counts as not active, so the next
+ * AI request refreshes it from RevenueCat (paid, or ended).
+ */
+export function inAITrial(user: Doc<"users">): boolean {
+  return !!user.aiTrial && !isAllowlisted(user.email);
+}
 
 /** Fetch the latest state from RevenueCat and cache it on the user row. */
 export async function refreshEntitlement(
@@ -132,13 +149,14 @@ export async function refreshEntitlement(
     Date.now() - user.entitlementCheckedAt < REFRESH_COOLDOWN_MS;
   if (recentlyChecked && !options.force) return user;
 
-  const { active, expiresAt } = await fetchAIEntitlement(user.authId);
+  const { active, expiresAt, trial } = await fetchAIEntitlement(user.authId);
   await ctx.runMutation(internal.entitlements.store, {
     userId: user._id,
     aiActive: active,
     aiExpiresAt: expiresAt,
+    aiTrial: trial,
   });
-  return { ...user, aiActive: active, aiExpiresAt: expiresAt, entitlementCheckedAt: Date.now() };
+  return { ...user, aiActive: active, aiExpiresAt: expiresAt, aiTrial: trial, entitlementCheckedAt: Date.now() };
 }
 
 /** For AI actions: throws AI_SUBSCRIPTION_REQUIRED unless the user is subscribed. */

@@ -9,7 +9,7 @@ import { guardLoad, lowestReps } from "../convex/loadGuard";
 import { buildWorkoutRequest, finalizeWorkout, normalizeReps } from "../convex/workoutPlanner";
 import { chatSystemPrompt } from "../convex/coachChat";
 import type { Units } from "../convex/coachPrompt";
-import { AI_LIMITS, dayKey, quotaDecision } from "../convex/aiUsage";
+import { AI_LIMITS, TRIAL_DAY_LIMITS, dayKey, limitsFor, quotaDecision } from "../convex/aiUsage";
 import { temperatureFor } from "../convex/aiModels";
 import { FIXTURES, NOW, e, session } from "./fixtures";
 
@@ -28,9 +28,22 @@ test("fair-use limits stay generous and keep the worst case affordable", () => {
   }
   // A heavy real user (~200 messages a month, ~7 a day) must never be blocked.
   assert.ok(AI_LIMITS.chat.month >= 400 && AI_LIMITS.chat.day >= 30);
-  // Worst case at GPT-6.1 Terra's measured costs stays under ~$6 a month (price $9.49, ~$8.07 after store fees).
+  // Worst case at GPT-6.1 Terra's measured costs stays under ~$6 a month
+  // (monthly $11.25 → ~$9.56 after store fees; yearly $78.75 → ~$5.58 a month).
   const worst = AI_LIMITS.chat.month * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
   assert.ok(worst < 6, `worst case $${worst.toFixed(2)}`);
+});
+
+test("the free trial has lower daily limits, but enough to try everything", () => {
+  for (const feature of Object.keys(AI_LIMITS) as (keyof typeof AI_LIMITS)[]) {
+    const trial = limitsFor(feature, true);
+    assert.ok(trial.day >= 2 && trial.day < AI_LIMITS[feature].day, feature);
+    assert.equal(trial.month, AI_LIMITS[feature].month, feature);
+    assert.deepEqual(limitsFor(feature, false), AI_LIMITS[feature], feature);
+  }
+  // A 7-day trial that's never paid for costs at most ~$2.
+  const day = TRIAL_DAY_LIMITS.chat * 0.006 + TRIAL_DAY_LIMITS.workout * 0.0075 + TRIAL_DAY_LIMITS.aura * 0.004 + TRIAL_DAY_LIMITS.plan * 0.03 + TRIAL_DAY_LIMITS.live * 0.005;
+  assert.ok(day * 7 < 2.2, `trial worst case $${(day * 7).toFixed(2)}`);
 });
 
 test("usage days are UTC", () => {
