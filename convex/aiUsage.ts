@@ -9,11 +9,10 @@ import { inAITrial, isAllowlisted } from "./entitlements";
  * unbounded OpenAI bill. Counted per user in UTC days and calendar months.
  *
  * Sized on GPT-6.1 Terra's measured costs (evals, Nov 2026: ~$0.004-0.006
- * per chat answer, ~$0.0075 per workout, ~$0.004 per summary). Chat is
- * shared by every crew member and was doubled in Dec 2026 (owner's call):
- * 1,000 chats cost ~$5, and someone maxing every feature ~$7.55/month,
- * above what the yearly plan nets (~$5.58), but real users stay far below
- * (a heavy chatter rarely also maxes the live coach, summaries and plans).
+ * per chat answer, ~$0.0075 per workout, ~$0.004 per summary). Chat, shared
+ * by every crew member, is capped at ~$8 a month per user; someone maxing
+ * every feature costs ~$10-12 a month, above what a subscription nets, but
+ * real users stay far below (a heavy chatter sends ~200 messages a month).
  * Change the numbers here; nothing else needs to change.
  */
 export interface AILimit {
@@ -25,10 +24,10 @@ export interface AILimit {
 export const AI_LIMITS = {
   /**
    * All six crew members together (companionChat.ts) and the old RepAI chat
-   * (ai.chat). Daily limit only (owner's call, Dec 2026): at most 100 × 31
-   * days ≈ $15 for one user in a month, though real chatters stay far below.
+   * (ai.chat). Daily limit only (owner's call, Dec 2026), sized so chat costs
+   * at most ~$8 per user a month: 50 × 31 days × ~$0.005 ≈ $7.75.
    */
-  chat: { day: 100, month: null },
+  chat: { day: 50, month: null },
   workout: { day: 10, month: 60 },
   /** Post-workout summaries; switching character (Coach / Chad / Kevin) is another call. */
   aura: { day: 30, month: 200 },

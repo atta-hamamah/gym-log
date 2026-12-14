@@ -31,13 +31,15 @@ test("fair-use limits stay generous and keep the worst case bounded", () => {
   }
   // Chat (all six crew members) has a daily limit only, and a generous one.
   assert.equal(AI_LIMITS.chat.month, null);
-  assert.ok(AI_LIMITS.chat.day >= 100);
-  // Worst case at GPT-6.1 Terra's measured costs: someone at every limit every
-  // day of a 31-day month. Since chat has no monthly cap (owner's call, Dec
-  // 2026) this is above what a subscription nets (~$9.56 monthly, ~$5.58
-  // yearly); real users stay far below it. This keeps it from growing unnoticed.
+  assert.ok(AI_LIMITS.chat.day >= 30);
+  // Chat alone costs at most ~$8 a user a month (owner's cap, Dec 2026).
+  const chatMonth = AI_LIMITS.chat.day * 31 * 0.005;
+  assert.ok(chatMonth <= 8, `chat worst case $${chatMonth.toFixed(2)}`);
+  // Worst case at the high end of measured costs: someone at every limit every
+  // day of a 31-day month. Above what a subscription nets (~$9.56 monthly,
+  // ~$5.58 yearly) by design; real users stay far below. Keeps it from growing unnoticed.
   const worst = AI_LIMITS.chat.day * 31 * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
-  assert.ok(worst < 22, `worst case $${worst.toFixed(2)}`);
+  assert.ok(worst < 12.5, `worst case $${worst.toFixed(2)}`);
 });
 
 test("the free trial has lower daily limits, but enough to try everything", () => {
