@@ -39,6 +39,8 @@ import { RestTimerPill } from '../components/RestTimerPill';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
+/** The bottom tabs' routes (TabNavigator). */
+const TAB_ROUTES = ['Home', 'Programs', 'History', 'Progress', 'AI', 'Settings'] as const;
 
 const AppTheme = {
     ...DefaultTheme,
@@ -186,6 +188,10 @@ export const AppNavigator = () => {
     // The rest timer pill shows everywhere except the workout screen (it has its own timer).
     const [routeName, setRouteName] = useState<string | undefined>();
     const trackRoute = () => setRouteName(navigationRef.getCurrentRoute()?.name);
+    // The "workout in progress" pill sits just above the tab bar, on the tab screens only.
+    const insets = useSafeAreaInsets();
+    const tabBarHeight = 64 + Math.max(insets.bottom, Platform.OS === 'ios' ? 0 : 10);
+    const onTab = !!routeName && (TAB_ROUTES as readonly string[]).includes(routeName);
     const appTheme = {
         ...AppTheme,
         dark: isDark,
@@ -345,6 +351,7 @@ export const AppNavigator = () => {
             </Stack.Navigator>
             <RestTimerPill
                 hidden={routeName === 'WorkoutSession'}
+                workoutBottom={onTab ? tabBarHeight + 10 : undefined}
                 onPress={() => {
                     if (navigationRef.isReady()) navigationRef.navigate('WorkoutSession', {});
                 }}

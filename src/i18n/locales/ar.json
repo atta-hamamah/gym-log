@@ -137,7 +137,8 @@
     "lastTime": "آخر مرة",
     "restShort": "راحة",
     "time": "الوقت",
-    "seconds": "ث"
+    "seconds": "ث",
+    "minimize": "تصغير التمرين"
   },
   "workoutDetails": {
     "workoutNotFound": "التمرين غير موجود",
@@ -1407,5 +1408,26 @@
     "canMessage": "يمكنه مراسلتك",
     "chatOnly": "محادثة فقط، بدون رسائل",
     "canMessageLabel": "يمكن لـ {{name}} مراسلتك"
+  },
+  "workoutPill": {
+    "inProgress": "تمرين جارٍ"
+  },
+  "workoutTime": {
+    "title": "وقت التمرين",
+    "subtitle": "نسيت تسجيله مباشرة؟ حدد وقت بدايته ومدته.",
+    "edit": "تعديل وقت التمرين",
+    "date": "التاريخ",
+    "startTime": "بدأ في",
+    "duration": "المدة",
+    "live": "ما زال مستمراً",
+    "fixed": "تحديد المدة",
+    "liveHint": "يستمر المؤقت حتى تنهي التمرين.",
+    "minutes": "دقيقة",
+    "minShort": "د",
+    "save": "حفظ",
+    "futureStart": "لا يمكن أن تكون البداية في المستقبل.",
+    "futureEnd": "بهذا سينتهي التمرين في المستقبل. اختر بداية أبكر أو مدة أقصر.",
+    "invalidDuration": "أدخل مدة بين 1 و{{max}} دقيقة.",
+    "finishDuration": "المدة: {{time}} (اضغط على المؤقت لتغييرها)."
   }
 }

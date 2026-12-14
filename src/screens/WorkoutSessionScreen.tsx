@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ScrollView, View, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
-import { useWorkout } from '../context/WorkoutContext';
+import { sessionEndTime, useWorkout } from '../context/WorkoutContext';
+import { WorkoutTimeSheet } from '../components/WorkoutTimeSheet';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { PlateCalculator } from '../components/PlateCalculator';
@@ -12,7 +13,7 @@ import { PRCelebration } from '../components/PRCelebration';
 import { borderRadius, spacing, ThemeColors } from '../theme/colors';
 import { ExerciseLog, Set as WorkoutSet } from '../types';
 import { ExerciseInfoModal } from '../components/ExerciseInfoModal';
-import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Plus, Calculator, NotebookPen, Unlink } from 'lucide-react-native';
+import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Plus, Calculator, NotebookPen, Unlink, ChevronDown, Pencil } from 'lucide-react-native';
 import { IconButton } from '../components/IconButton';
 import { useTranslation } from 'react-i18next';
 import {
@@ -43,7 +44,10 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
         unlinkSuperset,
         updateExerciseNotes,
         setWorkoutMood,
+        setWorkoutTiming,
     } = useWorkout();
+    // Editing when the workout started / how long it took (logging a past workout).
+    const [timeSheetVisible, setTimeSheetVisible] = useState(false);
     const [mood, setMood] = useState<number>(0);
     const [showPRCelebration, setShowPRCelebration] = useState(false);
     const [pendingGoBack, setPendingGoBack] = useState(false);
@@ -104,9 +108,11 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
 
     useEffect(() => {
         if (!currentWorkout) return;
-        const interval = setInterval(() => {
-            setElapsed(Math.floor((Date.now() - currentWorkout.startTime) / 1000));
-        }, 1000);
+        // A duration set by hand is shown as is; otherwise the live timer runs.
+        const tick = () => setElapsed(Math.max(0, Math.floor((sessionEndTime(currentWorkout) - currentWorkout.startTime) / 1000)));
+        tick();
+        if (currentWorkout.manualDurationMin) return;
+        const interval = setInterval(tick, 1000);
         return () => clearInterval(interval);
     }, [currentWorkout]);
 
@@ -270,11 +276,12 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
         }
         showModal(
             t('workoutSession.finishTitle'),
-            t('workoutSession.finishMessage'),
+            // Show the duration it will be saved with: a forgotten timer is easy to fix before finishing.
+            `${t('workoutSession.finishMessage')}\n\n${t('workoutTime.finishDuration', { time: formatTime(elapsed) })}`,
             async () => {
                 // Compute local stats before finishing (currentWorkout gets cleared)
                 if (currentWorkout) {
-                    const completed = { ...currentWorkout, endTime: Date.now() };
+                    const completed = { ...currentWorkout, endTime: sessionEndTime(currentWorkout) };
                     setLocalStatsForAura(computeLocalStats(completed));
                 }
                 const cloudId = await finishWorkout(notes, mood || undefined);
@@ -316,15 +323,31 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
         <ScreenLayout>
             {/* Header */}
             <View style={styles.header}>
+                {/* Minimize: back to the app while the workout keeps going (resume from Home or the top pill). */}
+                <IconButton
+                    icon={c => <ChevronDown color={c} size={22} />}
+                    variant="surface"
+                    size={38}
+                    onPress={() => navigation.goBack()}
+                    accessibilityLabel={t('workoutSession.minimize')}
+                    style={{ marginEnd: 10 }}
+                />
                 <View style={{ flex: 1 }}>
                     <Typography variant="h2" numberOfLines={1}>{currentWorkout.name}</Typography>
                     <View style={styles.headerStats}>
-                        <View style={styles.timerBadge}>
-                            <View style={styles.liveDot} />
+                        <TouchableOpacity
+                            style={styles.timerBadge}
+                            onPress={() => setTimeSheetVisible(true)}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                            accessibilityLabel={t('workoutTime.edit')}
+                        >
+                            <View style={[styles.liveDot, currentWorkout.manualDurationMin ? { backgroundColor: colors.textMuted } : null]} />
                             <Typography variant="bodySmall" color={colors.text} bold style={styles.tabular}>
                                 {formatTime(elapsed)}
                             </Typography>
-                        </View>
+                            <Pencil color={colors.textMuted} size={12} />
+                        </TouchableOpacity>
                         <Typography variant="caption" color={colors.textSecondary} numberOfLines={1} style={{ marginLeft: 10, flexShrink: 1 }}>
                             {totalSets} {t('common.sets')} · {totalVolume > 0 ? `${Math.round(displayWeight(totalVolume)).toLocaleString()} ${weightUnit}` : '—'}
                         </Typography>
@@ -604,6 +627,17 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                 visible={showPRCelebration}
                 prs={lastDetectedPRs}
                 onDismiss={handleDismissPR}
+            />
+
+            <WorkoutTimeSheet
+                visible={timeSheetVisible}
+                startTime={currentWorkout.startTime}
+                durationMin={currentWorkout.manualDurationMin}
+                onClose={() => setTimeSheetVisible(false)}
+                onSave={(start, duration) => {
+                    setWorkoutTiming(start, duration);
+                    setTimeSheetVisible(false);
+                }}
             />
 
             <ConfirmationModal

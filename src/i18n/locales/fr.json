@@ -129,7 +129,8 @@
     "lastTime": "Dernière fois",
     "restShort": "repos",
     "time": "TEMPS",
-    "seconds": "s"
+    "seconds": "s",
+    "minimize": "Réduire la séance"
   },
   "workoutDetails": {
     "workoutNotFound": "Séance introuvable",
@@ -1387,5 +1388,26 @@
     "canMessage": "Peut t'écrire",
     "chatOnly": "Discussion seulement, pas de messages",
     "canMessageLabel": "{{name}} peut t'écrire"
+  },
+  "workoutPill": {
+    "inProgress": "Séance en cours"
+  },
+  "workoutTime": {
+    "title": "Durée de la séance",
+    "subtitle": "Oublié de l'enregistrer en direct ? Indique quand elle a commencé et combien de temps elle a duré.",
+    "edit": "Modifier l'heure de la séance",
+    "date": "Date",
+    "startTime": "Début",
+    "duration": "Durée",
+    "live": "En cours",
+    "fixed": "Durée fixe",
+    "liveHint": "Le chrono tourne jusqu'à ce que tu termines.",
+    "minutes": "minutes",
+    "minShort": "min",
+    "save": "Enregistrer",
+    "futureStart": "Le début ne peut pas être dans le futur.",
+    "futureEnd": "La séance finirait dans le futur. Choisis un début plus tôt ou une durée plus courte.",
+    "invalidDuration": "Saisis une durée entre 1 et {{max}} minutes.",
+    "finishDuration": "Durée : {{time}} (touche le chrono pour la modifier)."
   }
 }

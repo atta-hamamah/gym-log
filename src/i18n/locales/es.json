@@ -129,7 +129,8 @@
     "lastTime": "Última vez",
     "restShort": "descanso",
     "time": "TIEMPO",
-    "seconds": "seg"
+    "seconds": "seg",
+    "minimize": "Minimizar el entreno"
   },
   "workoutDetails": {
     "workoutNotFound": "Entrenamiento no encontrado",
@@ -1387,5 +1388,26 @@
     "canMessage": "Puede escribirte",
     "chatOnly": "Solo chat, sin mensajes",
     "canMessageLabel": "{{name}} puede escribirte"
+  },
+  "workoutPill": {
+    "inProgress": "Entreno en curso"
+  },
+  "workoutTime": {
+    "title": "Hora del entreno",
+    "subtitle": "¿Olvidaste registrarlo en directo? Indica cuándo empezó y cuánto duró.",
+    "edit": "Editar la hora del entreno",
+    "date": "Fecha",
+    "startTime": "Empezó a las",
+    "duration": "Duración",
+    "live": "En curso",
+    "fixed": "Fijar duración",
+    "liveHint": "El cronómetro sigue hasta que termines.",
+    "minutes": "minutos",
+    "minShort": "min",
+    "save": "Guardar",
+    "futureStart": "El inicio no puede estar en el futuro.",
+    "futureEnd": "Terminaría en el futuro. Elige un inicio más temprano o una duración más corta.",
+    "invalidDuration": "Introduce una duración entre 1 y {{max}} minutos.",
+    "finishDuration": "Duración: {{time}} (toca el cronómetro para cambiarla)."
   }
 }

@@ -21,6 +21,11 @@ interface WorkoutContextType {
     startPlannedWorkout: (name: string, source: WorkoutSource, items: PlannedExercise[]) => void;
     finishWorkout: (notes?: string, mood?: number) => Promise<string | null>;
     cancelWorkout: () => Promise<void>;
+    /**
+     * Change when the workout in progress started and, optionally, how long it
+     * took (logging a past workout). Without a duration the live timer runs.
+     */
+    setWorkoutTiming: (startTime: number, durationMin?: number) => void;
 
     addExerciseToWorkout: (exercise: Exercise) => void;
     removeExerciseFromWorkout: (exerciseLogId: string) => void;
@@ -58,6 +63,14 @@ export interface PlannedExercise {
 }
 
 const WorkoutContext = createContext<WorkoutContextType | undefined>(undefined);
+
+/** When a workout in progress ends if finished now: after its set duration, or now. */
+export function sessionEndTime(w: Pick<WorkoutSession, 'startTime' | 'manualDurationMin'>, now: number = Date.now()): number {
+    return w.manualDurationMin ? w.startTime + w.manualDurationMin * 60_000 : now;
+}
+
+/** Longest duration that can be entered by hand. */
+export const MAX_MANUAL_DURATION_MIN = 10 * 60;
 
 export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [workouts, setWorkouts] = useState<WorkoutSession[]>([]);
@@ -173,9 +186,10 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const finishWorkout = useCallback(async (notes?: string, mood?: number): Promise<string | null> => {
         if (!currentWorkout) return null;
 
+        const { manualDurationMin: _manual, ...session } = currentWorkout;
         const completedSession: WorkoutSession = {
-            ...currentWorkout,
-            endTime: Date.now(),
+            ...session,
+            endTime: sessionEndTime(currentWorkout),
             notes,
             ...(mood ? { mood } : {}),
         };
@@ -204,6 +218,19 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
         return convexWorkoutId;
     }, [currentWorkout, workouts, pushWorkoutNow]);
+
+    const setWorkoutTiming = useCallback((startTime: number, durationMin?: number) => {
+        setCurrentWorkout(prev => {
+            if (!prev) return prev;
+            const now = Date.now();
+            const start = Math.min(startTime, now);
+            const duration = durationMin && durationMin > 0
+                ? Math.min(Math.round(durationMin), MAX_MANUAL_DURATION_MIN)
+                : undefined;
+            const { manualDurationMin: _old, ...rest } = prev;
+            return { ...rest, startTime: start, ...(duration ? { manualDurationMin: duration } : {}) };
+        });
+    }, []);
 
     const cancelWorkout = useCallback(async () => {
         setCurrentWorkout(null);
@@ -430,6 +457,7 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
                 startPlannedWorkout,
                 finishWorkout,
                 cancelWorkout,
+                setWorkoutTiming,
                 addExerciseToWorkout,
                 removeExerciseFromWorkout,
                 logSet,

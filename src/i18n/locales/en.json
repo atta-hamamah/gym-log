@@ -129,7 +129,8 @@
     "lastTime": "Last time",
     "restShort": "rest",
     "time": "TIME",
-    "seconds": "sec"
+    "seconds": "sec",
+    "minimize": "Minimize the workout"
   },
   "workoutDetails": {
     "workoutNotFound": "Workout not found",
@@ -1387,5 +1388,26 @@
     "canMessage": "Can message you",
     "chatOnly": "Chat only, no messages",
     "canMessageLabel": "{{name}} can message you"
+  },
+  "workoutPill": {
+    "inProgress": "Workout in progress"
+  },
+  "workoutTime": {
+    "title": "Workout time",
+    "subtitle": "Forgot to log it live? Set when it started and how long it took.",
+    "edit": "Edit workout time",
+    "date": "Date",
+    "startTime": "Started at",
+    "duration": "Duration",
+    "live": "Still going",
+    "fixed": "Set duration",
+    "liveHint": "The timer keeps running until you finish.",
+    "minutes": "minutes",
+    "minShort": "min",
+    "save": "Save",
+    "futureStart": "The start can't be in the future.",
+    "futureEnd": "That would end in the future. Pick an earlier start or a shorter duration.",
+    "invalidDuration": "Enter a duration between 1 and {{max}} minutes.",
+    "finishDuration": "Duration: {{time}} (tap the timer to change it)."
   }
 }

@@ -62,6 +62,12 @@ export interface WorkoutSession {
   bodyWeight?: number;
   mood?: number;  // 1-5 energy/mood rating
   source?: WorkoutSource;
+  /**
+   * Only while logging: how long the session took, set by hand (e.g. logging
+   * a workout after the fact). Finishing then ends it at startTime + this,
+   * instead of "now". Not saved with finished workouts.
+   */
+  manualDurationMin?: number;
 }
 
 // ── Body Measurements ────────────────────────────────
