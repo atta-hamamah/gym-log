@@ -7,6 +7,7 @@ import { aiNudgesAllowed } from "./entitlements";
 import { isValidTimeZone, localTime, zonedTime, type NudgeKind, type SentNudge } from "../src/notifications/nudges";
 import type { CrewSettings } from "../src/companions/roster";
 import { settingsOf } from "./companions";
+import { LANGUAGE_CODES } from "./language";
 
 /**
  * Coach nudges for AI subscribers.
@@ -30,7 +31,6 @@ const MAX_DEVICES = 10;
 const DISPATCH_BATCH = 100;
 /** A nudge this late (e.g. after an outage) is skipped: better silent than at 3 a.m. */
 const MAX_LATENESS = 2 * 60 * MINUTE;
-const LANGUAGES = ["en", "ar", "fr", "es", "hi"];
 
 export const coachChoiceValidator = v.union(v.literal("mix"), v.literal("repai"), v.literal("chad"), v.literal("kevin"));
 
@@ -63,7 +63,7 @@ export const registerDevice = mutation({
     if (!PUSH_TOKEN.test(args.token)) throw new Error("Invalid push token");
     if (!Number.isInteger(args.hour) || args.hour < 0 || args.hour > 23) throw new Error("Invalid hour");
     const timeZone = args.timeZone.length <= 64 && isValidTimeZone(args.timeZone) ? args.timeZone : "UTC";
-    const language = LANGUAGES.includes(args.language) ? args.language : "en";
+    const language = LANGUAGE_CODES.includes(args.language) ? args.language : "en";
     const now = Date.now();
 
     // A token belongs to one device; if someone else signs in on it, it moves to them.

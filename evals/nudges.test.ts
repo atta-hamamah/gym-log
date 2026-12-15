@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LANGUAGE_CODES } from "../convex/language";
 import {
   COACHES,
   MAX_PER_WEEK,
@@ -206,7 +207,7 @@ test("sample nudge always has something to say", () => {
 
 // ── Template lines ───────────────────────────────────────
 
-const LOCALES = ["en", "es", "fr", "hi", "ar"];
+const LOCALES = LANGUAGE_CODES;
 const load = (lang: string) => JSON.parse(readFileSync(join(__dirname, "../src/i18n/locales", `${lang}.json`), "utf8"));
 const placeholders = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map(m => m[1]).sort();
 

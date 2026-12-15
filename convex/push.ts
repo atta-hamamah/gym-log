@@ -27,6 +27,12 @@ const CREW_TITLES: Record<string, Record<CrewId, string>> = {
   fr: { repai: "Coach RepAI ✨", chad: "Chad 🔥", maya: "Maya 🌿", kevin: "Kevin 🛋️", frank: "Frank 🧔", zara: "Zara ⚡" },
   hi: { repai: "RepAI कोच ✨", chad: "Chad 🔥", maya: "माया 🌿", kevin: "Kevin 🛋️", frank: "फ्रैंक 🧔", zara: "ज़ारा ⚡" },
   ar: { repai: "مدرب RepAI ✨", chad: "تشاد 🔥", maya: "مايا 🌿", kevin: "كيفن 🛋️", frank: "فرانك 🧔", zara: "زارا ⚡" },
+  pt: { repai: "Coach RepAI ✨", chad: "Chad 🔥", maya: "Maya 🌿", kevin: "Kevin 🛋️", frank: "Frank 🧔", zara: "Zara ⚡" },
+  de: { repai: "RepAI Coach ✨", chad: "Chad 🔥", maya: "Maya 🌿", kevin: "Kevin 🛋️", frank: "Frank 🧔", zara: "Zara ⚡" },
+  tr: { repai: "RepAI Koç ✨", chad: "Chad 🔥", maya: "Maya 🌿", kevin: "Kevin 🛋️", frank: "Frank 🧔", zara: "Zara ⚡" },
+  id: { repai: "Pelatih RepAI ✨", chad: "Chad 🔥", maya: "Maya 🌿", kevin: "Kevin 🛋️", frank: "Frank 🧔", zara: "Zara ⚡" },
+  ja: { repai: "RepAIコーチ ✨", chad: "チャド 🔥", maya: "マヤ 🌿", kevin: "ケビン 🛋️", frank: "フランク 🧔", zara: "ザラ ⚡" },
+  ko: { repai: "RepAI 코치 ✨", chad: "채드 🔥", maya: "마야 🌿", kevin: "케빈 🛋️", frank: "프랭크 🧔", zara: "자라 ⚡" },
 };
 
 export function crewTitle(language: string, character: CrewId): string {

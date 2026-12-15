@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LANGUAGE_CODES } from "../convex/language";
 import type { ExerciseLog, Set as WorkoutSet, WorkoutSession } from "../src/types";
 import {
   findLastSets,
@@ -130,7 +131,7 @@ test("start, exercise added and long rest", () => {
 
 // ── Every language has every line ─────────────────────────
 
-const LANGS = ["en", "ar", "fr", "es", "hi"];
+const LANGS = LANGUAGE_CODES;
 const locale = (lang: string) => JSON.parse(readFileSync(join(__dirname, "..", "src", "i18n", "locales", `${lang}.json`), "utf8")).liveCoach;
 const placeholders = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map((m) => m[1]).sort();
 const leaves = (obj: any, prefix = ""): [string, string][] =>

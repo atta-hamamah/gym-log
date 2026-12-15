@@ -12,6 +12,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { getCurrentUser, requireCurrentUser } from "./users";
 import { aiNudgesAllowed, inAITrial } from "./entitlements";
 import { crewSettingsValidator } from "./validators";
+import { LANGUAGE_CODES } from "./language";
 import {
   CREW,
   CREW_INFO,
@@ -51,7 +52,6 @@ const HISTORY = 20;
 /** Lines the user wrote to the rest of the crew that a character may know about. */
 const CHATTER_MS = 48 * HOUR;
 const MAX_CHATTER = 6;
-const LANGUAGES = ["en", "ar", "fr", "es", "hi"];
 const DISPATCH_BATCH = 100;
 /** During the free trial the crew sends at most this many messages a day ("Balanced"), whatever the setting. */
 const TRIAL_OUTREACH_PER_DAY = 1;
@@ -242,7 +242,7 @@ export const appOpened = mutation({
     if (args.timeZone && args.timeZone.length <= 64 && isValidTimeZone(args.timeZone)) patch.timeZone = args.timeZone;
     if (args.language) {
       const lang = args.language.split("-")[0].toLowerCase();
-      if (LANGUAGES.includes(lang)) patch.language = lang;
+      if (LANGUAGE_CODES.includes(lang)) patch.language = lang;
     }
     await ctx.db.patch(profile._id, patch);
     const fresh = await refreshPoints(ctx, { ...profile, ...patch }, created);

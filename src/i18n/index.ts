@@ -9,8 +9,14 @@ import fr from './locales/fr.json';
 import hi from './locales/hi.json';
 import es from './locales/es.json';
 import ar from './locales/ar.json';
+import pt from './locales/pt.json';
+import de from './locales/de.json';
+import tr from './locales/tr.json';
+import id from './locales/id.json';
+import ja from './locales/ja.json';
+import ko from './locales/ko.json';
 
-const SUPPORTED_LANGUAGES = ['en', 'fr', 'hi', 'es', 'ar'] as const;
+const SUPPORTED_LANGUAGES = ['en', 'fr', 'hi', 'es', 'ar', 'pt', 'de', 'tr', 'id', 'ja', 'ko'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 export const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
@@ -19,6 +25,12 @@ export const LANGUAGE_LABELS: Record<SupportedLanguage, string> = {
     hi: 'हिन्दी',
     es: 'Español',
     ar: 'العربية',
+    pt: 'Português (Brasil)',
+    de: 'Deutsch',
+    tr: 'Türkçe',
+    id: 'Bahasa Indonesia',
+    ja: '日本語',
+    ko: '한국어',
 };
 
 /** AsyncStorage key for persisted language */
@@ -61,7 +73,8 @@ export async function loadLanguagePreference(): Promise<SupportedLanguage | null
 function getDeviceLanguage(): SupportedLanguage {
     const locales = Localization.getLocales();
     if (locales && locales.length > 0) {
-        const deviceLang = locales[0].languageCode;
+        // Some Android versions report Indonesian with its old ISO code.
+        const deviceLang = locales[0].languageCode === 'in' ? 'id' : locales[0].languageCode;
         if (deviceLang && SUPPORTED_LANGUAGES.includes(deviceLang as SupportedLanguage)) {
             return deviceLang as SupportedLanguage;
         }
@@ -78,6 +91,12 @@ i18n.use(initReactI18next).init({
         hi: { translation: hi },
         es: { translation: es },
         ar: { translation: ar },
+        pt: { translation: pt },
+        de: { translation: de },
+        tr: { translation: tr },
+        id: { translation: id },
+        ja: { translation: ja },
+        ko: { translation: ko },
     },
     lng: detectedLang,
     fallbackLng: 'en',

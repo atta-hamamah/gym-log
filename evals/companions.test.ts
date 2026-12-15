@@ -9,6 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { LANGUAGE_CODES } from "../convex/language";
 import {
   CREW,
   CREW_INFO,
@@ -180,7 +181,7 @@ test("sender: whoever messaged least recently; kinds depend on the crew", () => 
 // ── Personalities ────────────────────────────────────────
 
 test("every character has a voice in every language and an opinion of every other character", () => {
-  for (const lang of ["en", "ar", "fr", "es", "hi"]) {
+  for (const lang of LANGUAGE_CODES) {
     for (const id of CREW) assert.ok(HUMOR[lang].voices[id]?.length > 10, `${lang}.${id}`);
   }
   for (const a of CREW) {
@@ -222,7 +223,7 @@ test("every locale has every crew and notification-settings text", () => {
       assert.ok(required.includes(`crew.characters.${id}.${k}`), `en crew.characters.${id}.${k}`);
     }
   }
-  for (const lang of ["ar", "fr", "es", "hi"]) {
+  for (const lang of LANGUAGE_CODES) {
     const have = new Set(keys(load(lang)));
     const missing = required.filter((k) => !have.has(k));
     assert.deepEqual(missing, [], `${lang} is missing keys`);

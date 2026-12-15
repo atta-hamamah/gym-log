@@ -38,6 +38,12 @@ const QUESTION: Record<string, string> = {
   fr: "Franchement je suis crevé aujourd'hui et je pense sécher. T'en penses quoi ?",
   es: "La verdad hoy estoy cansado y pienso saltarme el entreno. ¿Qué opinas?",
   hi: "सच कहूं तो आज थका हुआ हूं और जिम छोड़ने का सोच रहा हूं। तुम क्या कहते हो?",
+  pt: "Sinceramente, tô cansado hoje e pensando em faltar no treino. O que você acha?",
+  de: "Ehrlich gesagt bin ich heute müde und überlege, das Training ausfallen zu lassen. Was meinst du?",
+  tr: "Açıkçası bugün yorgunum, antrenmanı eksem mi diyorum. Sen ne dersin?",
+  id: "Jujur hari ini aku capek dan kepikiran buat bolos. Menurutmu gimana?",
+  ja: "正直、今日は疲れててサボろうかなって思ってる。どう思う？",
+  ko: "솔직히 오늘 피곤해서 운동 빠질까 생각 중이야. 어떻게 생각해?",
 };
 
 async function main() {

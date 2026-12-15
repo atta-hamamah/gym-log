@@ -10,6 +10,7 @@ import type { Doc } from "./_generated/dataModel";
 import type { CoachData, CoachWorkout } from "./coachData";
 import { buildCoachContext } from "./coachPrompt";
 import { CHAT_MODEL, temperatureFor } from "./aiModels";
+import { languageCode, languageName } from "./language";
 
 /** The coach's system prompt: personality, coaching rules and the user's full training context. */
 export function chatSystemPrompt(user: Doc<"users">, data: CoachData, activeWorkout?: CoachWorkout | null, now?: number): string {
@@ -95,9 +96,8 @@ const MAX_LIVE_COMMENT = 220;
 
 /** How to name the language for a live comment (Arabic: the Egyptian dialect the app's coaches speak). */
 function liveLanguage(language?: string): string {
-  const code = (language ?? "en").split("-")[0].toLowerCase();
-  if (code === "ar") return "Egyptian colloquial Arabic (عامية مصرية), never formal فصحى";
-  return ({ en: "English", fr: "French", es: "Spanish", hi: "Hindi" } as Record<string, string>)[code] ?? "English";
+  if (languageCode(language) === "ar") return "Egyptian colloquial Arabic (عامية مصرية), never formal فصحى";
+  return languageName(language);
 }
 
 /**

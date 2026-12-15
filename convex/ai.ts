@@ -12,6 +12,7 @@ import type { CoachData } from "./coachData";
 import { analyzeRecovery, describeWorkout, fmtWeight, fromClientWorkout, unitsOf } from "./coachPrompt";
 import { runCoachChat, runLiveComment } from "./coachChat";
 import { AURA_MODEL, temperatureFor } from "./aiModels";
+import { languageCode, languageName } from "./language";
 import { characterLanguage, characterVoice } from "./personas";
 
 /**
@@ -130,17 +131,10 @@ export const generateWorkoutAura = action({
 
     // Language instruction for the AI
     const lang = args.language || "en";
-    const LANGUAGE_MAP: Record<string, string> = {
-      en: "Write your response in English.",
-      ar: "Write your response in Egyptian Arabic.",
-      fr: "Write your response in French.",
-      es: "Write your response in Spanish.",
-      hi: "Write your response in Hindi.",
-    };
     const characterMode = args.characterMode || "default";
     const languageInstruction = characterMode === "chad" || characterMode === "kevin"
       ? `Write your response in ${characterLanguage(lang)}, in your own first-person voice.`
-      : LANGUAGE_MAP[lang] || `Write your response in the language with code: ${lang}.`;
+      : `Write your response in ${languageCode(lang) === "ar" ? "Egyptian Arabic" : languageName(lang)}.`;
 
     let personalityAndTask = "";
     let recentWorkoutsContext = "";
