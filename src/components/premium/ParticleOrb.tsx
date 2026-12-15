@@ -6,6 +6,7 @@ import {
   Circle,
   Group,
   RadialGradient,
+  Skia,
   useRectBuffer,
   useRSXformBuffer,
   useTexture,
@@ -42,6 +43,8 @@ export interface ParticleOrbProps {
   halo?: boolean;
   /** On a light background: normal blending instead of additive light (which vanishes on white). */
   onLight?: boolean;
+  /** One color for every dot instead of the gradient, for icons on a filled button. */
+  tint?: string;
   /** Extra drawing room (px) on each side, so dots flying in are not cut off; layout size stays `size`. */
   bleed?: number;
   style?: StyleProp<ViewStyle>;
@@ -72,14 +75,15 @@ const colorAt = (t: number, deep: boolean) => {
 const rgba = (c: number[], a: number) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
 
 /** The dot sprites, drawn once into a small texture. */
-const SpriteSheet = ({ deep }: { deep: boolean }) => (
+const SpriteSheet = ({ deep, tint }: { deep: boolean; tint: number[] | null }) => (
   <Group>
     {Array.from({ length: COLS * ROWS }, (_, k) => {
       const col = k % COLS;
       const row = Math.floor(k / COLS);
-      const c = colorAt(col / (COLS - 1), deep);
+      const c = tint ?? colorAt(col / (COLS - 1), deep);
       // On white, far dots stay a little stronger so the shape still reads.
-      const a = (deep ? 0.34 : A_MIN) + ((A_MAX - (deep ? 0.34 : A_MIN)) * row) / (ROWS - 1);
+      const min = deep || tint ? 0.34 : A_MIN;
+      const a = min + ((A_MAX - min) * row) / (ROWS - 1);
       const cx = col * CELL + CELL / 2;
       const cy = row * CELL + CELL / 2;
       return (
@@ -106,12 +110,14 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
   density = 1,
   halo = true,
   onLight = false,
+  tint,
   bleed = 0,
   style,
 }) => {
   const reduced = useReducedMotion();
   // Roughly the web's density for the same on-screen size, kept light on small orbs.
-  const n = Math.round(Math.min(1700, Math.max(220, size * size * 0.028 * density)));
+  // Icon-sized orbs get fewer dots, or the sphere fills in.
+  const n = Math.round(Math.min(1700, Math.max(size < 26 ? 120 : 220, size * size * 0.028 * density)));
 
   const rand = useMemo(() => Array.from({ length: n }, (_, i) => hash(i)), [n]);
   const fromPts = useSharedValue<number[]>(orbShape(from ?? shape, n));
@@ -220,7 +226,8 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
     val.setXYWH(col * CELL, row * CELL, CELL, CELL);
   });
 
-  const texture = useTexture(<SpriteSheet deep={onLight} />, { width: COLS * CELL, height: ROWS * CELL }, [onLight]);
+  const tintRgb = useMemo(() => (tint ? Array.from(Skia.Color(tint)).slice(0, 3).map(v => Math.round(v * 255)) : null), [tint]);
+  const texture = useTexture(<SpriteSheet deep={onLight} tint={tintRgb} />, { width: COLS * CELL, height: ROWS * CELL }, [onLight, tint]);
 
   return (
     <View style={[{ width: size, height: size }, style]} pointerEvents="none" accessible={false}>
@@ -235,7 +242,7 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
             />
           </Circle>
         )}
-        <Atlas image={texture} sprites={sprites} transforms={transforms} blendMode={onLight ? undefined : 'plus'} />
+        <Atlas image={texture} sprites={sprites} transforms={transforms} blendMode={onLight || tint ? undefined : 'plus'} />
       </Canvas>
     </View>
   );

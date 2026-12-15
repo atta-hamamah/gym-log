@@ -122,6 +122,20 @@
     "invalidInput": "Geçersiz giriş",
     "invalidInputMessage": "Geçerli bir ağırlık ve tekrar gir.",
     "howFeeling": "Nasıl hissediyorsun?",
+
+    "moods": {
+
+      "low": "Yorgun",
+
+      "meh": "Eh işte",
+
+      "ok": "Normal",
+
+      "good": "İyi",
+
+      "great": "Harika"
+
+    },
     "addNote": "Not ekle",
     "hideNotes": "Notu gizle",
     "exerciseNotePlaceholder": "ör. güçlü hissettim, sol omzum ağrıyor...",

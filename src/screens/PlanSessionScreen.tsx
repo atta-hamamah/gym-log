@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Clock, Layers, Leaf, Lightbulb, ListChecks, Play, PlayCircle, Repeat, Sparkles, Target } from 'lucide-react-native';
+import { CheckCircle2, Clock, Layers, Leaf, Lightbulb, ListChecks, Play, PlayCircle, Repeat, Target } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Card } from '../components/Card';
@@ -99,7 +100,7 @@ export const PlanSessionScreen = ({ route, navigation }: any) => {
                     {!!resolved.checkIn && (
                         <View style={styles.noteBox}>
                             <View style={styles.boxTitle}>
-                                <Sparkles color={colors.secondary} size={14} />
+                                <OrbIcon size={16} />
                                 <Typography variant="label" color={colors.secondary}>{t('aiPlan.coachNote')}</Typography>
                             </View>
                             <Typography variant="bodySmall" color={colors.textSecondary} style={{ lineHeight: 19 }}>{resolved.checkIn.summary}</Typography>

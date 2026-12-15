@@ -11,6 +11,7 @@ import { ListGroup, ListRow } from '../components/ListRow';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Chip } from '../components/Chip';
 import { CrewAvatar } from '../components/CrewAvatar';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { BackArrow } from '../components/DirectionalIcons';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationsContext';
@@ -135,7 +136,8 @@ export const NotificationSettingsScreen = ({ navigation }: any) => {
                     {senders.map(id => (
                       <Chip
                         key={id}
-                        label={`${CREW_INFO[id].emoji} ${t(`crew.characters.${id}.name`)}`}
+                        label={id === 'repai' ? t('crew.characters.repai.name') : `${CREW_INFO[id].emoji} ${t(`crew.characters.${id}.name`)}`}
+                        icon={id === 'repai' ? <OrbIcon size={15} /> : undefined}
                         selected={s.reminderFrom === id}
                         onPress={() => n.updateCrewSettings({ reminderFrom: id })}
                         tone={CREW_INFO[id].tone}

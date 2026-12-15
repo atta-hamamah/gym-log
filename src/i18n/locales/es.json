@@ -122,6 +122,20 @@
     "invalidInput": "Entrada inválida",
     "invalidInputMessage": "Ingresa peso y reps válidos.",
     "howFeeling": "¿Cómo te sientes?",
+
+    "moods": {
+
+      "low": "Bajo",
+
+      "meh": "Regular",
+
+      "ok": "Normal",
+
+      "good": "Bien",
+
+      "great": "Genial"
+
+    },
     "addNote": "Agregar nota",
     "hideNotes": "Ocultar nota",
     "exerciseNotePlaceholder": "ej. me sentí fuerte, dolor en hombro izquierdo...",

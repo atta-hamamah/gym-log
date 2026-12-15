@@ -122,6 +122,20 @@
     "invalidInput": "入力エラー",
     "invalidInputMessage": "正しい重量と回数を入力してください。",
     "howFeeling": "今の調子はどうですか？",
+
+    "moods": {
+
+      "low": "疲れ気味",
+
+      "meh": "いまいち",
+
+      "ok": "ふつう",
+
+      "good": "良い",
+
+      "great": "絶好調"
+
+    },
     "addNote": "メモを追加",
     "hideNotes": "メモを隠す",
     "exerciseNotePlaceholder": "例：調子が良い、左肩が痛い...",

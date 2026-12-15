@@ -97,7 +97,7 @@ test("settings fill in defaults and RepAI can't be paused", () => {
   assert.equal(s.characters.repai.active, true);
   assert.equal(s.characters.repai.canMessage, false);
   assert.equal(s.characters.zara.active, true);
-  assert.equal(normalizeCrewSettings({ level: "loud" as any, quietStart: 99 }).level, "balanced");
+  assert.equal(normalizeCrewSettings({ level: "loud" as any, quietStart: 99 }).level, "chatty");
   assert.equal(normalizeCrewSettings({ quietStart: 99 }).quietStart, 22);
 });
 

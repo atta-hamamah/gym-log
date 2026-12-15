@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Lock, Play, Sparkles, Trophy } from 'lucide-react-native';
+import { CalendarDays, Lock, Play, Trophy } from 'lucide-react-native';
+import { OrbIcon } from './premium/OrbIcon';
 import { Card } from './Card';
 import { Typography } from './Typography';
 import { Button } from './Button';
@@ -61,7 +62,7 @@ export const PlanHomeCard: React.FC = () => {
                         variant="ai"
                         fullWidth
                         style={{ marginTop: 14 }}
-                        icon={c => (isAISubscriber ? <Sparkles color={c} size={16} /> : <Lock color={c} size={15} />)}
+                        icon={c => (isAISubscriber ? <OrbIcon size={17} /> : <Lock color={c} size={15} />)}
                         onPress={openPlan}
                     />
                 </Card>

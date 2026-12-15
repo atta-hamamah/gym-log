@@ -588,8 +588,8 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                                 activeOpacity={0.7}
                             >
                                 <Typography variant="body" style={{ fontSize: 20 }}>{opt.emoji}</Typography>
-                                <Typography variant="caption" color={mood === opt.value ? colors.primary : colors.textMuted} bold={mood === opt.value} style={{ fontSize: 10.5, marginTop: 2 }}>
-                                    {opt.label}
+                                <Typography variant="caption" color={mood === opt.value ? colors.primary : colors.textMuted} bold={mood === opt.value} align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 10.5, marginTop: 2 }}>
+                                    {t(`workoutSession.moods.${opt.key}`)}
                                 </Typography>
                             </TouchableOpacity>
                         ))}
@@ -1150,11 +1150,11 @@ const ExerciseCard = ({
 
 // ── Mood options ────────────────────────────────────────
 const MOOD_OPTIONS = [
-    { value: 1, emoji: '😴', label: 'Low' },
-    { value: 2, emoji: '😕', label: 'Meh' },
-    { value: 3, emoji: '😐', label: 'OK' },
-    { value: 4, emoji: '💪', label: 'Good' },
-    { value: 5, emoji: '🔥', label: 'Great' },
+    { value: 1, emoji: '😴', key: 'low' },
+    { value: 2, emoji: '😕', key: 'meh' },
+    { value: 3, emoji: '😐', key: 'ok' },
+    { value: 4, emoji: '💪', key: 'good' },
+    { value: 5, emoji: '🔥', key: 'great' },
 ];
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({

@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAction, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, BicepsFlexed, CalendarDays, Dumbbell, Flame, Info, Sparkles, UserRound, Zap } from 'lucide-react-native';
+import { AlertTriangle, BicepsFlexed, CalendarDays, Dumbbell, Flame, Info, UserRound, Zap } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { api } from '../../convex/_generated/api';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
@@ -272,7 +273,7 @@ export const PlanBuilderScreen = ({ navigation }: any) => {
                                 title={t('aiPlan.build')}
                                 size="large"
                                 fullWidth
-                                icon={c => <Sparkles color={c} size={18} />}
+                                icon={c => <OrbIcon color={c} size={18} />}
                                 onPress={handleBuild}
                                 disabled={building || !profileReady}
                                 style={{ marginTop: 6 }}

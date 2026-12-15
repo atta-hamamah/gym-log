@@ -3,7 +3,8 @@ import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useAction, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useTranslation } from 'react-i18next';
-import { Bell, CalendarDays, Sparkles, Star } from 'lucide-react-native';
+import { Bell, CalendarDays } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { api } from '../../convex/_generated/api';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -169,7 +170,7 @@ export const CrewScreen = ({ navigation }: any) => {
           <View style={styles.pointsTop}>
             <View style={styles.pointsLeft}>
               <View style={[styles.starBox, { backgroundColor: colors.accentSoft }]}>
-                <Star color={colors.accent} size={18} fill={colors.accent} />
+                <OrbIcon size={24} />
               </View>
               <View>
                 <Typography variant="h3">{t('crew.points', { count: home?.points ?? 0 })}</Typography>
@@ -197,7 +198,7 @@ export const CrewScreen = ({ navigation }: any) => {
           variant="ai"
           loading={generating}
           disabled={generating}
-          icon={c => <Sparkles color={c} size={16} />}
+          icon={<OrbIcon size={17} />}
           onPress={() => setSheetVisible(true)}
           style={styles.generate}
         />

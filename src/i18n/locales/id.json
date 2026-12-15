@@ -122,6 +122,20 @@
     "invalidInput": "Input tidak valid",
     "invalidInputMessage": "Masukkan berat dan rep yang valid.",
     "howFeeling": "Bagaimana perasaanmu?",
+
+    "moods": {
+
+      "low": "Lemas",
+
+      "meh": "Kurang",
+
+      "ok": "Biasa",
+
+      "good": "Baik",
+
+      "great": "Mantap"
+
+    },
     "addNote": "Tambah catatan",
     "hideNotes": "Sembunyikan catatan",
     "exerciseNotePlaceholder": "mis. terasa kuat, bahu kiri pegal...",

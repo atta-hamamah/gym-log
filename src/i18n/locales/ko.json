@@ -122,6 +122,20 @@
     "invalidInput": "잘못된 입력",
     "invalidInputMessage": "올바른 무게와 횟수를 입력하세요.",
     "howFeeling": "지금 컨디션이 어때요?",
+
+    "moods": {
+
+      "low": "피곤함",
+
+      "meh": "별로",
+
+      "ok": "보통",
+
+      "good": "좋음",
+
+      "great": "최고"
+
+    },
     "addNote": "메모 추가",
     "hideNotes": "메모 숨기기",
     "exerciseNotePlaceholder": "예: 힘이 넘침, 왼쪽 어깨가 뻐근함...",

@@ -15,18 +15,18 @@ import { useTheme } from '../context/ThemeContext';
 import { useUnits } from '../context/UnitsContext';
 import { StorageService } from '../services/storage';
 import { generateId } from '../utils/generateId';
-import { PlayCircle, Sparkles, RefreshCw, Trash2, Lightbulb, Flame, Target, Play, ListChecks, Layers, Clock } from 'lucide-react-native';
+import { PlayCircle, RefreshCw, Trash2, Lightbulb, Flame, Target, Play, ListChecks, Layers, Clock } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { BackArrow } from '../components/DirectionalIcons';
 import { IconButton } from '../components/IconButton';
 import { StatTile } from '../components/StatTile';
 import { useAction, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { aiLimitMessage } from '../utils/aiErrors';
-import { ParticleOrb } from '../components/premium/ParticleOrb';
 
 export const AIWorkoutPreviewScreen = ({ route, navigation }: any) => {
     const { t, i18n } = useTranslation();
-    const { colors, isDark } = useTheme();
+    const { colors } = useTheme();
     const styles = createStyles(colors);
     const { currentWorkout, startPlannedWorkout, refreshData } = useWorkout();
     const { weightUnit, displayWeight } = useUnits();
@@ -176,7 +176,7 @@ export const AIWorkoutPreviewScreen = ({ route, navigation }: any) => {
                 <Card style={styles.headerCard}>
                     {/* AI Badge */}
                     <View style={styles.aiBadge}>
-                        <Sparkles color={colors.secondary} size={13} />
+                        <OrbIcon size={15} />
                         <Typography variant="caption" color={colors.secondary} bold>
                             {t('aiWorkout.aiGenerated')}
                         </Typography>
@@ -191,7 +191,7 @@ export const AIWorkoutPreviewScreen = ({ route, navigation }: any) => {
                     <View style={styles.reasoningBox}>
                         <View style={styles.boxTitle}>
                             {/* The coach signs its reasoning. */}
-                            <ParticleOrb size={22} halo={false} active={false} onLight={!isDark} density={1.4} />
+                            <OrbIcon size={17} />
                             <Typography variant="label" color={colors.secondary}>
                                 {t('aiWorkout.reasoning')}
                             </Typography>

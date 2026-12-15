@@ -4,7 +4,7 @@ import { Typography } from './Typography';
 import { useSubscription } from '../context/SubscriptionContext';
 import { borderRadius, ThemeColors } from '../theme/colors';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react-native';
+import { OrbIcon } from './premium/OrbIcon';
 import { ForwardChevron } from './DirectionalIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
@@ -26,7 +26,7 @@ export const NeedsAccountBanner: React.FC = () => {
       style={styles.container}
     >
       <View style={styles.iconCircle}>
-        <Sparkles color={colors.primary} size={16} />
+        <OrbIcon size={20} />
       </View>
 
       <View style={styles.textContainer}>

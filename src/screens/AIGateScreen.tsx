@@ -22,7 +22,8 @@ import { useAccount } from '../services/auth';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, Check, Shield } from 'lucide-react-native';
+import { Check, Shield } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeColors } from '../theme/colors';
 import { BRAND } from '../components/premium/brand';
@@ -159,7 +160,7 @@ export const AIGateScreen = ({ navigation }: any) => {
       );
     }
     return renderStatus(
-      <Sparkles color={colors.primary} size={48} />,
+      <OrbIcon size={72} />,
       t('aiGate.finishSetupTitle'),
       t('aiGate.finishSetupMessage'),
       <Button
@@ -174,7 +175,7 @@ export const AIGateScreen = ({ navigation }: any) => {
   // Paid but no account yet — registration opens only after payment
   if (needsAccount) {
     return renderStatus(
-      <Sparkles color={colors.primary} size={48} />,
+      <OrbIcon size={72} />,
       t('aiGate.almostReady'),
       t('aiGate.needAccount'),
       <>
@@ -206,7 +207,7 @@ export const AIGateScreen = ({ navigation }: any) => {
         title={ctaTitle}
         onPress={handleSubscribe}
         loading={subscribing}
-        icon={c => <Sparkles color={c} size={18} />}
+        icon={c => <OrbIcon color={c} size={18} />}
       />
       <View style={styles.termsRow}>
         <Shield color={colors.textMuted} size={12} style={{ marginTop: 2 }} />

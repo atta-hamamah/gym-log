@@ -18,7 +18,8 @@ import { authClient, authErrorMessage, useAccount } from '../services/auth';
 import { useConvexAuth, useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { useTranslation } from 'react-i18next';
-import { Check, Brain, Calendar, Users, Sparkles, X, Target, CloudOff, UserCheck } from 'lucide-react-native';
+import { Check, Brain, Calendar, Users, X, Target, CloudOff, UserCheck } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useAIPlans } from '../hooks/useAIPlans';
 import { AIOfferTerms, AIPlanPicker, subscribeLabel } from '../components/AIOfferTerms';
@@ -388,7 +389,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
       {/* Header */}
       <View style={styles.stepHeader}>
         <View style={styles.stepIconContainer}>
-          <Sparkles color={colors.primary} size={24} />
+          <OrbIcon size={34} />
         </View>
         <Typography variant="h2" style={{ marginTop: 12 }}>
           {codeSent

@@ -31,12 +31,12 @@ import {
   View,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAction } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Bell, BellOff, Sparkles, X } from 'lucide-react-native';
+import { ArrowUp, Bell, BellOff, X } from 'lucide-react-native';
+import { OrbIcon } from './premium/OrbIcon';
 import { api } from '../../convex/_generated/api';
 import { Typography } from './Typography';
 import { Button } from './Button';
@@ -543,7 +543,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
             {...responder.panHandlers}
           >
             <Animated.View style={{ transform: [{ scale }] }}>
-              <CoachAvatar size={SIZE} colors={colors} gradientId="liveCoachFab" elevated />
+              <CoachAvatar size={SIZE} colors={colors} thinking={thinking} active={!chatOpen} elevated />
               {unread > 0 && !chatOpen && <View style={styles.unreadDot} />}
             </Animated.View>
           </Animated.View>
@@ -558,7 +558,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             {/* Header */}
             <View style={styles.sheetHeader}>
-              <CoachAvatar size={36} colors={colors} gradientId="liveCoachHeader" />
+              <CoachAvatar size={36} colors={colors} thinking={thinking || sending} />
               <View style={{ flex: 1, marginHorizontal: 10 }}>
                 <Typography variant="h3" numberOfLines={1}>{t('liveCoach.title')}</Typography>
                 <View style={styles.liveRow}>
@@ -658,7 +658,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
                   title={t('liveCoach.upsellCta')}
                   variant="ai"
                   size="small"
-                  icon={c => <Sparkles color={c} size={14} />}
+                  icon={<OrbIcon size={15} />}
                   onPress={openUpgrade}
                 />
               </View>
@@ -672,20 +672,16 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
 
 // ── Pieces ───────────────────────────────────────────────
 
-const CoachAvatar = ({ size, colors, gradientId, elevated }: { size: number; colors: ThemeColors; gradientId: string; elevated?: boolean }) => (
-  <View style={[{ width: size, height: size, borderRadius: size / 2 }, elevated && shadows.glow(colors.secondary)]}>
-    <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-      <Defs>
-        <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={colors.gradients.primary[0]} />
-          <Stop offset="1" stopColor={colors.gradients.primary[1]} />
-        </LinearGradient>
-      </Defs>
-      <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${gradientId})`} />
-    </Svg>
-    <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
-      <Sparkles color="#FFFFFF" size={Math.round(size * 0.44)} strokeWidth={2.2} />
-    </View>
+/** The coach's orb. The floating one sits on its own disc, so it reads over whatever is behind it. */
+const CoachAvatar = ({ size, colors, thinking, active, elevated }: { size: number; colors: ThemeColors; thinking: boolean; active?: boolean; elevated?: boolean }) => (
+  <View
+    style={[
+      { width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' },
+      elevated && { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
+      elevated && shadows.glow(colors.secondary),
+    ]}
+  >
+    <OrbIcon size={Math.round(size * (elevated ? 0.78 : 0.9))} thinking={thinking} active={active} />
   </View>
 );
 

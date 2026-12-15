@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAction, useMutation } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { CalendarCheck, CalendarDays, Leaf, Play, Plus, Sparkles, Target, TrendingUp, Trophy, XCircle } from 'lucide-react-native';
+import { CalendarCheck, CalendarDays, Leaf, Play, Plus, Target, TrendingUp, Trophy, XCircle } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { api } from '../../convex/_generated/api';
 import { Id } from '../../convex/_generated/dataModel';
 import { ScreenLayout } from '../components/ScreenLayout';
@@ -59,7 +60,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                     <View style={styles.bigIcon}><CalendarDays color={colors.secondary} size={30} /></View>
                     <Typography variant="h2" align="center" style={{ marginTop: 16 }}>{t('aiPlan.noPlan')}</Typography>
                     <Typography variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 6 }}>{t('aiPlan.promoDesc')}</Typography>
-                    <Button title={t('aiPlan.promoButton')} icon={c => <Sparkles color={c} size={17} />} size="large" fullWidth style={{ marginTop: 22 }} onPress={() => navigation.replace('PlanBuilder')} />
+                    <Button title={t('aiPlan.promoButton')} icon={c => <OrbIcon color={c} size={17} />} size="large" fullWidth style={{ marginTop: 22 }} onPress={() => navigation.replace('PlanBuilder')} />
                 </View>
             </ScreenLayout>
         );
@@ -131,7 +132,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                 <Card style={styles.heroCard}>
                     <View style={styles.heroTop}>
                         <View style={styles.aiBadge}>
-                            <Sparkles color={colors.secondary} size={13} />
+                            <OrbIcon size={15} />
                             <Typography variant="caption" color={colors.secondary} bold>{t('aiPlan.aiPlan')}</Typography>
                         </View>
                         <Typography variant="caption" color={colors.textSecondary} bold>
@@ -174,7 +175,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                         <Typography variant="body" color={colors.textSecondary} align="center" style={{ marginTop: 4 }}>
                             {t('aiPlan.finishedDesc', { done: progress.done, total: progress.total })}
                         </Typography>
-                        <Button title={t('aiPlan.buildNext')} icon={c => <Sparkles color={c} size={17} />} size="large" fullWidth style={{ marginTop: 18 }} onPress={() => navigation.navigate('PlanBuilder')} />
+                        <Button title={t('aiPlan.buildNext')} icon={c => <OrbIcon color={c} size={17} />} size="large" fullWidth style={{ marginTop: 18 }} onPress={() => navigation.navigate('PlanBuilder')} />
                     </Card>
                 )}
 
@@ -210,7 +211,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                 {showCheckIn && (
                     <Card style={styles.checkInCard}>
                         <View style={styles.checkInHeader}>
-                            <View style={styles.checkInIcon}><Sparkles color={colors.secondary} size={18} /></View>
+                            <View style={styles.checkInIcon}><OrbIcon size={22} /></View>
                             <View style={{ flex: 1 }}>
                                 <Typography variant="h3">{t('aiPlan.checkInTitle', { week: progress.currentWeek })}</Typography>
                                 <Typography variant="caption" color={colors.textSecondary}>{t('aiPlan.checkInDesc')}</Typography>
@@ -232,7 +233,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                             fullWidth
                             loading={checkingIn}
                             disabled={checkingIn}
-                            icon={c => <Sparkles color={c} size={16} />}
+                            icon={<OrbIcon size={17} />}
                             onPress={handleCheckIn}
                         />
                     </Card>
@@ -287,7 +288,7 @@ export const TrainingPlanScreen = ({ navigation }: any) => {
                 {!!checkIn && (
                     <View style={styles.coachNote}>
                         <View style={styles.boxTitle}>
-                            <Sparkles color={colors.secondary} size={14} />
+                            <OrbIcon size={16} />
                             <Typography variant="label" color={colors.secondary}>{t('aiPlan.coachNote')}</Typography>
                         </View>
                         <Typography variant="bodySmall" color={colors.textSecondary} style={{ lineHeight: 19 }}>{checkIn.summary}</Typography>

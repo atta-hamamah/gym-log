@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Pressable, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Sparkles } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
+import { OrbIcon } from './OrbIcon';
 import { useTranslation } from 'react-i18next';
 import { Typography } from '../Typography';
 import { useTheme } from '../../context/ThemeContext';
@@ -104,7 +105,7 @@ export const AIUpsellSheet: React.FC<{
 
           <GlowButton
             title={trial ? t('premium.sheet.cta') : t('premium.sheet.ctaNoTrial')}
-            icon={c => <Sparkles color={c} size={18} />}
+            icon={c => <OrbIcon color={c} size={18} />}
             onPress={onUpgrade}
           />
           {trial ? (

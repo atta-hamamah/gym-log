@@ -122,6 +122,20 @@
     "invalidInput": "Invalid Input",
     "invalidInputMessage": "Enter valid weight and reps.",
     "howFeeling": "How are you feeling?",
+
+    "moods": {
+
+      "low": "Low",
+
+      "meh": "Meh",
+
+      "ok": "OK",
+
+      "good": "Good",
+
+      "great": "Great"
+
+    },
     "addNote": "Add note",
     "hideNotes": "Hide note",
     "exerciseNotePlaceholder": "e.g. felt strong, left shoulder sore...",

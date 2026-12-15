@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet, TextInput, Modal, Image } from 'react-native';
-import { Sparkles, Dumbbell, Layers, Clock, Weight, Play, Plus } from 'lucide-react-native';
+import { Dumbbell, Layers, Clock, Weight, Play, Plus } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { ForwardChevron } from '../components/DirectionalIcons';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { StatTile } from '../components/StatTile';
@@ -254,7 +255,7 @@ export const HomeScreen = ({ navigation }: any) => {
                             activeOpacity={0.7}
                         >
                             <View style={styles.aiGenerateIconWrap}>
-                                <Sparkles color={aiAvailable ? colors.secondary : colors.textMuted} size={18} />
+                                <OrbIcon color={aiAvailable ? undefined : colors.textMuted} size={20} />
                             </View>
                             <View style={{ flex: 1 }}>
                                 <Typography variant="body" color={aiAvailable ? colors.text : colors.textMuted} bold>

@@ -19,7 +19,8 @@ import { generateId } from '../utils/generateId';
 import { useAccount } from '../services/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { Check, Sparkles, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell } from 'lucide-react-native';
+import { Check, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { ForwardChevron } from '../components/DirectionalIcons';
 import { formatDate } from '../utils/dates';
 import { ListGroup, ListRow } from '../components/ListRow';
@@ -433,7 +434,7 @@ export const SettingsScreen = ({ navigation }: any) => {
             // ── Paid for AI, no account yet ──
             return (
                 <Card style={styles.planCard}>
-                    {planBadge('secondary', <Sparkles color={colors.secondary} size={15} />, t('settings.aiActive'))}
+                    {planBadge('secondary', <OrbIcon size={17} />, t('settings.aiActive'))}
                     <Typography variant="h3" style={{ marginTop: 14 }}>
                         {t('account.needsAccountTitle')}
                     </Typography>
@@ -462,7 +463,7 @@ export const SettingsScreen = ({ navigation }: any) => {
             return (
                 <>
                     <Card style={styles.planCard}>
-                        {planBadge('secondary', <Sparkles color={colors.secondary} size={15} />, t('settings.aiActive'))}
+                        {planBadge('secondary', <OrbIcon size={17} />, t('settings.aiActive'))}
                         <Typography variant="bodySmall" color={colors.textSecondary} style={{ marginTop: 12 }}>
                             {t('settings.aiActiveDesc')}
                         </Typography>
@@ -541,7 +542,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                     {planBadge('success', <Check color={colors.success} size={15} />, t('plan.freeBadge'))}
                     <TouchableOpacity style={styles.upgradeRow} onPress={() => navigation.navigate('AI')} activeOpacity={0.75}>
                         <View style={styles.upgradeIcon}>
-                            <Sparkles color={colors.secondary} size={18} />
+                            <OrbIcon size={22} />
                         </View>
                         <View style={{ flex: 1 }}>
                             <Typography variant="body" bold>

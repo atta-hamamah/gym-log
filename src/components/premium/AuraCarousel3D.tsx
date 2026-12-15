@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { BadgeCheck, Flame, Sofa, Sparkles } from 'lucide-react-native';
+import { BadgeCheck, Flame, Sofa } from 'lucide-react-native';
+import { OrbIcon } from './OrbIcon';
 import { useTranslation } from 'react-i18next';
 import { Typography } from '../Typography';
 import { useTheme } from '../../context/ThemeContext';
@@ -11,7 +12,7 @@ import { useReducedMotion } from './useReducedMotion';
 export const AURA_ORDER: AuraCharacter[] = ['coach', 'chad', 'kevin'];
 /** Height of a sample Aura card, as a multiple of its width. */
 export const AURA_CARD_RATIO = 1.6;
-export const AURA_ICON: Record<AuraCharacter, typeof Sparkles> = { coach: Sparkles, chad: Flame, kevin: Sofa };
+export const AURA_ICON: Record<AuraCharacter, React.ComponentType<{ color?: string; size?: number }>> = { coach: OrbIcon, chad: Flame, kevin: Sofa };
 
 let gid = 0;
 

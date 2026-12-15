@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Sparkles } from 'lucide-react-native';
+import { OrbIcon } from './OrbIcon';
 import { Typography } from '../Typography';
 import { useTheme } from '../../context/ThemeContext';
 import { BRAND } from './brand';
@@ -80,7 +80,7 @@ export const GradientBadge: React.FC<{ label: string; style?: StyleProp<ViewStyl
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
       <View style={styles.badgeRow}>
-        <Sparkles color={BRAND.ink} size={12} />
+        <OrbIcon color={BRAND.ink} size={13} />
         <Typography variant="caption" style={styles.badgeText}>
           {label}
         </Typography>

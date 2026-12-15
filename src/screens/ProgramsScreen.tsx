@@ -15,7 +15,7 @@ import { WorkoutProgram } from '../types';
 import { programDescription, programDuration, programName } from '../utils/programText';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
-import { Sparkles } from 'lucide-react-native';
+import { OrbIcon } from '../components/premium/OrbIcon';
 import { usePlan } from '../context/PlanContext';
 import { usePlanNavigation } from '../components/PlanHomeCard';
 
@@ -106,7 +106,7 @@ export const ProgramsScreen = ({ navigation }: any) => {
                 {/* AI training plan: the user's own, or the option to have one built */}
                 <TouchableOpacity activeOpacity={0.8} onPress={openPlan} style={styles.planEntry} accessibilityRole="button">
                     <View style={styles.planIcon}>
-                        <Sparkles color={colors.secondary} size={18} />
+                        <OrbIcon size={22} />
                     </View>
                     <View style={{ flex: 1 }}>
                         <Typography variant="body" bold numberOfLines={1}>

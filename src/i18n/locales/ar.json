@@ -130,6 +130,20 @@
     "invalidInput": "إدخال غير صالح",
     "invalidInputMessage": "أدخل وزناً وتكرارات صالحة.",
     "howFeeling": "كيف تشعر؟",
+
+    "moods": {
+
+      "low": "متعب",
+
+      "meh": "فاتر",
+
+      "ok": "عادي",
+
+      "good": "جيد",
+
+      "great": "رائع"
+
+    },
     "addNote": "إضافة ملاحظة",
     "hideNotes": "إخفاء الملاحظة",
     "exerciseNotePlaceholder": "مثال: شعرت بالقوة، ألم في الكتف الأيسر...",

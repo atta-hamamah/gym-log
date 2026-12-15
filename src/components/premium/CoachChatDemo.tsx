@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Sparkles } from 'lucide-react-native';
+import { OrbIcon } from './OrbIcon';
 import { useTranslation } from 'react-i18next';
 import { Typography } from '../Typography';
 import { useTheme } from '../../context/ThemeContext';
@@ -65,7 +65,7 @@ export const CoachChatDemo: React.FC<{ start: boolean }> = ({ start }) => {
             <Rect width="100%" height="100%" fill={`url(#${id})`} />
           </Svg>
           <View style={styles.avatarIcon}>
-            <Sparkles color={BRAND.ink} size={16} />
+            <OrbIcon color={BRAND.ink} size={20} />
           </View>
         </View>
         <View style={{ flex: 1 }}>

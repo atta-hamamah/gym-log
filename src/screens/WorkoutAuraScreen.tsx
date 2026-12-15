@@ -17,7 +17,8 @@ import ViewShot from "react-native-view-shot";
 import * as Sharing from "expo-sharing";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Id } from "../../convex/_generated/dataModel";
-import { Share2, X, BarChart3, Lock, Trophy, Sparkles, ShieldCheck, MessageCircleOff } from "lucide-react-native";
+import { Share2, X, BarChart3, Lock, Trophy, ShieldCheck, MessageCircleOff } from "lucide-react-native";
+import { OrbIcon } from "../components/premium/OrbIcon";
 import { useSubscription } from "../context/SubscriptionContext";
 import { aiLimitMessage } from "../utils/aiErrors";
 import { ForceDarkTheme, useTheme } from "../context/ThemeContext";
@@ -123,22 +124,6 @@ function WorkoutAuraContent() {
   const glowPulse = useRef(new Animated.Value(0.3)).current;
   const statsOpacity = useRef(new Animated.Value(0)).current;
   const actionsOpacity = useRef(new Animated.Value(0)).current;
-  const spinValue = useRef(new Animated.Value(0)).current;
-
-  // Loading spinner rotation
-  useEffect(() => {
-    if (!loading) return;
-    const spin = Animated.loop(
-      Animated.timing(spinValue, {
-        toValue: 1,
-        duration: 2000,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      })
-    );
-    spin.start();
-    return () => spin.stop();
-  }, [loading]);
 
   // When starting in stats mode, show actions immediately
   useEffect(() => {
@@ -146,11 +131,6 @@ function WorkoutAuraContent() {
       actionsOpacity.setValue(1);
     }
   }, [viewMode]);
-
-  const spinInterpolate = spinValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "360deg"],
-  });
 
   // Cycling loading phrases
   const loadingPhrases = [
@@ -307,14 +287,9 @@ function WorkoutAuraContent() {
       <SafeAreaView style={styles.container}>
         <StatusBar barStyle="light-content" />
         <View style={styles.loadingContainer}>
-          <Animated.View
-            style={[
-              styles.loadingSpinner,
-              { backgroundColor: activeTone.soft, transform: [{ rotate: spinInterpolate }] },
-            ]}
-          >
-            <Sparkles color={activeTone.fg} size={34} />
-          </Animated.View>
+          <View style={[styles.loadingSpinner, { backgroundColor: activeTone.soft }]}>
+            <OrbIcon size={60} thinking />
+          </View>
           <Typography style={styles.loadingText}>
             {loadingPhrases[loadingPhaseIndex]}
           </Typography>
@@ -389,7 +364,7 @@ function WorkoutAuraContent() {
                 ) : characterMode === "default" ? (
                   <Trophy color={c} size={14} />
                 ) : (
-                  <Sparkles color={c} size={14} />
+                  <OrbIcon color={c} size={15} />
                 ),
             },
             {

@@ -122,6 +122,20 @@
     "invalidInput": "Ungültige Eingabe",
     "invalidInputMessage": "Gib gültiges Gewicht und gültige Wdh. ein.",
     "howFeeling": "Wie fühlst du dich?",
+
+    "moods": {
+
+      "low": "Müde",
+
+      "meh": "Na ja",
+
+      "ok": "Okay",
+
+      "good": "Gut",
+
+      "great": "Super"
+
+    },
     "addNote": "Notiz hinzufügen",
     "hideNotes": "Notiz ausblenden",
     "exerciseNotePlaceholder": "z. B. starkes Gefühl, linke Schulter zwickt...",

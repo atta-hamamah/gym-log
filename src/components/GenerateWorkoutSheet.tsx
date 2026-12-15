@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Sparkles } from 'lucide-react-native';
+import { OrbIcon } from './premium/OrbIcon';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
@@ -73,7 +73,7 @@ export const GenerateWorkoutSheet: React.FC<Props> = ({ visible, onCancel, onGen
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View style={styles.titleRow}>
               <View style={styles.titleIcon}>
-                <Sparkles color={colors.secondary} size={18} />
+                <OrbIcon size={20} />
               </View>
               <View style={{ flex: 1 }}>
                 <Typography variant="h3">{t('aiWorkout.commentTitle')}</Typography>
@@ -117,7 +117,7 @@ export const GenerateWorkoutSheet: React.FC<Props> = ({ visible, onCancel, onGen
               <Button
                 title={t('aiWorkout.generate')}
                 onPress={handleGenerate}
-                icon={c => <Sparkles color={c} size={17} />}
+                icon={c => <OrbIcon color={c} size={17} />}
                 style={{ flex: 1.6 }}
               />
             </View>

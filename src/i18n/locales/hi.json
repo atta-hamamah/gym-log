@@ -122,6 +122,20 @@
     "invalidInput": "अमान्य इनपुट",
     "invalidInputMessage": "वैध वजन और रेप्स दर्ज करें।",
     "howFeeling": "आज कैसा महसूस हो रहा है?",
+
+    "moods": {
+
+      "low": "थकान",
+
+      "meh": "सुस्त",
+
+      "ok": "ठीक",
+
+      "good": "अच्छा",
+
+      "great": "ज़बरदस्त"
+
+    },
     "addNote": "नोट जोड़ें",
     "hideNotes": "नोट छुपाएं",
     "exerciseNotePlaceholder": "जैसे मजबूत महसूस किया, बाएं कंधे में दर्द...",
