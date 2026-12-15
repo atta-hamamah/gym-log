@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { LANGUAGE_CODES } from "./language";
 import { authComponent, createAuth } from "./auth";
 
 const http = httpRouter();
@@ -67,7 +68,6 @@ http.route({
  * WAITLIST_ALLOWED_ORIGINS (comma-separated, e.g. "https://repai.shop") to lock
  * them to the site; without it any origin may call them.
  */
-const LOCALES = ["en", "ar", "fr", "es", "hi"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_RE = /^[A-Z0-9]{4,12}$/;
 
@@ -118,7 +118,7 @@ http.route({
       return json(request, { error: "invalid_email" }, 400);
     }
     const platform = body?.platform === "ios" ? "ios" : "android";
-    const locale = LOCALES.includes(body?.locale) ? body.locale : "en";
+    const locale = LANGUAGE_CODES.includes(body?.locale) ? body.locale : "en";
     const ref = typeof body?.ref === "string" && CODE_RE.test(body.ref.toUpperCase()) ? body.ref.toUpperCase() : undefined;
     const source = typeof body?.source === "string" && body.source.trim() ? body.source.trim().slice(0, 64) : undefined;
 
