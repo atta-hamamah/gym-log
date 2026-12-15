@@ -34,6 +34,8 @@ export interface ParticleOrbProps {
   thinking?: boolean;
   /** False pauses all animation (screen hidden, scrolled away). */
   active?: boolean;
+  /** Turning speed multiplier; 1 is a full turn in about 26 s. */
+  spin?: number;
   /** Points count multiplier. */
   density?: number;
   /** Soft colored glow behind the orb. */
@@ -100,6 +102,7 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
   from,
   thinking = false,
   active = true,
+  spin = 1,
   density = 1,
   halo = true,
   onLight = false,
@@ -142,7 +145,7 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
     'worklet';
     const d = Math.min((info.timeSincePreviousFrame ?? 16) / 1000, 0.05);
     time.value += d;
-    rot.value += d * (reduced ? 0.04 : 0.24 + energy.value * 0.9);
+    rot.value += d * (reduced ? 0.04 : 0.24 * spin + energy.value * 0.9);
   }, false);
 
   useEffect(() => {

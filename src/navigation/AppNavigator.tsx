@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Platform, ActivityIndicator } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { NavigationContainer, DefaultTheme, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, createNavigationContainerRef, useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -46,8 +46,31 @@ const AppTheme = {
     ...DefaultTheme,
 };
 
+/**
+ * The AI tab's icon: the coach's orb, always turning. The tab bar keeps the selected and the
+ * unselected icon mounted on top of each other, so only the one that shows is animated.
+ */
+const AITabIcon = ({ focused, barVisible }: { focused: boolean; barVisible: boolean }) => {
+    const { isDark } = useTheme();
+    const selected = useIsFocused();
+    return (
+        <ParticleOrb
+            size={26}
+            active={barVisible && focused === selected}
+            spin={4}
+            halo={false}
+            density={1.4}
+            onLight={!isDark}
+            bleed={6}
+            style={{ opacity: focused ? 1 : 0.62 }}
+        />
+    );
+};
+
 const TabNavigator = () => {
-    const { colors, isDark } = useTheme();
+    // False while another screen (a workout, a chat) covers the tabs.
+    const barVisible = useIsFocused();
+    const { colors } = useTheme();
     const insets = useSafeAreaInsets();
     const { t } = useTranslation();
     // Unread messages from the crew, as a badge on the AI tab.
@@ -124,20 +147,7 @@ const TabNavigator = () => {
                 name="AI"
                 component={AITabScreen}
                 options={{
-                    // The coach's orb: its dots gather into the sphere each time the tab is opened, then it rests.
-                    tabBarIcon: ({ focused }) => (
-                        <ParticleOrb
-                            key={focused ? 'on' : 'off'}
-                            size={26}
-                            from={focused ? 'scatter' : undefined}
-                            active={false}
-                            halo={false}
-                            density={1.4}
-                            onLight={!isDark}
-                            bleed={6}
-                            style={{ opacity: focused ? 1 : 0.62 }}
-                        />
-                    ),
+                    tabBarIcon: ({ focused }) => <AITabIcon focused={focused} barVisible={barVisible} />,
                     title: t('tabs.ai'),
                     tabBarBadge: unread > 0 ? (unread > 9 ? '9+' : unread) : undefined,
                     tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onPrimary, fontSize: 10, fontWeight: '700' },
