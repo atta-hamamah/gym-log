@@ -222,7 +222,9 @@
     "liveBody": "Toca para volver a tu entrenamiento.",
     "pillDone": "Descanso terminado",
     "openWorkout": "Abrir entrenamiento",
-    "stopTimer": "Detener el temporizador de descanso"
+    "stopTimer": "Detener el temporizador de descanso",
+    "lateHint": "La alarma puede sonar tarde si estás fuera de la app.",
+    "lateHintAction": "Solucionarlo"
   },
   "pr": {
     "newPR": "¡Nuevo récord personal!",
@@ -1361,6 +1363,8 @@
     "duringWorkouts": "Durante el entreno",
     "restAlarm": "Alarma del temporizador de descanso",
     "restAlarmDesc": "Suena al terminar el descanso si estás fuera de la app",
+    "exactAlarm": "Que suene a tiempo",
+    "exactAlarmDesc": "Android puede retrasarla. Toca y permite «Alarmas y recordatorios».",
     "reminders": "Recordatorios de entreno",
     "remindersToggle": "Recordatorios de entreno",
     "remindersFrom": "Quién te lo recuerda",

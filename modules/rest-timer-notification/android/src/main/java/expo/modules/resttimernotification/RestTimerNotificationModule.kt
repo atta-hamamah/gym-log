@@ -1,11 +1,15 @@
 package expo.modules.resttimernotification
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -33,9 +37,40 @@ class RestTimerNotificationModule : Module() {
     Function("dismiss") {
       manager().cancel(NOTIFICATION_ID)
     }
+
+    /** Whether the alarm at the end of rest rings on the second. If not, Android may delay it. */
+    Function("canRingOnTime") {
+      canRingOnTime()
+    }
+
+    /** Opens the phone's "Alarms & reminders" setting for this app. Returns false if it couldn't be opened. */
+    Function("openExactAlarmSettings") {
+      openExactAlarmSettings()
+    }
   }
 
   private fun manager() = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+  /** Android 12+ needs the "Alarms & reminders" permission for exact alarms; older versions never did. */
+  private fun canRingOnTime(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+    return (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
+  }
+
+  private fun openExactAlarmSettings(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    val app = Uri.fromParts("package", context.packageName, null)
+    // The app's own settings page is the fallback for phones without the direct screen.
+    return open(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app)) ||
+      open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+  }
+
+  private fun open(intent: Intent): Boolean = try {
+    context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+  } catch (_: Exception) {
+    false
+  }
 
   private fun show(endAt: Long, title: String, body: String, channelName: String): Boolean {
     val nm = manager()

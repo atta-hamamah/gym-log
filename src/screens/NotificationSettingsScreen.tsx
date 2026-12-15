@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
 import { useConvexAuth, useQuery } from 'convex/react';
 import { useTranslation } from 'react-i18next';
-import { Bell, BellOff, BellRing, Dumbbell, MessageCircle, Minus, Moon, Plus, Send, Timer } from 'lucide-react-native';
+import { AlarmClock, Bell, BellOff, BellRing, Dumbbell, MessageCircle, Minus, Moon, Plus, Send, Timer } from 'lucide-react-native';
 import { api } from '../../convex/_generated/api';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
@@ -15,6 +15,8 @@ import { BackArrow } from '../components/DirectionalIcons';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useAlarmOnTime } from '../hooks/useAlarmOnTime';
+import { openExactAlarmSettings } from '../../modules/rest-timer-notification';
 import { ThemeColors } from '../theme/colors';
 import { CHAT_LEVELS, CREW, CREW_INFO, type ChatLevel, type CrewId } from '../companions/roster';
 import { COACHES } from '../notifications/nudges';
@@ -32,6 +34,7 @@ export const NotificationSettingsScreen = ({ navigation }: any) => {
   const styles = createStyles(colors);
   const n = useNotifications();
   const s = n.crewSettings;
+  const alarmOnTime = useAlarmOnTime();
   const { isAISubscriber } = useSubscription();
   const { isAuthenticated } = useConvexAuth();
   const home = useQuery(api.companions.home, isAISubscriber && isAuthenticated ? {} : 'skip');
@@ -98,6 +101,16 @@ export const NotificationSettingsScreen = ({ navigation }: any) => {
                 subtitle={t('notifySettings.restAlarmDesc')}
                 right={toggle(s.restAlarm, v => n.updateCrewSettings({ restAlarm: v }))}
               />
+              {/* Android only: "Alarms & reminders" is off for the app, so the alarm may ring late. */}
+              {s.restAlarm && !alarmOnTime ? (
+                <ListRow
+                  icon={c => <AlarmClock color={c} size={18} />}
+                  iconTone="warning"
+                  title={t('notifySettings.exactAlarm')}
+                  subtitle={t('notifySettings.exactAlarmDesc')}
+                  onPress={openExactAlarmSettings}
+                />
+              ) : null}
             </ListGroup>
 
             {/* Training reminders */}

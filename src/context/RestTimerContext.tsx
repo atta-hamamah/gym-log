@@ -13,6 +13,7 @@ import { AppState, Vibration } from 'react-native';
 import { useAudioPlayer } from 'expo-audio';
 import { useTranslation } from 'react-i18next';
 import { useWorkout } from './WorkoutContext';
+import { useAlarmOnTime } from '../hooks/useAlarmOnTime';
 import { cancelRestAlerts, scheduleRestAlerts, type RestAlertTexts } from '../services/restAlerts';
 
 const DEFAULT_REST = 90;
@@ -134,6 +135,16 @@ export const RestTimerProvider = ({ children }: { children: React.ReactNode }) =
     }
     Vibration.vibrate([0, 400, 200, 400]);
   }, [remaining, endAt, player]);
+
+  // "Alarms & reminders" was just allowed in the phone's settings: the alarm
+  // already scheduled for this rest may still be late, so schedule it again.
+  const onTime = useAlarmOnTime();
+  const wasOnTime = useRef(onTime);
+  useEffect(() => {
+    const allowedNow = onTime && !wasOnTime.current;
+    wasOnTime.current = onTime;
+    if (allowedNow && endAt !== null && endAt - Date.now() > 1000) scheduleRestAlerts(endAt, texts());
+  }, [onTime, endAt, texts]);
 
   // Workout finished or discarded: no more rest.
   useEffect(() => {

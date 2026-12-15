@@ -222,7 +222,9 @@
     "liveBody": "Touchez pour revenir à votre séance.",
     "pillDone": "Repos terminé",
     "openWorkout": "Ouvrir la séance",
-    "stopTimer": "Arrêter le minuteur de repos"
+    "stopTimer": "Arrêter le minuteur de repos",
+    "lateHint": "L'alarme peut sonner en retard quand tu es hors de l'app.",
+    "lateHintAction": "Corriger"
   },
   "pr": {
     "newPR": "Nouveau record personnel !",
@@ -1361,6 +1363,8 @@
     "duringWorkouts": "Pendant les séances",
     "restAlarm": "Alarme du minuteur de repos",
     "restAlarmDesc": "Sonne à la fin du repos quand tu es hors de l'app",
+    "exactAlarm": "Faire sonner à l'heure",
+    "exactAlarmDesc": "Android peut la retarder. Touche ici et autorise « Alarmes et rappels ».",
     "reminders": "Rappels d'entraînement",
     "remindersToggle": "Rappels de séance",
     "remindersFrom": "Qui te le rappelle",

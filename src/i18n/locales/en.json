@@ -222,7 +222,9 @@
     "liveBody": "Tap to go back to your workout.",
     "pillDone": "Rest done",
     "openWorkout": "Open workout",
-    "stopTimer": "Stop rest timer"
+    "stopTimer": "Stop rest timer",
+    "lateHint": "The alarm may ring late when you're outside the app.",
+    "lateHintAction": "Fix it"
   },
   "pr": {
     "newPR": "New personal record!",
@@ -1361,6 +1363,8 @@
     "duringWorkouts": "During workouts",
     "restAlarm": "Rest timer alarm",
     "restAlarmDesc": "Rings when rest ends while you're outside the app",
+    "exactAlarm": "Make it ring on time",
+    "exactAlarmDesc": "Android may delay it. Tap and allow “Alarms & reminders”.",
     "reminders": "Training reminders",
     "remindersToggle": "Workout reminders",
     "remindersFrom": "Who reminds you",

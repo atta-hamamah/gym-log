@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- Android 16+: lets the countdown show as a Live Update (status bar chip). A normal permission, granted at install. -->
   <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+  <!--
+    Lets the end-of-rest alarm ring on the second: without it Android 12+ may delay the alarm to save battery.
+    Granted at install on Android 12-13; on Android 14+ the user turns it on ("Alarms & reminders").
+    Not USE_EXACT_ALARM: Google Play only accepts that one in alarm, timer and calendar apps.
+  -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

@@ -1,15 +1,22 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Typography } from './Typography';
 import { Button } from './Button';
+import { IconButton } from './IconButton';
 import { borderRadius, ThemeColors } from '../theme/colors';
-import { Check, Timer } from 'lucide-react-native';
+import { AlarmClock, Check, Timer, X } from 'lucide-react-native';
 import { SkipAhead } from './DirectionalIcons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { formatRest, useRestTimer } from '../context/RestTimerContext';
+import { useNotifications } from '../context/NotificationsContext';
+import { useAlarmOnTime } from '../hooks/useAlarmOnTime';
+import { openExactAlarmSettings } from '../../modules/rest-timer-notification';
 
 const REST_PRESETS = [30, 60, 90, 120, 180, 240, 300];
+/** Set once the user closed the "alarm may be late" hint (it stays in the notification settings). */
+const LATE_HINT_CLOSED_KEY = '@gym_log_late_alarm_hint_closed';
 
 interface RestTimerProps {
     /** Panel shown (the timer itself lives in RestTimerContext and keeps running when hidden). */
@@ -141,7 +148,64 @@ export const RestTimer: React.FC<RestTimerProps> = ({ visible, onDismiss }) => {
                     );
                 })}
             </View>
+
+            <LateAlarmHint />
         </Animated.View>
+    );
+};
+
+/**
+ * Android only: the alarm is on, but "Alarms & reminders" is off for the app,
+ * so it may ring late. Tap to open that setting; closing it hides it for good.
+ */
+const LateAlarmHint = () => {
+    const { t } = useTranslation();
+    const { colors, isDark } = useTheme();
+    const styles = createStyles(colors, isDark);
+    const { enabled, crewSettings } = useNotifications();
+    const onTime = useAlarmOnTime();
+    // Hidden until we know it wasn't closed before.
+    const [closed, setClosed] = useState(true);
+
+    useEffect(() => {
+        let mounted = true;
+        AsyncStorage.getItem(LATE_HINT_CLOSED_KEY)
+            .then(v => { if (mounted) setClosed(v !== null); })
+            .catch(() => {});
+        return () => { mounted = false; };
+    }, []);
+
+    if (onTime || closed || !enabled || !crewSettings.restAlarm) return null;
+
+    const close = () => {
+        setClosed(true);
+        AsyncStorage.setItem(LATE_HINT_CLOSED_KEY, '1').catch(() => {});
+    };
+
+    return (
+        <View style={styles.hint}>
+            <TouchableOpacity
+                style={styles.hintBody}
+                onPress={openExactAlarmSettings}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+            >
+                <AlarmClock color={colors.warning} size={16} />
+                <Typography variant="caption" color={colors.textSecondary} style={styles.hintText} numberOfLines={2}>
+                    {t('restTimer.lateHint')}{' '}
+                    <Typography variant="caption" color={colors.primary} style={styles.hintAction}>
+                        {t('restTimer.lateHintAction')}
+                    </Typography>
+                </Typography>
+            </TouchableOpacity>
+            <IconButton
+                icon={c => <X color={c} size={14} />}
+                variant="ghost"
+                size={28}
+                onPress={close}
+                accessibilityLabel={t('common.close')}
+            />
+        </View>
     );
 };
 
@@ -231,6 +295,30 @@ const createStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create
         fontVariant: ['tabular-nums'],
     },
     presetTextActive: {
+        fontWeight: '700',
+    },
+    hint: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingLeft: 16,
+        paddingRight: 10,
+        paddingBottom: 10,
+    },
+    hintBody: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    hintText: {
+        flex: 1,
+        fontSize: 12,
+        lineHeight: 16,
+    },
+    hintAction: {
+        fontSize: 12,
+        lineHeight: 16,
         fontWeight: '700',
     },
 });
