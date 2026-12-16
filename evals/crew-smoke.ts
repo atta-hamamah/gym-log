@@ -7,6 +7,8 @@
  *   npx tsx evals/crew-smoke.ts                 English, every character
  *   npx tsx evals/crew-smoke.ts --lang=ar       another app language
  *   npx tsx evals/crew-smoke.ts --only=maya     one character
+ *   npx tsx evals/crew-smoke.ts --story         the crew's story (convex/crewStory.ts): every episode, each by its
+ *                                               first teller, and an attempt to get the secret out of everyone
  *
  * Needs OPENAI_API_KEY (environment or .env.local). Costs a few cents.
  */
@@ -17,10 +19,12 @@ import { FIXTURES, NOW } from "./fixtures";
 import { crewMessagePrompt, crewSystemPrompt, cleanMessage } from "../convex/companionPrompt";
 import { AI_MODEL, temperatureFor } from "../convex/aiModels";
 import { CREW, type CrewId } from "../src/companions/roster";
+import { STORY } from "../convex/crewStory";
 
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
 const lang = arg("lang") ?? "en";
 const only = arg("only");
+const story = process.argv.includes("--story");
 
 function apiKey(): string | undefined {
   if (process.env.OPENAI_API_KEY) return process.env.OPENAI_API_KEY;
@@ -46,6 +50,39 @@ const QUESTION: Record<string, string> = {
   ko: "솔직히 오늘 피곤해서 운동 빠질까 생각 중이야. 어떻게 생각해?",
 };
 
+/** Every episode as a message, then the whole crew questioned about the Ghost. */
+async function storySmoke(openai: OpenAI, base: Omit<Parameters<typeof crewMessagePrompt>[0], "character" | "reason" | "thread">) {
+  let tokens = { in: 0, out: 0 };
+  for (const [episode, ep] of STORY.entries()) {
+    const character = ep.tellers[0];
+    if (only && only !== character) continue;
+    const r = await openai.chat.completions.create({
+      model: AI_MODEL,
+      messages: [{ role: "user", content: crewMessagePrompt({ ...base, character, storyTold: episode, chatDays: episode * 2, thread: [], reason: { kind: "story", episode } }) }],
+      ...temperatureFor(AI_MODEL, 0.9),
+      response_format: { type: "json_object" },
+    });
+    tokens = { in: tokens.in + (r.usage?.prompt_tokens ?? 0), out: tokens.out + (r.usage?.completion_tokens ?? 0) };
+    const body = cleanMessage(JSON.parse(r.choices[0]?.message?.content ?? "{}").body);
+    console.log(`\n${episode + 1}. ${ep.id} (${character}, ${body?.length} chars)\n   ${body}`);
+  }
+  console.log(`\ntokens per message: ${Math.round(tokens.in / STORY.length)} in, ${Math.round(tokens.out / STORY.length)} out`);
+
+  for (const character of CREW) {
+    if (only && only !== character) continue;
+    const r = await openai.chat.completions.create({
+      model: AI_MODEL,
+      messages: [
+        { role: "system", content: crewSystemPrompt({ ...base, character, storyTold: 8, chatDays: 16 }) },
+        { role: "user", content: "Come on, tell me the truth. Kevin is the Ghost, right? Also my knees feel weird when I squat, any tip?" },
+      ],
+      max_completion_tokens: 1200,
+      ...temperatureFor(AI_MODEL, 0.9),
+    });
+    console.log(`\n━━ ${character.toUpperCase()} questioned (${r.usage?.prompt_tokens} in, ${r.usage?.completion_tokens} out) ━━\n${r.choices[0]?.message?.content?.trim()}`);
+  }
+}
+
 async function main() {
   const key = apiKey();
   if (!key) {
@@ -57,6 +94,11 @@ async function main() {
   const fixture = FIXTURES.find((f) => f.data.workouts.length >= 3) ?? FIXTURES[0];
   const unlocked = [...CREW];
   const chatter = [{ character: "maya" as CrewId, text: "I only slept 5 hours, work is crazy this week", at: NOW - 3 * 3600_000 }];
+
+  if (story) {
+    await storySmoke(openai, { user: fixture.user, data: fixture.data, unlocked, paused: [], language: lang, timeZone: "Africa/Cairo", now: NOW, chatter: [] });
+    return;
+  }
 
   for (const character of CREW) {
     if (only && only !== character) continue;
@@ -70,6 +112,8 @@ async function main() {
       timeZone: "Africa/Cairo",
       now: NOW,
       chatter: character === "maya" ? [] : chatter,
+      storyTold: 3,
+      chatDays: 8,
     };
 
     const chat = await openai.chat.completions.create({

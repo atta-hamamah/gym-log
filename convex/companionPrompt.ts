@@ -7,7 +7,8 @@ import type { Doc } from "./_generated/dataModel";
 import type { CoachData, CoachWorkout } from "./coachData";
 import { buildCoachContext, describeWorkout, unitsOf } from "./coachPrompt";
 import { chatSystemPrompt } from "./coachChat";
-import { CHAT_RULES, CREW_NAMES, characterLanguage, characterVoice, crewBlock } from "./personas";
+import { CHAT_RULES, CREW_NAMES, FRIENDSHIP_RULES, SAFETY_RULES, characterHeart, characterLanguage, characterVoice, closenessLine, crewBlock } from "./personas";
+import { episodeReason, storyBlock } from "./crewStory";
 import { languageName } from "./language";
 import { localTime } from "../src/notifications/nudges";
 import type { CrewId, OutreachKind } from "../src/companions/roster";
@@ -41,6 +42,10 @@ export interface CrewPromptInput {
   now: number;
   activeWorkout?: CoachWorkout | null;
   chatter?: CrewChatter[];
+  /** Episodes of the crew's story this user has heard (crewStory.ts). */
+  storyTold?: number;
+  /** Days the user has chatted with the crew: how familiar to be. */
+  chatDays?: number;
 }
 
 function ago(at: number, now: number): string {
@@ -68,11 +73,18 @@ ${lines.join("\n")}`;
 export function crewSystemPrompt(p: CrewPromptInput): string {
   const crew = crewBlock(p.character, p.unlocked, p.paused);
   const chatter = chatterBlock(p.chatter, p.now);
+  const friendship = [
+    characterHeart(p.character),
+    FRIENDSHIP_RULES,
+    closenessLine(p.chatDays),
+    storyBlock(p.character, p.storyTold ?? 0, p.paused),
+  ].filter(Boolean).join("\n\n");
 
   if (p.character === "repai") {
     return [
       chatSystemPrompt(p.user, p.data, p.activeWorkout, p.now),
-      `You're also part of the user's crew in the app.\n${crew}`,
+      `You're also part of the user's crew in the app. The coaching rules above always come first; what follows is who you are between the numbers.\n${SAFETY_RULES}\n${crew}`,
+      friendship,
       chatter,
       clockLine(p.now, p.timeZone),
     ].filter(Boolean).join("\n\n");
@@ -83,6 +95,7 @@ export function crewSystemPrompt(p: CrewPromptInput): string {
     characterVoice(p.character, p.language),
     `${CHAT_RULES}\n- If they write to you in another language than ${characterLanguage(p.language)}, answer in theirs (same character).`,
     crew,
+    friendship,
     chatter,
     clockLine(p.now, p.timeZone),
     `USER DATA:\n${context}`,
@@ -93,6 +106,7 @@ export function crewSystemPrompt(p: CrewPromptInput): string {
 
 export type CrewMessageReason =
   | { kind: OutreachKind; about?: CrewId }
+  | { kind: "story"; episode: number }
   | { kind: "reaction"; workout: CoachWorkout }
   | { kind: "intro"; points: number };
 
@@ -114,7 +128,9 @@ function reasonBlock(p: CrewMessageInput): string {
     case "question":
       return "Ask them one genuine, specific question that helps you get to know them (their goals, their week, what they enjoy or struggle with in training, food, sleep, the people around them). Stay in character.";
     case "banter":
-      return `Start some friendly crew banter: tell them something about ${r.about ? CREW_NAMES[r.about] : "another crew member"} in your own style, based on what you think of them, and pull the user into it with a question.`;
+      return `Start some friendly crew banter: tell them something about ${r.about ? CREW_NAMES[r.about] : "another crew member"} in your own style, based on what you think of them: a small, silly everyday moment at the gym, or your view of the latest news there. Pull the user into it with a question.`;
+    case "story":
+      return episodeReason(r.episode, p.character);
     case "followUp":
       return "Follow up on something they told you (or the crew) recently: ask how it went, or react to it. Don't repeat your last message.";
     case "reaction":
@@ -140,7 +156,13 @@ export function crewMessagePrompt(p: CrewMessageInput): string {
 
   return `${characterVoice(p.character, p.language)}
 
+${characterHeart(p.character)}
+
 ${crewBlock(p.character, p.unlocked, p.paused)}
+
+${storyBlock(p.character, p.storyTold ?? 0, p.paused, p.reason.kind === "story" ? p.reason.episode : undefined)}
+
+${closenessLine(p.chatDays)}
 
 You are sending the user ONE message in your private chat in the RepAI app. They will see it as a phone notification and can reply.
 
@@ -160,10 +182,14 @@ ${thread}
 
 RULES:
 - Write it in ${writeIn}.
-- 1-3 short sentences, at most 220 characters. It's a text message.
-- Sound unmistakably like yourself (your energy, slang and humor), like a friend texting, not an app: no greetings like "Dear user", no hashtags, at most one emoji.
-- Never invent numbers or events. Never write your own name (it's shown as the sender).
-- Friendly only: never romantic or flirty. Never mock body, weight, looks, age, gender, religion, nationality, injuries or limitations.
+${p.reason.kind === "story"
+    ? "- 2-4 short sentences, at most 320 characters. It's a text message, and the first sentence must make them want to read the rest."
+    : "- 1-3 short sentences, at most 220 characters. It's a text message."}
+- Make them smile AND be worth reading: something about them, something useful, or a question they'd enjoy answering.
+- Sound unmistakably like yourself (your energy, slang and humor), like a friend texting, not an app: no greetings like "Dear user", don't open with their name (use it rarely), no hashtags, at most one emoji.
+- Never invent numbers or events about the user. Never write your own name (it's shown as the sender).
+- No guilt or pressure: never make them feel bad for being away, resting or not replying.
+- Friendly only: never romantic or flirty with the user. Never mock body, weight, looks, age, gender, religion, nationality, injuries or limitations.
 - Don't repeat what you already said in the chat above.
 
 Return JSON: {"body": "the message"}`;

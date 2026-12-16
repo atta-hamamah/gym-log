@@ -65,6 +65,8 @@ export const send = action({
       now,
       activeWorkout: args.activeWorkout ? fromClientWorkout(args.activeWorkout) : null,
       chatter: chat.chatter,
+      storyTold: chat.storyTold,
+      chatDays: chat.chatDays,
     });
 
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });

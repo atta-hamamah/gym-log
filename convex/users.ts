@@ -53,7 +53,7 @@ const ALL_DATA_TABLES = [...HISTORY_TABLES, "customExercises", "bodyMeasurements
  * the coach-nudge devices, settings and log (see notifications.ts), and the crew's chats and profile (companions.ts).
  */
 const ACCOUNT_TABLES = [
-  ...ALL_DATA_TABLES, "aiUsage", "pushTokens", "nudgeSettings", "nudgeLog", "companionMessages", "companionProfile",
+  ...ALL_DATA_TABLES, "aiUsage", "pushTokens", "nudgeSettings", "nudgeLog", "companionMessages", "companionProfile", "messageReports",
 ] as const;
 type UserDataTable = (typeof ACCOUNT_TABLES)[number];
 

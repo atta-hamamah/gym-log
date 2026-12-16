@@ -31,8 +31,10 @@ import {
   type CrewSettings,
 } from "../src/companions/roster";
 import { localTime, zonedTime, dateToDay } from "../src/notifications/nudges";
-import { HUMOR, OPINIONS, WHO, crewBlock, characterVoice } from "../convex/personas";
-import { cleanMessage } from "../convex/companionPrompt";
+import { HEART, HUMOR, OPINIONS, WHO, characterHeart, closenessLine, crewBlock, characterVoice } from "../convex/personas";
+import { cleanMessage, crewMessagePrompt, crewSystemPrompt } from "../convex/companionPrompt";
+import { STORY, STORY_GAP_MS, canTell, mentioned, SECRETS, nextEpisode, secretsOf, storyBlock, storyDue } from "../convex/crewStory";
+import { FIXTURES, NOW } from "./fixtures";
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -204,6 +206,140 @@ test("messages are trimmed, unquoted and capped", () => {
   assert.equal(cleanMessage(42), null);
   const long = cleanMessage("word ".repeat(200), 100)!;
   assert.ok(long.length <= 100 && long.endsWith("…"));
+});
+
+test("every character has their own humor, flaw, way of caring and use", () => {
+  for (const id of CREW) {
+    for (const [k, text] of Object.entries(HEART[id])) assert.ok(text.length > 30, `${id}.${k}`);
+    assert.ok(characterHeart(id).includes(HEART[id].humor));
+  }
+  for (const k of ["humor", "flaw", "care", "useful"] as const) {
+    assert.equal(new Set(CREW.map((id) => HEART[id][k])).size, CREW.length, `${k} differs for everyone`);
+  }
+});
+
+test("familiarity grows with the days they've chatted", () => {
+  assert.equal(closenessLine(undefined), "");
+  assert.equal(new Set([0, 5, 40].map(closenessLine)).size, 3);
+});
+
+// ── The crew's story ─────────────────────────────────────
+
+const ALL = [...CREW];
+
+test("every episode is complete: everyone has a side, a tip, a question, and someone to tell it", () => {
+  assert.equal(new Set(STORY.map((e) => e.id)).size, STORY.length, "unique ids");
+  for (const ep of STORY) {
+    for (const id of CREW) assert.ok(ep.takes[id]?.length > 20, `${ep.id}: ${id}'s side`);
+    for (const k of ["facts", "recap", "tip", "hook"] as const) assert.ok(ep[k].length > 15, `${ep.id}: ${k}`);
+    assert.ok(ep.hook.endsWith("?"), `${ep.id}: the hook is a question`);
+    assert.equal(new Set(ep.tellers).size, ep.tellers.length, `${ep.id}: tellers are unique`);
+    const who = ep.knows ?? ALL;
+    assert.deepEqual([...ep.tellers].sort(), [...who].sort(), `${ep.id}: everyone who knows can tell it`);
+    // RepAI is always unlocked and can't be paused, so an episode never gets stuck for lack of a teller.
+    assert.ok(who.includes("repai"), `${ep.id}: RepAI can tell it`);
+  }
+});
+
+test("the mystery is safe: nobody but Kevin gives away the Ghost before he's caught", () => {
+  const caught = STORY.findIndex((e) => e.id === "caught");
+  assert.ok(caught > 0);
+  for (const ep of STORY.slice(0, caught)) {
+    assert.ok(ep.takes.kevin.length > 0);
+    for (const text of [ep.facts, ep.recap, ep.tip, ep.hook, ...CREW.filter((id) => id !== "kevin").map((id) => ep.takes[id])]) {
+      assert.ok(!/Kevin (is|was) (the|their) Ghost|Ghost (is|was) Kevin/i.test(text), `${ep.id}: ${text}`);
+    }
+  }
+  // While it's a secret, the ones who don't know aren't given the facts, even in their own chat.
+  for (const id of ["chad", "frank", "zara"] as const) {
+    const block = storyBlock(id, caught + 1);
+    assert.ok(!block.includes(STORY[caught].facts) && !block.includes(STORY[caught].recap), id);
+    assert.ok(block.includes(STORY[caught].takes[id]), id);
+    assert.ok(!canTell(STORY[caught], id, []), id);
+  }
+  // Once the party is told, everyone knows.
+  assert.ok(storyBlock("chad", caught + 2).includes(STORY[caught].recap));
+});
+
+test("secrets last from the episode that starts them until the one that reveals them", () => {
+  const at = (id: string) => STORY.findIndex((e) => e.id === id);
+  for (const s of SECRETS) {
+    assert.ok(at(s.from) >= 0 && at(s.until) > at(s.from), `${s.who}: ${s.from} → ${s.until}`);
+    assert.deepEqual(mentioned(s.text), [], `${s.who}'s secret names nobody`);
+    for (let told = 0; told <= STORY.length; told++) {
+      const keeping = storyBlock(s.who, told).includes(s.text);
+      assert.equal(keeping, told > at(s.from) && told <= at(s.until), `${s.who} after ${told}`);
+    }
+    // Whoever reveals it isn't told to keep it at the same time.
+    assert.ok(!storyBlock(s.who, at(s.until), [], at(s.until)).includes(s.text), s.who);
+    assert.ok(storyBlock(s.who, at(s.from), [], at(s.from)).includes(s.text), s.who);
+  }
+  assert.equal(secretsOf("kevin", 0).length, 0);
+  assert.equal(secretsOf("kevin", STORY.length).length, 0);
+});
+
+test("characters never spoil an episode the user hasn't heard", () => {
+  for (const id of CREW) {
+    for (let told = 0; told <= STORY.length; told++) {
+      const block = storyBlock(id, told);
+      for (const later of STORY.slice(told)) {
+        assert.ok(!block.includes(later.facts) && !block.includes(later.recap) && !block.includes(later.takes[id]), `${id} at ${told}: ${later.id}`);
+      }
+      if (told > 0) assert.ok(block.includes(STORY[told - 1].takes[id]), `${id} knows their side of ${STORY[told - 1].id}`);
+    }
+  }
+});
+
+test("paused characters never come up in the story", () => {
+  assert.deepEqual(mentioned("Chad and Maya at the RepAI Gym"), ["chad", "maya"]);
+  assert.deepEqual(mentioned("Ask RepAI"), ["repai"]);
+  for (const paused of CREW.filter((id) => id !== "repai")) {
+    for (let told = 0; told <= STORY.length; told++) {
+      const next = nextEpisode(told, ALL.filter((id) => id !== paused), [paused]);
+      if (next) {
+        assert.notEqual(next.teller, paused);
+        assert.ok(!mentioned(STORY[next.index].facts + STORY[next.index].takes[next.teller]).includes(paused));
+      }
+      for (const me of CREW) if (me !== paused) assert.ok(!mentioned(storyBlock(me, told, [paused])).includes(paused), `${me} at ${told}, ${paused} paused`);
+    }
+  }
+});
+
+test("episodes are told in order, by the best teller the user has met", () => {
+  assert.deepEqual(nextEpisode(0, ALL, []), { index: 0, teller: "frank" });
+  assert.deepEqual(nextEpisode(0, ["repai", "chad"], []), { index: 0, teller: "chad" });
+  assert.deepEqual(nextEpisode(0, ["repai"], []), { index: 0, teller: "repai" });
+  assert.equal(nextEpisode(STORY.length, ALL, []), null);
+  assert.equal(nextEpisode(0, [], []), null);
+  // Someone who doesn't know the secret can't tell it: the story moves on to the next one they can.
+  const caught = STORY.findIndex((e) => e.id === "caught");
+  assert.deepEqual(nextEpisode(caught, ["chad"], []), { index: caught + 1, teller: "chad" });
+});
+
+test("a new episode waits for the gap, and for the user to come back", () => {
+  const now = MONDAY;
+  const met = ["repai", "chad"];
+  assert.equal(storyDue({ now, unlocked: ["repai"], lastActiveAt: now }), false, "starts once they've met someone");
+  assert.equal(storyDue({ now, unlocked: met, lastActiveAt: now }), true);
+  const at = now - STORY_GAP_MS;
+  assert.equal(storyDue({ now, unlocked: met, story: { told: 1, at }, lastActiveAt: at + HOUR }), true);
+  assert.equal(storyDue({ now, unlocked: met, story: { told: 1, at: at + HOUR }, lastActiveAt: now }), false, "too soon");
+  assert.equal(storyDue({ now, unlocked: met, story: { told: 1, at: at - 5 * DAY }, lastActiveAt: at - 6 * DAY }), false, "hasn't opened the app since");
+});
+
+test("the prompts carry the story, and the rules that keep the friendship healthy", () => {
+  const { user, data } = FIXTURES[0];
+  const base = { user, data, unlocked: ALL, paused: [], language: "en", now: NOW, storyTold: 3, chatDays: 20 };
+  for (const character of CREW) {
+    const chat = crewSystemPrompt({ ...base, character });
+    assert.ok(chat.includes(STORY[2].takes[character]), `${character}: their side of the latest news`);
+    assert.ok(chat.includes(HEART[character].humor) && /Never use guilt/.test(chat) && /old friends/.test(chat), character);
+    assert.ok(/never romantic/i.test(chat) && /you're an AI character/.test(chat) && /helpline/.test(chat), character);
+    const message = crewMessagePrompt({ ...base, character, thread: [], reason: { kind: "story", episode: 3 } });
+    for (const part of [STORY[3].facts, STORY[3].takes[character], STORY[3].tip, STORY[3].hook, "No guilt or pressure"]) {
+      assert.ok(message.includes(part), `${character}: ${part.slice(0, 40)}`);
+    }
+  }
 });
 
 // ── App texts ────────────────────────────────────────────

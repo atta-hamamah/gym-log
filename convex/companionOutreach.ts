@@ -9,12 +9,14 @@ import type { ChatContext, OutreachClaim, OutreachInfo } from "./companions";
 import { aiNudgesAllowed, hasActiveAI } from "./entitlements";
 import { AI_MODEL, temperatureFor } from "./aiModels";
 import { cleanMessage, crewMessagePrompt, type CrewMessageReason } from "./companionPrompt";
+import { STORY, canTell, nextEpisode } from "./crewStory";
 import { PUSH_CHANNEL, crewTitle, pushBody, sendPush, sortResults } from "./push";
 import { isCrewId, type CrewId } from "../src/companions/roster";
 
 /**
- * Messages the crew sends on their own: social check-ins, questions and
- * banter (planned by companions.dispatchOutreach), a reaction to a workout
+ * Messages the crew sends on their own: social check-ins, questions, banter
+ * and the next episode of their story (crewStory.ts), all planned by
+ * companions.dispatchOutreach; a reaction to a workout
  * that was just finished (sync.pushWorkouts), and a new character's first
  * message when they unlock (companions.refreshPoints).
  *
@@ -44,6 +46,10 @@ export const sendSocial = internalAction({
     }
     const claim: OutreachClaim | null = await ctx.runMutation(internal.companions.claimOutreach, { userId: args.userId, reaction: false });
     if (!claim) return "Not now (settings, cap, gap or quiet hours)";
+    if (claim.kind === "story") {
+      if (claim.episode === undefined) return "No episode to tell";
+      return await writeAndDeliver(ctx, info, claim.character, { kind: "story", episode: claim.episode }, "story", true);
+    }
     return await writeAndDeliver(ctx, info, claim.character, { kind: claim.kind, about: claim.about }, "outreach", true);
   },
 });
@@ -83,6 +89,8 @@ export const sendIntro = internalAction({
  * Send a test message from the crew now, ignoring the schedule and caps
  * (still needs a registered device). From the dashboard or:
  *   npx convex run companionOutreach:sendTestMessage '{"email":"you@example.com","character":"maya"}'
+ * With "kind":"story" the next episode of the crew's story is told, by that
+ * character if they can, and counts as told.
  */
 export const sendTestMessage = internalAction({
   args: { email: v.string(), character: v.optional(v.string()), kind: v.optional(v.string()) },
@@ -92,6 +100,13 @@ export const sendTestMessage = internalAction({
     const info: OutreachInfo | null = await ctx.runQuery(internal.companions.outreachInfo, { userId });
     if (!info) return "No crew profile (open the app's AI tab once)";
     const character: CrewId = isCrewId(args.character) ? args.character : "repai";
+    if (args.kind === "story") {
+      const chat: ChatContext = await ctx.runQuery(internal.companions.chatContext, { userId, character });
+      const next = nextEpisode(chat.storyTold, info.unlocked.filter(isCrewId), info.paused);
+      if (!next) return "The story is over";
+      const teller = args.character && canTell(STORY[next.index], character, info.paused) ? character : next.teller;
+      return await writeAndDeliver(ctx, info, teller, { kind: "story", episode: next.index }, "story", true);
+    }
     const kind = args.kind === "question" || args.kind === "banter" || args.kind === "followUp" ? args.kind : "checkIn";
     return await writeAndDeliver(ctx, info, character, { kind, about: character === "chad" ? "kevin" : "chad" }, "outreach", true);
   },
@@ -104,7 +119,7 @@ async function writeAndDeliver(
   info: OutreachInfo,
   character: CrewId,
   reason: CrewMessageReason,
-  kind: "outreach" | "reaction" | "intro",
+  kind: "outreach" | "reaction" | "intro" | "story",
   notify: boolean,
 ): Promise<string> {
   const userId = info.user._id;
@@ -120,6 +135,8 @@ async function writeAndDeliver(
     timeZone: info.timeZone,
     now: Date.now(),
     chatter: chat.chatter,
+    storyTold: chat.storyTold,
+    chatDays: chat.chatDays,
     thread: chat.history.slice(-THREAD_LINES),
     reason,
   });
@@ -132,7 +149,13 @@ async function writeAndDeliver(
   }
   if (!text) return "AI failed";
 
-  await ctx.runMutation(internal.companions.insertCharacterMessage, { userId, character, text, kind });
+  await ctx.runMutation(internal.companions.insertCharacterMessage, {
+    userId,
+    character,
+    text,
+    kind,
+    ...(reason.kind === "story" ? { episode: reason.episode } : {}),
+  });
   if (notify && info.settings.master && info.tokens.length > 0) {
     await deliver(ctx, info.tokens, crewTitle(info.language, character), text, { type: "companion", character, kind });
   }

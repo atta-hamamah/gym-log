@@ -11,7 +11,8 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { getCurrentUser, requireCurrentUser } from "./users";
 import { aiNudgesAllowed, inAITrial } from "./entitlements";
-import { crewSettingsValidator } from "./validators";
+import { crewMessageKind, crewSettingsValidator } from "./validators";
+import { nextEpisode, storyDue } from "./crewStory";
 import { LANGUAGE_CODES } from "./language";
 import {
   CREW,
@@ -289,6 +290,32 @@ export const clearThread = mutation({
   },
 });
 
+/**
+ * Report a crew member's message as harmful or wrong: keep a copy for us to
+ * review (messageReports) and take it out of the chat, so the user doesn't
+ * see it again and the character doesn't build on it.
+ */
+export const reportMessage = mutation({
+  args: { messageId: v.id("companionMessages") },
+  handler: async (ctx, args): Promise<void> => {
+    const user = await requireCurrentUser(ctx);
+    const message = await ctx.db.get(args.messageId);
+    if (!message || message.userId !== user._id || message.role !== "character") return;
+    const profile = await profileOf(ctx, user._id);
+    await ctx.db.insert("messageReports", {
+      userId: user._id,
+      character: message.character,
+      text: message.text,
+      kind: message.kind,
+      ...(profile?.language ? { language: profile.language } : {}),
+      messageAt: message.createdAt,
+      createdAt: Date.now(),
+    });
+    await ctx.db.delete(message._id);
+    console.warn(`[crew] Message from ${message.character} reported by user ${user._id}`);
+  },
+});
+
 // ── Internal: chats (companionChat.ts) ───────────────────
 
 export interface ChatContext {
@@ -299,6 +326,9 @@ export interface ChatContext {
   language: string;
   history: { role: "user" | "character"; text: string; at: number }[];
   chatter: { character: CrewId; text: string; at: number }[];
+  /** Episodes of the crew's story the user has heard (crewStory.ts). */
+  storyTold: number;
+  chatDays: number;
 }
 
 /** What a character knows for a reply: their thread, the crew, and what the user told the others lately. */
@@ -331,6 +361,8 @@ export const chatContext = internalQuery({
       language: profile?.language ?? "en",
       history: thread.reverse().map((m) => ({ role: m.role, text: m.text, at: m.createdAt })),
       chatter,
+      storyTold: profile?.story?.told ?? 0,
+      chatDays: profile?.chatDays ?? 0,
     };
   },
 });
@@ -367,13 +399,18 @@ export const insertCharacterMessage = internalMutation({
     userId: v.id("users"),
     character: v.string(),
     text: v.string(),
-    kind: v.union(v.literal("chat"), v.literal("reminder"), v.literal("outreach"), v.literal("reaction"), v.literal("intro")),
+    kind: crewMessageKind,
+    /** For a story message: the episode it tells. Only now does it count as told, so a failed AI call doesn't skip one. */
+    episode: v.optional(v.float64()),
   },
-  handler: async (ctx, args): Promise<void> => {
+  handler: async (ctx, { episode, ...args }): Promise<void> => {
     const now = Date.now();
     await ctx.db.insert("companionMessages", { ...args, role: "character", createdAt: now });
     const profile = await profileOf(ctx, args.userId);
     if (!profile) return;
+    if (episode !== undefined) {
+      await ctx.db.patch(profile._id, { story: { told: Math.max(profile.story?.told ?? 0, episode + 1), at: now } });
+    }
     if (args.kind === "chat") {
       // The user is in the chat waiting for this reply: it's read.
       await ctx.db.patch(profile._id, { lastRead: { ...profile.lastRead, [args.character]: now } });
@@ -440,15 +477,19 @@ export const stopOutreach = internalMutation({
 
 export interface OutreachClaim {
   character: CrewId;
-  kind: OutreachKind;
+  kind: OutreachKind | "story";
   /** For banter: who it's about. */
   about?: CrewId;
+  /** For the story: which episode (a position in crewStory.STORY). */
+  episode?: number;
 }
 
 /**
  * Reserve a social message (or a workout reaction) before spending an AI
  * call: checks the settings, today's cap, the gap and quiet hours, picks who
- * writes and about what, and plans the next one. Null when nothing may go out.
+ * writes and about what, and plans the next one. When the crew's story has a
+ * new episode due, it takes this slot (never an extra message). Null when
+ * nothing may go out.
  */
 export const claimOutreach = internalMutation({
   args: { userId: v.id("users"), reaction: v.boolean() },
@@ -474,14 +515,18 @@ export const claimOutreach = internalMutation({
       return null;
     }
 
-    const character = pickSender(candidates, profile.lastMessagedAt ?? {}, Math.random())!;
+    const episode =
+      !args.reaction && storyDue({ now, story: profile.story, lastActiveAt: profile.lastActiveAt, unlocked: profile.unlocked })
+        ? nextEpisode(profile.story?.told ?? 0, candidates, pausedOf(settings))
+        : null;
+    const character = episode?.teller ?? pickSender(candidates, profile.lastMessagedAt ?? {}, Math.random())!;
     const userLines = await ctx.db
       .query("companionMessages")
       .withIndex("by_userId_createdAt", (q) => q.eq("userId", args.userId).gt("createdAt", now - CHATTER_MS))
       .take(50);
     // Banter is about someone else the user has met (and hasn't paused).
     const pool = CREW.filter((id) => id !== character && profile.unlocked.includes(id) && settings.characters[id].active);
-    const kind = pickOutreachKind(Math.random(), pool.length + 1, userLines.some((m) => m.role === "user"));
+    const kind = episode ? "story" : pickOutreachKind(Math.random(), pool.length + 1, userLines.some((m) => m.role === "user"));
     const about = kind === "banter" && pool.length ? pool[Math.floor(Math.random() * pool.length)] : undefined;
 
     const updated: Profile = {
@@ -498,7 +543,7 @@ export const claimOutreach = internalMutation({
       lastMessagedAt: updated.lastMessagedAt,
     });
     await planOutreach(ctx, updated, timeZone);
-    return { character, kind, ...(about ? { about } : {}) };
+    return { character, kind, ...(about ? { about } : {}), ...(episode ? { episode: episode.index } : {}) };
   },
 });
 

@@ -149,4 +149,5 @@ export const crewMessageKind = v.union(
   v.literal("outreach"),
   v.literal("reaction"),
   v.literal("intro"),
+  v.literal("story"),
 );

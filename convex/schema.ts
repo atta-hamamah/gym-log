@@ -230,6 +230,19 @@ export default defineSchema({
     .index("by_userId_createdAt", ["userId", "createdAt"])
     .index("by_userId_character_createdAt", ["userId", "character", "createdAt"]),
 
+  // Crew messages users reported as harmful or wrong (companions.reportMessage). Review them in the dashboard.
+  messageReports: defineTable({
+    userId: v.id("users"),
+    character: v.string(),
+    text: v.string(),
+    kind: crewMessageKind,
+    language: v.optional(v.string()),
+    /** When the message was written, and when it was reported. */
+    messageAt: v.float64(),
+    createdAt: v.float64(),
+  })
+    .index("by_userId", ["userId"]),
+
   // One row per user: unlocks, points, read markers, settings and outreach schedule.
   companionProfile: defineTable({
     userId: v.id("users"),
@@ -255,6 +268,8 @@ export default defineSchema({
     lastOutreachAt: v.optional(v.float64()),
     /** Character → last time they messaged the user on their own. */
     lastMessagedAt: v.optional(v.record(v.string(), v.float64())),
+    /** The crew's story (crewStory.ts): episodes told so far, and when the last one was (ms). */
+    story: v.optional(v.object({ told: v.float64(), at: v.float64() })),
     updatedAt: v.float64(),
   })
     .index("by_userId", ["userId"])
