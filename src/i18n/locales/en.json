@@ -1315,6 +1315,15 @@
     "clearChat": "Clear chat",
     "clearChatTitle": "Clear your chat with {{name}}?",
     "clearChatMessage": "Every message in this chat will be deleted. This can't be undone.",
+    "reportMessage": "Report message",
+    "reportHint": "Press and hold to report this message",
+    "reportTitle": "Report this message?",
+    "reportBody": "We'll review a copy of it, and it will be removed from this chat. This can't be undone.",
+    "reportConfirm": "Report",
+    "reportThanksTitle": "Thanks for telling us",
+    "reportThanksBody": "The message was removed and sent to us for review.",
+    "reportFailed": "Couldn't send the report. Check your connection and try again.",
+    "reportRetry": "Try again",
     "characters": {
       "repai": {
         "name": "RepAI",

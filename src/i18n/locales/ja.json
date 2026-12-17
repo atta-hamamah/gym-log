@@ -1315,6 +1315,15 @@
     "clearChat": "チャットを消去",
     "clearChatTitle": "{{name}}とのチャットを消去しますか？",
     "clearChatMessage": "このチャットのメッセージがすべて削除されます。この操作は取り消せません。",
+    "reportMessage": "メッセージを報告",
+    "reportHint": "長押しするとこのメッセージを報告できます",
+    "reportTitle": "このメッセージを報告しますか？",
+    "reportBody": "メッセージのコピーを確認し、このチャットからは削除します。この操作は取り消せません。",
+    "reportConfirm": "報告する",
+    "reportThanksTitle": "ご報告ありがとうございます",
+    "reportThanksBody": "メッセージを削除し、確認のため送信しました。",
+    "reportFailed": "報告を送信できませんでした。接続を確認して、もう一度お試しください。",
+    "reportRetry": "もう一度試す",
     "characters": {
       "repai": {
         "name": "RepAI",

@@ -1315,6 +1315,15 @@
     "clearChat": "Limpar conversa",
     "clearChatTitle": "Limpar sua conversa com {{name}}?",
     "clearChatMessage": "Todas as mensagens desta conversa serão excluídas. Não dá para desfazer.",
+    "reportMessage": "Denunciar mensagem",
+    "reportHint": "Toque e segure para denunciar esta mensagem",
+    "reportTitle": "Denunciar esta mensagem?",
+    "reportBody": "Vamos analisar uma cópia dela, e ela será removida desta conversa. Não dá para desfazer.",
+    "reportConfirm": "Denunciar",
+    "reportThanksTitle": "Obrigado por avisar",
+    "reportThanksBody": "A mensagem foi removida e enviada para nossa análise.",
+    "reportFailed": "Não foi possível enviar a denúncia. Verifique sua conexão e tente de novo.",
+    "reportRetry": "Tentar de novo",
     "characters": {
       "repai": {
         "name": "RepAI",

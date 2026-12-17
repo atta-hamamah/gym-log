@@ -1335,6 +1335,15 @@
     "clearChat": "مسح المحادثة",
     "clearChatTitle": "مسح محادثتك مع {{name}}؟",
     "clearChatMessage": "سيتم حذف كل رسائل هذه المحادثة. لا يمكن التراجع عن ذلك.",
+    "reportMessage": "الإبلاغ عن الرسالة",
+    "reportHint": "اضغط مطولاً للإبلاغ عن هذه الرسالة",
+    "reportTitle": "الإبلاغ عن هذه الرسالة؟",
+    "reportBody": "سنراجع نسخة منها، وستُحذف من هذه المحادثة. لا يمكن التراجع عن ذلك.",
+    "reportConfirm": "إبلاغ",
+    "reportThanksTitle": "شكراً لإخبارنا",
+    "reportThanksBody": "حُذفت الرسالة وأُرسلت إلينا للمراجعة.",
+    "reportFailed": "تعذّر إرسال البلاغ. تحقق من اتصالك وحاول مرة أخرى.",
+    "reportRetry": "حاول مرة أخرى",
     "characters": {
       "repai": {
         "name": "RepAI",

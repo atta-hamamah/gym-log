@@ -1315,6 +1315,15 @@
     "clearChat": "Hapus chat",
     "clearChatTitle": "Hapus chat-mu dengan {{name}}?",
     "clearChatMessage": "Semua pesan di chat ini akan dihapus. Ini tidak bisa dibatalkan.",
+    "reportMessage": "Laporkan pesan",
+    "reportHint": "Tekan dan tahan untuk melaporkan pesan ini",
+    "reportTitle": "Laporkan pesan ini?",
+    "reportBody": "Kami akan meninjau salinannya, dan pesan ini akan dihapus dari chat. Ini tidak bisa dibatalkan.",
+    "reportConfirm": "Laporkan",
+    "reportThanksTitle": "Terima kasih sudah memberi tahu",
+    "reportThanksBody": "Pesan sudah dihapus dan dikirim ke kami untuk ditinjau.",
+    "reportFailed": "Laporan tidak bisa dikirim. Periksa koneksimu dan coba lagi.",
+    "reportRetry": "Coba lagi",
     "characters": {
       "repai": {
         "name": "RepAI",

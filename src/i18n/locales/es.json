@@ -1315,6 +1315,15 @@
     "clearChat": "Borrar chat",
     "clearChatTitle": "¿Borrar tu chat con {{name}}?",
     "clearChatMessage": "Se eliminarán todos los mensajes de este chat. No se puede deshacer.",
+    "reportMessage": "Reportar mensaje",
+    "reportHint": "Mantén pulsado para reportar este mensaje",
+    "reportTitle": "¿Reportar este mensaje?",
+    "reportBody": "Revisaremos una copia y se eliminará de este chat. No se puede deshacer.",
+    "reportConfirm": "Reportar",
+    "reportThanksTitle": "Gracias por avisarnos",
+    "reportThanksBody": "El mensaje se eliminó y nos llegó para revisarlo.",
+    "reportFailed": "No se pudo enviar el reporte. Revisa tu conexión e inténtalo de nuevo.",
+    "reportRetry": "Reintentar",
     "characters": {
       "repai": {
         "name": "RepAI",

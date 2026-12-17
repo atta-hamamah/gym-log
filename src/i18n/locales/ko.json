@@ -1315,6 +1315,15 @@
     "clearChat": "채팅 지우기",
     "clearChatTitle": "{{name}}와(과)의 채팅을 지울까요?",
     "clearChatMessage": "이 채팅의 모든 메시지가 삭제돼요. 되돌릴 수 없어요.",
+    "reportMessage": "메시지 신고",
+    "reportHint": "길게 눌러 이 메시지를 신고하세요",
+    "reportTitle": "이 메시지를 신고할까요?",
+    "reportBody": "메시지 사본을 검토하고, 이 채팅에서는 삭제할게요. 되돌릴 수 없어요.",
+    "reportConfirm": "신고",
+    "reportThanksTitle": "알려 주셔서 감사해요",
+    "reportThanksBody": "메시지를 삭제하고 검토를 위해 전달했어요.",
+    "reportFailed": "신고를 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "reportRetry": "다시 시도",
     "characters": {
       "repai": {
         "name": "RepAI",

@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
+  Pressable,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -16,8 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Bell, MessageCircle, MoreVertical, PauseCircle, PlayCircle, Trash2 } from 'lucide-react-native';
+import { ArrowUp, Bell, Flag, MessageCircle, MoreVertical, PauseCircle, PlayCircle, Trash2 } from 'lucide-react-native';
 import { api } from '../../convex/_generated/api';
+import type { Id } from '../../convex/_generated/dataModel';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { IconButton } from '../components/IconButton';
@@ -37,12 +39,20 @@ import { chatTime, dayLabel, differentDay } from '../companions/format';
 import { CREW_INFO, isCrewId, type CrewId } from '../companions/roster';
 
 const PAGE = 80;
+/** Offline, Convex keeps retrying quietly: after this long, say the report didn't go through. */
+const REPORT_TIMEOUT_MS = 15_000;
 
 interface Bubble {
   id: string;
   role: 'user' | 'character' | 'error';
   text: string;
   at: number;
+}
+
+/** Reporting a message: picked (long press) → confirm → sending → done, or failed. */
+interface Report {
+  id: Id<'companionMessages'>;
+  step: 'picked' | 'confirm' | 'sending' | 'done' | 'failed';
 }
 
 /** A private chat with one crew member. Messages live on the server, so they're on every device. */
@@ -63,6 +73,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   const send = useAction(api.companionChat.send);
   const markRead = useMutation(api.companions.markRead);
   const clearThread = useMutation(api.companions.clearThread);
+  const reportMessage = useMutation(api.companions.reportMessage);
   const { currentWorkout } = useWorkout();
   const { refreshSubscriptionState } = useSubscription();
   const { crewSettings, updateCrewSettings } = useNotifications();
@@ -73,6 +84,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   const [errors, setErrors] = useState<Bubble[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [report, setReport] = useState<Report | null>(null);
 
   const status = home?.characters.find(c => c.id === character)?.status;
   const available = status === undefined || status === 'active';
@@ -135,11 +147,33 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
     });
   };
 
+  const sendReport = async () => {
+    if (!report) return;
+    const { id } = report;
+    setReport({ id, step: 'sending' });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        reportMessage({ messageId: id }),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), REPORT_TIMEOUT_MS); }),
+      ]);
+      setReport({ id, step: 'done' });
+    } catch {
+      setReport({ id, step: 'failed' });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
   const renderItem = ({ item, index }: { item: Bubble; index: number }) => {
     const older = data[index + 1];
     const separator = !older || differentDay(older.at, item.at);
     const isUser = item.role === 'user';
     const isError = item.role === 'error';
+    // Only the crew's own messages can be reported.
+    const pick = item.role === 'character'
+      ? () => setReport({ id: item.id as Id<'companionMessages'>, step: 'picked' })
+      : undefined;
     return (
       <View>
         {separator ? (
@@ -149,7 +183,12 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
         ) : null}
         <View style={[styles.messageRow, isUser && styles.messageRowUser]}>
           {!isUser ? <CrewAvatar id={character} size={28} /> : null}
-          <View
+          <Pressable
+            onLongPress={pick}
+            disabled={!pick}
+            accessibilityHint={pick ? t('crew.reportHint') : undefined}
+            accessibilityActions={pick ? [{ name: 'longpress', label: t('crew.reportMessage') }] : undefined}
+            onAccessibilityAction={pick}
             style={[
               styles.bubble,
               isUser
@@ -165,7 +204,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
             <Typography variant="caption" color={isUser ? colors.onPrimary : colors.textMuted} style={styles.time}>
               {chatTime(item.at, i18n.language)}
             </Typography>
-          </View>
+          </Pressable>
         </View>
       </View>
     );
@@ -303,6 +342,35 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      {/* Long press on a crew message */}
+      <Modal visible={report?.step === 'picked'} transparent animationType="fade" onRequestClose={() => setReport(null)}>
+        <TouchableWithoutFeedback onPress={() => setReport(null)}>
+          <View style={[styles.menuBackdrop, styles.messageMenuBackdrop]}>
+            <View style={styles.menu}>
+              <MenuItem
+                icon={c => <Flag color={c} size={18} />}
+                label={t('crew.reportMessage')}
+                destructive
+                onPress={() => setReport(r => (r ? { ...r, step: 'confirm' } : null))}
+                colors={colors}
+              />
+            </View>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+
+      <ConfirmationModal
+        visible={!!report && report.step !== 'picked'}
+        title={report?.step === 'done' ? t('crew.reportThanksTitle') : t('crew.reportTitle')}
+        message={t(report?.step === 'done' ? 'crew.reportThanksBody' : report?.step === 'failed' ? 'crew.reportFailed' : 'crew.reportBody')}
+        confirmText={t(report?.step === 'done' ? 'common.ok' : report?.step === 'failed' ? 'crew.reportRetry' : 'crew.reportConfirm')}
+        cancelText={t('common.cancel')}
+        variant={report?.step === 'done' ? 'primary' : 'danger'}
+        loading={report?.step === 'sending'}
+        onCancel={report?.step === 'done' ? undefined : () => setReport(null)}
+        onConfirm={() => (report?.step === 'done' ? setReport(null) : sendReport())}
+      />
 
       <ConfirmationModal
         visible={confirmClear}
@@ -471,6 +539,11 @@ const createStyles = (colors: ThemeColors, bottomInset: number) => StyleSheet.cr
     alignItems: 'flex-end',
     paddingTop: 70,
     paddingHorizontal: 12,
+  },
+  messageMenuBackdrop: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 0,
   },
   menu: {
     minWidth: 230,

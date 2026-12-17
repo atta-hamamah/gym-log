@@ -1315,6 +1315,15 @@
     "clearChat": "Effacer la discussion",
     "clearChatTitle": "Effacer ta discussion avec {{name}} ?",
     "clearChatMessage": "Tous les messages de cette discussion seront supprimés. C'est irréversible.",
+    "reportMessage": "Signaler le message",
+    "reportHint": "Appuie longuement pour signaler ce message",
+    "reportTitle": "Signaler ce message ?",
+    "reportBody": "Nous en examinerons une copie, et il sera supprimé de cette discussion. C'est irréversible.",
+    "reportConfirm": "Signaler",
+    "reportThanksTitle": "Merci de nous l'avoir dit",
+    "reportThanksBody": "Le message a été supprimé et nous a été envoyé pour examen.",
+    "reportFailed": "Impossible d'envoyer le signalement. Vérifie ta connexion et réessaie.",
+    "reportRetry": "Réessayer",
     "characters": {
       "repai": {
         "name": "RepAI",

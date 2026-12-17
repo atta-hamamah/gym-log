@@ -1315,6 +1315,15 @@
     "clearChat": "Chat leeren",
     "clearChatTitle": "Chat mit {{name}} leeren?",
     "clearChatMessage": "Alle Nachrichten in diesem Chat werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "reportMessage": "Nachricht melden",
+    "reportHint": "Gedrückt halten, um diese Nachricht zu melden",
+    "reportTitle": "Diese Nachricht melden?",
+    "reportBody": "Wir prüfen eine Kopie davon, und sie wird aus diesem Chat entfernt. Das lässt sich nicht rückgängig machen.",
+    "reportConfirm": "Melden",
+    "reportThanksTitle": "Danke für den Hinweis",
+    "reportThanksBody": "Die Nachricht wurde entfernt und zur Prüfung an uns gesendet.",
+    "reportFailed": "Die Meldung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
+    "reportRetry": "Erneut versuchen",
     "characters": {
       "repai": {
         "name": "RepAI",

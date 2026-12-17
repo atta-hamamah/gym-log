@@ -21,6 +21,7 @@ import type * as companionChat from "../companionChat.js";
 import type * as companionOutreach from "../companionOutreach.js";
 import type * as companionPrompt from "../companionPrompt.js";
 import type * as companions from "../companions.js";
+import type * as crewStory from "../crewStory.js";
 import type * as crons from "../crons.js";
 import type * as entitlements from "../entitlements.js";
 import type * as http from "../http.js";
@@ -60,6 +61,7 @@ declare const fullApi: ApiFromModules<{
   companionOutreach: typeof companionOutreach;
   companionPrompt: typeof companionPrompt;
   companions: typeof companions;
+  crewStory: typeof crewStory;
   crons: typeof crons;
   entitlements: typeof entitlements;
   http: typeof http;

@@ -1315,6 +1315,15 @@
     "clearChat": "Sohbeti temizle",
     "clearChatTitle": "{{name}} ile sohbetin temizlensin mi?",
     "clearChatMessage": "Bu sohbetteki tüm mesajlar silinecek. Bu işlem geri alınamaz.",
+    "reportMessage": "Mesajı bildir",
+    "reportHint": "Bu mesajı bildirmek için basılı tut",
+    "reportTitle": "Bu mesaj bildirilsin mi?",
+    "reportBody": "Bir kopyasını inceleyeceğiz ve mesaj bu sohbetten kaldırılacak. Bu işlem geri alınamaz.",
+    "reportConfirm": "Bildir",
+    "reportThanksTitle": "Haber verdiğin için teşekkürler",
+    "reportThanksBody": "Mesaj kaldırıldı ve incelememiz için bize gönderildi.",
+    "reportFailed": "Bildirim gönderilemedi. Bağlantını kontrol edip tekrar dene.",
+    "reportRetry": "Tekrar dene",
     "characters": {
       "repai": {
         "name": "RepAI",
