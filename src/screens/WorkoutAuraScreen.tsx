@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   View,
   StyleSheet,
+  Text,
   TouchableOpacity,
   Dimensions,
   Animated,
@@ -441,7 +442,9 @@ function WorkoutAuraContent() {
                       <Typography style={styles.watermark}>
                         {characterMode === "default" ? t("aura.coachAnalysis", "AI Coach analysis") : t("aura.verifiedBy")}
                       </Typography>
-                      <Typography style={[styles.appName, { color: activeTone.fg }]}>RepAI</Typography>
+                      <Typography style={[styles.appName, { color: C.text }]}>
+                        Rep<Text style={{ color: C.primary }}>AI</Text>
+                      </Typography>
                     </View>
                   </View>
                 </ViewShot>
@@ -500,7 +503,9 @@ function WorkoutAuraContent() {
                       {t("aura.verifiedWorkout", "Verified workout")}
                     </Typography>
                   </View>
-                  <Typography style={[styles.appName, { color: C.primary }]}>RepAI</Typography>
+                  <Typography style={[styles.appName, { color: C.text }]}>
+                    Rep<Text style={{ color: C.primary }}>AI</Text>
+                  </Typography>
                 </View>
               </View>
             </ViewShot>

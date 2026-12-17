@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StatusBar, StyleSheet, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { ParticleOrb } from './ParticleOrb';
@@ -71,7 +71,9 @@ export const AppIntro: React.FC = () => {
         <Animated.View style={{ transform: [{ scale: grow }] }}>
           {firstLaunch !== null && <ParticleOrb size={size} from="scatter" shape="sphere" bleed={Math.round(size * 0.45)} />}
         </Animated.View>
-        <Animated.Text style={[styles.word, up(word)]}>RepAI</Animated.Text>
+        <Animated.Text style={[styles.word, up(word)]}>
+          Rep<Text style={{ color: BRAND.sky }}>AI</Text>
+        </Animated.Text>
         <Animated.Text style={[styles.tag, up(tag)]}>{t('home.subtitle')}</Animated.Text>
       </Pressable>
     </Animated.View>

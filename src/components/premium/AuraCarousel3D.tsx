@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Animated, PanResponder, Pressable, StyleProp, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BadgeCheck, Flame, Sofa } from 'lucide-react-native';
 import { OrbIcon } from './OrbIcon';
 import { useTranslation } from 'react-i18next';
 import { Typography } from '../Typography';
 import { useTheme } from '../../context/ThemeContext';
-import { AURA_STYLE, AuraCharacter } from './brand';
+import { AURA_STYLE, AuraCharacter, BRAND } from './brand';
 import { useReducedMotion } from './useReducedMotion';
 
 export const AURA_ORDER: AuraCharacter[] = ['coach', 'chad', 'kevin'];
@@ -100,7 +100,9 @@ export const AuraSampleCard: React.FC<{
               {t('aura.verifiedBy')}
             </Typography>
           </View>
-          <Typography style={styles.brand}>RepAI</Typography>
+          <Typography style={styles.brand}>
+            Rep<Text style={{ color: BRAND.sky }}>AI</Text>
+          </Typography>
         </View>
       </View>
     </View>
