@@ -19,6 +19,8 @@ import { CrewScreen } from '../screens/CrewScreen';
 import { CompanionChatScreen } from '../screens/CompanionChatScreen';
 import { NotificationSettingsScreen } from '../screens/NotificationSettingsScreen';
 import { isCrewId } from '../companions/roster';
+import { initAnalytics, track, trackScreen } from '../services/analytics';
+import { maybeAskForReview } from '../services/reviewPrompt';
 import WorkoutAuraScreen from '../screens/WorkoutAuraScreen';
 import { AIWorkoutPreviewScreen } from '../screens/AIWorkoutPreviewScreen';
 import { TrainingPlanScreen } from '../screens/TrainingPlanScreen';
@@ -197,7 +199,17 @@ export const AppNavigator = () => {
     const { loading } = useSubscription();
     // The rest timer pill shows everywhere except the workout screen (it has its own timer).
     const [routeName, setRouteName] = useState<string | undefined>();
-    const trackRoute = () => setRouteName(navigationRef.getCurrentRoute()?.name);
+    const trackRoute = () => {
+        // Tab screens ("Home", ...) are nested routes, so the typed root names don't list them.
+        const name: string | undefined = navigationRef.getCurrentRoute()?.name;
+        setRouteName(name);
+        trackScreen(name);
+        // Back on Home after a good workout is the moment to ask for a rating.
+        if (name === 'Home') maybeAskForReview();
+    };
+    useEffect(() => {
+        initAnalytics();
+    }, []);
     // The "workout in progress" pill sits just above the tab bar, on the tab screens only.
     const insets = useSafeAreaInsets();
     const tabBarHeight = 64 + Math.max(insets.bottom, Platform.OS === 'ios' ? 0 : 10);
@@ -225,8 +237,10 @@ export const AppNavigator = () => {
             if (!response) return;
             const id = response.notification.request.identifier;
             const data = response.notification.request.content.data as { type?: string; character?: string } | undefined;
-            if (handledResponse.current === id || data?.type !== 'companion' || !isCrewId(data.character)) return;
+            if (handledResponse.current === id) return;
             handledResponse.current = id;
+            track('notification_open', { type: data?.type ?? 'other', character: data?.character });
+            if (data?.type !== 'companion' || !isCrewId(data.character)) return;
             const character = data.character;
             let tries = 0;
             const go = () => {

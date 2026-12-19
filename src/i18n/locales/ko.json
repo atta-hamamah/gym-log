@@ -1460,5 +1460,25 @@
       "addTime": "지난번보다 5초 더.",
       "holdTime": "모든 세트가 도달할 때까지 같은 시간으로 한 번 더."
     }
+  },
+  "heardFrom": {
+    "title": "RepAI를 어떻게 알게 되셨나요?",
+    "subtitle": "한 번만 탭하세요. 1인 개발자가 무엇이 효과가 있는지 아는 데 도움이 돼요.",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "reddit": "Reddit",
+    "friend": "친구",
+    "creator": "팔로우하는 크리에이터",
+    "playStore": "Google Play 검색",
+    "website": "RepAI 웹사이트",
+    "other": "기타",
+    "creatorName": "어떤 크리에이터인가요? (선택)",
+    "done": "완료",
+    "skip": "건너뛰기"
+  },
+  "usageStats": {
+    "title": "사용 통계 공유",
+    "desc": "열어 본 화면, 마친 운동 같은 익명 수치예요. 무엇을 들었는지는 절대 보내지 않아요. RepAI 개선에 도움이 돼요."
   }
 }

@@ -33,6 +33,7 @@ import { GlowButton } from '../components/premium/GlowButton';
 import { GradientRingCard } from '../components/premium/GradientRingCard';
 import { CoachChatDemo } from '../components/premium/CoachChatDemo';
 import { AuraCarousel3D } from '../components/premium/AuraCarousel3D';
+import { track } from '../services/analytics';
 
 const PLAN_FEATURES = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'];
 const HERO_3D_HEIGHT = 210;
@@ -87,6 +88,11 @@ export const AIGateScreen = ({ navigation }: any) => {
   useEffect(() => {
     Animated.timing(enter, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [enter]);
+
+  // Each visit to the AI tab without AI Coach counts as one paywall view.
+  useEffect(() => {
+    if (focused && !hasAIEntitlement) track('paywall_viewed', { source: 'ai_tab' });
+  }, [focused, hasAIEntitlement]);
   const rise = (from: number) => ({
     opacity: enter,
     transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [from, 0] }) }],

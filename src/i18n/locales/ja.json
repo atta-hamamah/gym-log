@@ -1460,5 +1460,25 @@
       "addTime": "前回より5秒長く。",
       "holdTime": "全セットで届くまで、同じ時間をもう一度。"
     }
+  },
+  "heardFrom": {
+    "title": "RepAIをどこで知りましたか？",
+    "subtitle": "タップひとつで答えられます。個人開発者が何が効果的かを知る助けになります。",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "reddit": "Reddit",
+    "friend": "友人",
+    "creator": "フォローしているクリエイター",
+    "playStore": "Google Playで検索",
+    "website": "RepAIのウェブサイト",
+    "other": "その他",
+    "creatorName": "どのクリエイターですか？（任意）",
+    "done": "完了",
+    "skip": "スキップ"
+  },
+  "usageStats": {
+    "title": "利用統計を共有",
+    "desc": "開いた画面や完了したワークアウトなどの匿名の数値です。何を挙げたかは送信しません。RepAIの改善に役立ちます。"
   }
 }

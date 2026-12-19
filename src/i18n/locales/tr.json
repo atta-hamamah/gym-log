@@ -1460,5 +1460,25 @@
       "addTime": "Geçen seferden 5 saniye uzun.",
       "holdTime": "Her set ulaşana kadar aynı süre bir kez daha."
     }
+  },
+  "heardFrom": {
+    "title": "RepAI'yi nereden duydun?",
+    "subtitle": "Tek dokunuş. Tek başına çalışan bir geliştiricinin neyin işe yaradığını görmesine yardım eder.",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "reddit": "Reddit",
+    "friend": "Bir arkadaş",
+    "creator": "Takip ettiğim bir içerik üreticisi",
+    "playStore": "Google Play'de ararken",
+    "website": "RepAI'nin web sitesi",
+    "other": "Başka bir yer",
+    "creatorName": "Hangi içerik üreticisi? (isteğe bağlı)",
+    "done": "Tamam",
+    "skip": "Geç"
+  },
+  "usageStats": {
+    "title": "Kullanım istatistiklerini paylaş",
+    "desc": "Açılan ekranlar ve biten antrenmanlar gibi anonim sayılar. Kaldırdıkların asla değil. RepAI'yi geliştirmemize yardım eder."
   }
 }

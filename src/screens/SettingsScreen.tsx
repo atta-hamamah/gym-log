@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, TextInput, ScrollView, Share, TouchableOpacity, I18nManager, NativeModules, Modal } from 'react-native';
+import { View, StyleSheet, TextInput, ScrollView, Share, TouchableOpacity, I18nManager, NativeModules, Modal, Switch } from 'react-native';
+import { isAnalyticsEnabled, setAnalyticsEnabled } from '../services/analytics';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { Typography } from '../components/Typography';
 import { Button } from '../components/Button';
@@ -19,7 +20,7 @@ import { generateId } from '../utils/generateId';
 import { useAccount } from '../services/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { Check, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell } from 'lucide-react-native';
+import { Check, CreditCard, LogOut, LogIn, Sun, Moon, Target, Ruler, Cloud, CloudOff, RefreshCw, AlertTriangle, Dumbbell, Globe, Scale, Download, Trash2, UserX, ChevronDown, ChevronUp, Bell, BarChart3 } from 'lucide-react-native';
 import { OrbIcon } from '../components/premium/OrbIcon';
 import { ForwardChevron } from '../components/DirectionalIcons';
 import { formatDate } from '../utils/dates';
@@ -67,6 +68,7 @@ export const SettingsScreen = ({ navigation }: any) => {
     const updateProfile = useMutation(api.users.updateProfile);
     const convexUser = useQuery(api.users.me, isSignedIn ? {} : 'skip');
     const [restoring, setRestoring] = useState(false);
+    const [usageStats, setUsageStats] = useState(isAnalyticsEnabled());
     const [weight, setWeight] = useState('');
     const [bodyFat, setBodyFat] = useState('');
     const [height, setHeight] = useState('');
@@ -951,6 +953,22 @@ export const SettingsScreen = ({ navigation }: any) => {
                             showChevron={false}
                         />
                     </>
+                    <ListRow
+                        title={t('usageStats.title')}
+                        subtitle={t('usageStats.desc')}
+                        icon={c => <BarChart3 color={c} size={17} />}
+                        right={
+                            <Switch
+                                value={usageStats}
+                                onValueChange={on => {
+                                    setUsageStats(on);
+                                    setAnalyticsEnabled(on);
+                                }}
+                                trackColor={{ false: colors.border, true: colors.primary }}
+                                thumbColor={colors.onPrimary}
+                            />
+                        }
+                    />
                     <ListRow
                         title={t('settings.clearAllData')}
                         icon={c => <Trash2 color={c} size={17} />}

@@ -36,6 +36,7 @@ import { Tone, toneColors } from "../theme/tones";
 import { EXERCISES, getExerciseName } from "../constants/exercises";
 import { TiltCard } from "../components/premium/TiltCard";
 import { AIUpsellSheet } from "../components/premium/AIUpsellSheet";
+import { track } from "../services/analytics";
 
 // The share card is always dark (it is made to be posted to stories), so it uses the dark palette directly.
 // Each voice keeps its colour: the coach in the app's blue, Chad in amber, Kevin in violet.
@@ -319,6 +320,7 @@ function WorkoutAuraContent() {
         mimeType: "image/jpeg",
         dialogTitle: t("aura.shareTitle"),
       });
+      track("card_shared", { card: viewMode, free_aura: viewMode === "aura" && !!aura?.free });
     } catch (e) {
       console.error(e);
     }
@@ -502,7 +504,7 @@ function WorkoutAuraContent() {
                       <Typography style={styles.watermark}>
                         {characterMode === "default" ? t("aura.coachAnalysis", "AI Coach analysis") : t("aura.verifiedBy")}
                       </Typography>
-                      <BrandMark site={!!aura?.free} />
+                      <BrandMark />
                     </View>
                     {aura?.free ? (
                       <View style={[styles.freeBanner, { borderColor: activeTone.fg }]}>
@@ -566,7 +568,7 @@ function WorkoutAuraContent() {
                       {t("aura.verifiedWorkout", "Verified workout")}
                     </Typography>
                   </View>
-                  <BrandMark site={!isAISubscriber} />
+                  <BrandMark />
                 </View>
               </View>
             </ViewShot>
@@ -642,14 +644,14 @@ function WorkoutAuraContent() {
   );
 }
 
-/** "RepAI" in the card's corner; free users' cards add the site, so a shared card says where to get one. */
-function BrandMark({ site }: { site: boolean }) {
+/** "RepAI" in the card's corner, with the site under it, so every shared card says where to get the app. */
+function BrandMark() {
   return (
     <View style={{ alignItems: "flex-end" }}>
       <Typography style={[styles.appName, { color: C.text }]}>
         Rep<Text style={{ color: C.primary }}>AI</Text>
       </Typography>
-      {site ? <Typography style={styles.site}>repai.shop</Typography> : null}
+      <Typography style={styles.site}>repai.shop</Typography>
     </View>
   );
 }

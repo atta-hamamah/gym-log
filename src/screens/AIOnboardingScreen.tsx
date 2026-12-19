@@ -30,6 +30,7 @@ import { isProfileComplete } from '../utils/profile';
 import { TrainingProfileForm, trainingProfileArgs, trainingProfileOf } from '../components/TrainingProfileForm';
 import type { TrainingProfile } from '../types';
 import type { SyncProgress, SyncReport } from '../services/cloudSync';
+import { track } from '../services/analytics';
 
 /**
  * Account flow for AI Coach. Each step waits for real state instead of timers:
@@ -178,6 +179,7 @@ export const AIOnboardingScreen = ({ navigation, route }: any) => {
         setError(codeError(verifyError, 'aiOnboarding.verifyCodeFailed'));
         return;
       }
+      track(effectiveAuthMode === 'signup' ? 'sign_up' : 'login', { method: 'email' });
       // RevenueCat follows the signed-in user automatically, which moves a
       // purchase made before sign-up onto this account.
       setStep('linking');

@@ -10,6 +10,7 @@ import { Typography } from '../components/Typography';
 import { NeedsAccountBanner } from '../components/NeedsAccountBanner';
 import { PlanHomeCard } from '../components/PlanHomeCard';
 import { AIUpsellSheet } from '../components/premium/AIUpsellSheet';
+import { HeardFromSheet } from '../components/HeardFromSheet';
 import { useWorkout } from '../context/WorkoutContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useAccount } from '../services/auth';
@@ -282,6 +283,9 @@ export const HomeScreen = ({ navigation }: any) => {
                     navigation.navigate('Main', { screen: 'AI' });
                 }}
             />
+
+            {/* Asked once, on the first visit: where did this user come from? */}
+            <HeardFromSheet />
         </ScreenLayout>
     );
 };

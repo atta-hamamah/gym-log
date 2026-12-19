@@ -5,6 +5,8 @@ import { generateId } from '../utils/generateId';
 import { EXERCISES } from '../constants/exercises';
 import { detectPRs, createPRRecords } from '../utils/prDetection';
 import { useCloudSync } from './CloudSyncContext';
+import { track } from '../services/analytics';
+import { noteFinishedWorkout } from '../services/reviewPrompt';
 
 interface WorkoutContextType {
     workouts: WorkoutSession[];
@@ -209,6 +211,18 @@ export const WorkoutProvider: React.FC<{ children: React.ReactNode }> = ({ child
         // Saved locally first and queued for upload — never lost if the upload fails.
         await StorageService.saveWorkout(completedSession);
         setWorkouts(prev => [completedSession, ...prev.filter(w => w.id !== completedSession.id)]);
+
+        // Statistics and the rating prompt: counts only, never what was lifted.
+        const workoutNumber = workouts.filter(w => w.endTime && w.id !== completedSession.id).length + 1;
+        track('workout_finished', {
+            workout_number: workoutNumber,
+            duration_min: Math.round((completedSession.endTime! - completedSession.startTime) / 60000),
+            exercises: completedSession.exercises.length,
+            sets: completedSession.exercises.reduce((n, e) => n + e.sets.length, 0),
+            prs: detected.length,
+        });
+        if (detected.length > 0) track('pr_hit', { count: detected.length });
+        noteFinishedWorkout(workoutNumber, detected.length);
 
         // When cloud sync is active, upload now to get the cloud ID the AI summary needs.
         const convexWorkoutId = await pushWorkoutNow(completedSession.id);

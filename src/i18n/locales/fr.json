@@ -1460,5 +1460,25 @@
       "addTime": "5 secondes de plus que la dernière fois.",
       "holdTime": "Le même temps encore, jusqu’à ce que chaque série l’atteigne."
     }
+  },
+  "heardFrom": {
+    "title": "Comment avez-vous connu RepAI ?",
+    "subtitle": "Un seul geste. Ça aide un développeur solo à savoir ce qui marche.",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "reddit": "Reddit",
+    "friend": "Un ami",
+    "creator": "Un créateur que je suis",
+    "playStore": "En cherchant sur Google Play",
+    "website": "Le site de RepAI",
+    "other": "Ailleurs",
+    "creatorName": "Quel créateur ? (facultatif)",
+    "done": "OK",
+    "skip": "Passer"
+  },
+  "usageStats": {
+    "title": "Partager les statistiques d'utilisation",
+    "desc": "Des chiffres anonymes, comme les écrans ouverts et les séances terminées. Jamais ce que vous soulevez. Cela nous aide à améliorer RepAI."
   }
 }

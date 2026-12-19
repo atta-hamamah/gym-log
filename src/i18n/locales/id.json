@@ -1460,5 +1460,25 @@
       "addTime": "5 detik lebih lama dari terakhir kali.",
       "holdTime": "Waktu yang sama lagi sampai setiap set mencapainya."
     }
+  },
+  "heardFrom": {
+    "title": "Dari mana kamu tahu RepAI?",
+    "subtitle": "Cukup satu ketukan. Ini membantu developer solo tahu apa yang berhasil.",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "youtube": "YouTube",
+    "reddit": "Reddit",
+    "friend": "Teman",
+    "creator": "Kreator yang aku ikuti",
+    "playStore": "Mencari di Google Play",
+    "website": "Situs RepAI",
+    "other": "Tempat lain",
+    "creatorName": "Kreator siapa? (opsional)",
+    "done": "Selesai",
+    "skip": "Lewati"
+  },
+  "usageStats": {
+    "title": "Bagikan statistik penggunaan",
+    "desc": "Angka anonim, seperti layar yang dibuka dan latihan yang selesai. Bukan beban yang kamu angkat. Ini membantu kami memperbaiki RepAI."
   }
 }

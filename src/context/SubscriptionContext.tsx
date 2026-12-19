@@ -16,6 +16,7 @@ import {
   type AIPlan,
 } from '../services/billing';
 import { SubscriptionTier } from '../types';
+import { setUserProperty, track } from '../services/analytics';
 
 export interface PurchaseResult {
   success: boolean;
@@ -168,6 +169,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     await syncBilling(); // make sure the purchase lands on the right account
     const { snapshot: next, ...result } = await enqueue(() => purchaseAIPackage(plan));
     if (next) applySnapshot(next);
+    if (result.success) track(next?.aiInTrial ? 'trial_started' : 'subscribed', { plan });
     return result;
   }, [syncBilling, enqueue, applySnapshot]);
 
@@ -215,6 +217,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const tier: SubscriptionTier = isAISubscriber ? 'ai_subscriber' : 'free';
 
   const isSuperAdmin = user?.email === 'super@admin.com';
+
+  // Lets the statistics compare free users, trial users and subscribers.
+  const subscriberLabel = !snapshot ? null : snapshot.hasAI ? (snapshot.aiInTrial ? 'trial' : 'yes') : 'no';
+  useEffect(() => {
+    if (subscriberLabel) setUserProperty('ai_subscriber', subscriberLabel);
+  }, [subscriberLabel]);
 
   return (
     <SubscriptionContext.Provider
