@@ -18,10 +18,13 @@ import ViewShot from "react-native-view-shot";
 import * as Sharing from "expo-sharing";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Id } from "../../convex/_generated/dataModel";
-import { Share2, X, BarChart3, Lock, Trophy, ShieldCheck, MessageCircleOff } from "lucide-react-native";
+import { Share2, X, BarChart3, Lock, Trophy, ShieldCheck, MessageCircleOff, Gift } from "lucide-react-native";
 import { OrbIcon } from "../components/premium/OrbIcon";
 import { useSubscription } from "../context/SubscriptionContext";
-import { aiLimitMessage } from "../utils/aiErrors";
+import { aiLimitMessage, freeAuraError } from "../utils/aiErrors";
+import { useWorkout } from "../context/WorkoutContext";
+import { toCloudWorkout } from "../services/cloudSync";
+import { getDeviceId } from "../services/deviceId";
 import { ForceDarkTheme, useTheme } from "../context/ThemeContext";
 import { useUnits } from "../context/UnitsContext";
 import { Typography } from "../components/Typography";
@@ -55,6 +58,7 @@ export default function WorkoutAuraScreen() {
 
 interface RouteParams {
   workoutId?: string;
+  localWorkoutId?: string;
   localStats?: {
     name: string;
     durationMin: number | null;
@@ -71,8 +75,11 @@ function WorkoutAuraContent() {
   const { displayWeight, weightUnit } = useUnits();
   const route = useRoute();
   const navigation = useNavigation();
-  const { workoutId, localStats } = route.params as RouteParams;
+  const { workoutId, localWorkoutId, localStats } = route.params as RouteParams;
   const { isAISubscriber } = useSubscription();
+  const { workouts } = useWorkout();
+  // The finished workout as saved on the device (newest first), sent to the AI when it isn't in the cloud.
+  const finished = localWorkoutId ? workouts.find((w) => String(w.id) === localWorkoutId) ?? null : null;
 
   const generateAura = useAction(api.ai.generateWorkoutAura);
 
@@ -83,6 +90,8 @@ function WorkoutAuraContent() {
     exerciseCount?: number;
     totalVolume?: number;
     totalSets?: number;
+    /** The free weekly card: the share image gets the RepAI watermark. */
+    free?: boolean;
   };
 
   const [aura, setAura] = useState<AuraData | null>(null);
@@ -95,6 +104,20 @@ function WorkoutAuraContent() {
   const [characterMode, setCharacterMode] = useState<"default" | "chad" | "kevin">("default");
   const [viewMode, setViewMode] = useState<"aura" | "stats">("stats");
   const [showAIGateModal, setShowAIGateModal] = useState(false);
+
+  // ── Free weekly card (no account needed, see convex/freeAura.ts) ──
+  const [deviceId, setDeviceId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isAISubscriber) getDeviceId().then(setDeviceId).catch(() => setDeviceId(null));
+  }, [isAISubscriber]);
+  const freeStatus = useQuery(api.freeAura.status, !isAISubscriber && deviceId ? { deviceId } : "skip");
+  const freeCardMade = Object.values(auraCache).some((a) => a.free);
+  const freeAvailable = !isAISubscriber && !!finished && !!deviceId && freeStatus?.available === true && !freeCardMade;
+  const freeDaysLeft = freeStatus?.nextAt ? Math.max(1, Math.ceil((freeStatus.nextAt - Date.now()) / 86400000)) : null;
+  /** Why the upsell opened for someone who already had this week's free card. */
+  const upsellNote = !isAISubscriber && freeDaysLeft && !freeAvailable
+    ? t("aura.free.usedNote", { days: t("nudges.daysCount", { count: freeDaysLeft }) })
+    : undefined;
 
   // Stats card data from Convex (only when AI subscriber + workoutId exists)
   const statsData = useQuery(
@@ -201,7 +224,8 @@ function WorkoutAuraContent() {
   };
 
   const fetchAura = async (mode: string = "default") => {
-    if (!workoutId) return; // No Convex ID = no AI aura
+    const fromCloud = isAISubscriber && !!workoutId;
+    if (!fromCloud && !finished) return; // nothing to send
 
     // Check cache first
     if (auraCache[mode]) {
@@ -221,9 +245,19 @@ function WorkoutAuraContent() {
       statsOpacity.setValue(0);
       actionsOpacity.setValue(0);
       const result = await generateAura({
-        workoutId: workoutId as Id<"workouts">,
         language: i18n.language.split('-')[0] || "en",
         characterMode: mode,
+        ...(fromCloud
+          ? { workoutId: workoutId as Id<"workouts"> }
+          : {
+              workout: toCloudWorkout(finished!),
+              recentWorkouts: workouts
+                .filter((w) => w.id !== finished!.id && w.endTime)
+                .slice(0, 12)
+                .map(toCloudWorkout),
+              units: weightUnit === "lbs" ? ("imperial" as const) : ("metric" as const),
+              ...(deviceId ? { deviceId } : {}),
+            }),
       });
       // Cache the result
       setAuraCache((prev) => ({ ...prev, [mode]: result }));
@@ -231,17 +265,28 @@ function WorkoutAuraContent() {
       setTimeout(animateCardIn, 100);
     } catch (e) {
       console.error(e);
-      setLimitMessage(aiLimitMessage(e, t));
+      const free = freeAuraError(e);
+      if (free === "used") {
+        // This week's free card went on another workout: back to the stats card, with the offer.
+        setViewMode("stats");
+        setShowAIGateModal(true);
+        return;
+      }
+      setLimitMessage(free === "busy" ? t("aura.free.busy") : aiLimitMessage(e, t));
       setError(true);
     } finally {
       setLoading(false);
     }
   };
 
-  // Gate AI features behind subscription
+  // AI Coach subscribers get every voice; everyone else one free card a week, in the voice they pick.
   const handleAuraToggle = () => {
     if (!isAISubscriber) {
-      setShowAIGateModal(true);
+      if (aura) setViewMode("aura");
+      else if (freeAvailable && !loading) {
+        setViewMode("aura");
+        fetchAura("default");
+      } else setShowAIGateModal(true);
       return;
     }
     setViewMode("aura");
@@ -251,10 +296,11 @@ function WorkoutAuraContent() {
   };
 
   const handleCharacterSwitch = (mode: "default" | "chad" | "kevin") => {
-    if (!isAISubscriber) {
+    if (!isAISubscriber && !auraCache[mode] && !freeAvailable) {
       setShowAIGateModal(true);
       return;
     }
+    if (loading) return;
     setCharacterMode(mode);
     setViewMode("aura");
     fetchAura(mode);
@@ -360,8 +406,8 @@ function WorkoutAuraContent() {
               value: "aura",
               label: characterMode === "default" ? t("aura.coachTab", "Coach") : t("aura.auraTab", "Aura"),
               icon: (c) =>
-                !isAISubscriber ? (
-                  <Lock color={c} size={13} />
+                !isAISubscriber && !aura ? (
+                  freeAvailable ? <Gift color={c} size={14} /> : <Lock color={c} size={13} />
                 ) : characterMode === "default" ? (
                   <Trophy color={c} size={14} />
                 ) : (
@@ -375,6 +421,20 @@ function WorkoutAuraContent() {
             },
           ]}
         />
+
+        {!isAISubscriber && viewMode === "stats" && (freeAvailable || (freeDaysLeft && !aura)) ? (
+          <TouchableOpacity
+            onPress={handleAuraToggle}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            style={styles.freeHint}
+          >
+            {freeAvailable ? <Gift color={C.primary} size={14} /> : <Lock color={C.textMuted} size={13} />}
+            <Typography style={[styles.freeHintText, freeAvailable && { color: C.primary }]}>
+              {freeAvailable ? t("aura.free.ready") : t("aura.free.next", { days: t("nudges.daysCount", { count: freeDaysLeft ?? 1 }) })}
+            </Typography>
+          </TouchableOpacity>
+        ) : null}
 
         {/* Card Area */}
         <View style={styles.shotWrapper}>
@@ -442,10 +502,13 @@ function WorkoutAuraContent() {
                       <Typography style={styles.watermark}>
                         {characterMode === "default" ? t("aura.coachAnalysis", "AI Coach analysis") : t("aura.verifiedBy")}
                       </Typography>
-                      <Typography style={[styles.appName, { color: C.text }]}>
-                        Rep<Text style={{ color: C.primary }}>AI</Text>
-                      </Typography>
+                      <BrandMark site={!!aura?.free} />
                     </View>
+                    {aura?.free ? (
+                      <View style={[styles.freeBanner, { borderColor: activeTone.fg }]}>
+                        <Typography style={styles.freeBannerText}>{t("aura.free.watermark")}</Typography>
+                      </View>
+                    ) : null}
                   </View>
                 </ViewShot>
                 </TiltCard>
@@ -503,9 +566,7 @@ function WorkoutAuraContent() {
                       {t("aura.verifiedWorkout", "Verified workout")}
                     </Typography>
                   </View>
-                  <Typography style={[styles.appName, { color: C.text }]}>
-                    Rep<Text style={{ color: C.primary }}>AI</Text>
-                  </Typography>
+                  <BrandMark site={!isAISubscriber} />
                 </View>
               </View>
             </ViewShot>
@@ -530,6 +591,12 @@ function WorkoutAuraContent() {
             </TouchableOpacity>
             <Button title={t("common.finish")} variant="outline" size="large" onPress={handleFinish} />
           </View>
+
+          {aura?.free && viewMode === "aura" ? (
+            <TouchableOpacity onPress={() => setShowAIGateModal(true)} activeOpacity={0.7} accessibilityRole="button">
+              <Typography style={styles.freeAfter}>{t("aura.free.after")}</Typography>
+            </TouchableOpacity>
+          ) : null}
 
           {/* Character Selector */}
           <View style={styles.characterSection}>
@@ -567,10 +634,23 @@ function WorkoutAuraContent() {
       <AIUpsellSheet
         visible={showAIGateModal}
         reason="aura"
+        note={upsellNote}
         onClose={() => setShowAIGateModal(false)}
         onUpgrade={handleGoToAI}
       />
     </SafeAreaView>
+  );
+}
+
+/** "RepAI" in the card's corner; free users' cards add the site, so a shared card says where to get one. */
+function BrandMark({ site }: { site: boolean }) {
+  return (
+    <View style={{ alignItems: "flex-end" }}>
+      <Typography style={[styles.appName, { color: C.text }]}>
+        Rep<Text style={{ color: C.primary }}>AI</Text>
+      </Typography>
+      {site ? <Typography style={styles.site}>repai.shop</Typography> : null}
+    </View>
   );
 }
 
@@ -749,6 +829,51 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     fontWeight: "800",
     letterSpacing: 0.6,
+  },
+  site: {
+    color: C.textSecondary,
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: "700",
+  },
+  freeBanner: {
+    marginTop: 14,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    alignItems: "center",
+  },
+  freeBannerText: {
+    color: C.text,
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  freeHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginHorizontal: 20,
+    marginBottom: 6,
+    paddingVertical: 6,
+  },
+  freeHintText: {
+    color: C.textMuted,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "600",
+    textAlign: "center",
+  },
+  freeAfter: {
+    color: C.textSecondary,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginTop: 12,
+    marginHorizontal: 12,
   },
 
   // ── Actions ──

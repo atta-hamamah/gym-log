@@ -122,19 +122,12 @@
     "invalidInput": "Entrée invalide",
     "invalidInputMessage": "Entrez un poids et des reps valides.",
     "howFeeling": "Comment vous sentez-vous ?",
-
     "moods": {
-
       "low": "À plat",
-
       "meh": "Bof",
-
       "ok": "Ça va",
-
       "good": "Bien",
-
       "great": "Au top"
-
     },
     "addNote": "Ajouter une note",
     "hideNotes": "Masquer la note",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Séance terminée",
     "workoutFallback": "Séance",
     "totalVolume": "Volume total ({{unit}})",
-    "verifiedWorkout": "Séance vérifiée"
+    "verifiedWorkout": "Séance vérifiée",
+    "free": {
+      "ready": "Ta carte IA gratuite de la semaine est prête. Touche pour l’obtenir.",
+      "next": "Prochaine carte IA gratuite dans {{days}}",
+      "usedNote": "Tu as déjà utilisé ta carte IA gratuite cette semaine. La prochaine arrive dans {{days}}.",
+      "busy": "Les cartes IA gratuites du jour sont épuisées. Réessaie demain, ou prends AI Coach pour en avoir une après chaque séance.",
+      "watermark": "Obtiens ta propre carte IA gratuite sur repai.shop",
+      "after": "C’était ta carte IA gratuite de la semaine. Avec AI Coach, tu en as une après chaque séance, avec toutes les voix."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Générer une séance",
@@ -1436,5 +1437,28 @@
     "futureEnd": "La séance finirait dans le futur. Choisis un début plus tôt ou une durée plus courte.",
     "invalidDuration": "Saisis une durée entre 1 et {{max}} minutes.",
     "finishDuration": "Durée : {{time}} (touche le chrono pour la modifier)."
+  },
+  "targets": {
+    "today": "Aujourd’hui",
+    "locked": "Voir l’objectif IA du jour",
+    "lockedNote": "AI Coach calcule quoi soulever à chaque série, à partir de ton propre historique.",
+    "nextTime": "La prochaine fois : {{set}}",
+    "next": {
+      "easy": "Ça avait l’air facile. Série suivante : {{set}}",
+      "heavy": "Trop lourd ? Série suivante : {{set}}",
+      "keep": "Série suivante : {{set}}"
+    },
+    "reason": {
+      "hitAll": "Tu as fait les {{reps}} répétitions à chaque série à {{weight}}. On monte.",
+      "easy": "{{weight}} était facile la dernière fois. Un plus gros saut aujourd’hui.",
+      "grind": "{{weight}} était dur la dernière fois. Maîtrise-le avant de monter.",
+      "match": "Chaque série à {{reps}} répétitions avant de monter.",
+      "plateau": "Bloqué à {{weight}} depuis {{sessions}} séances. Une semaine légère pour repartir, puis on remonte.",
+      "backUp": "Retour à {{weight}} après une séance plus légère.",
+      "comeback": "{{days}} jours depuis la dernière fois. Commence un peu plus léger.",
+      "addRep": "Une répétition de plus que la dernière fois.",
+      "addTime": "5 secondes de plus que la dernière fois.",
+      "holdTime": "Le même temps encore, jusqu’à ce que chaque série l’atteigne."
+    }
   }
 }

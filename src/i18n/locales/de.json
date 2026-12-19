@@ -122,19 +122,12 @@
     "invalidInput": "Ungültige Eingabe",
     "invalidInputMessage": "Gib gültiges Gewicht und gültige Wdh. ein.",
     "howFeeling": "Wie fühlst du dich?",
-
     "moods": {
-
       "low": "Müde",
-
       "meh": "Na ja",
-
       "ok": "Okay",
-
       "good": "Gut",
-
       "great": "Super"
-
     },
     "addNote": "Notiz hinzufügen",
     "hideNotes": "Notiz ausblenden",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Training abgeschlossen",
     "workoutFallback": "Training",
     "totalVolume": "{{unit}} Gesamtvolumen",
-    "verifiedWorkout": "Verifiziertes Training"
+    "verifiedWorkout": "Verifiziertes Training",
+    "free": {
+      "ready": "Deine kostenlose KI-Karte für diese Woche ist bereit. Tippe, um sie zu holen.",
+      "next": "Nächste kostenlose KI-Karte in {{days}}",
+      "usedNote": "Du hast die kostenlose KI-Karte dieser Woche schon genutzt. Die nächste kommt in {{days}}.",
+      "busy": "Die kostenlosen KI-Karten für heute sind weg. Versuch es morgen wieder oder hol dir AI Coach für eine Karte nach jedem Training.",
+      "watermark": "Hol dir deine eigene KI-Karte gratis auf repai.shop",
+      "after": "Das war deine kostenlose KI-Karte für diese Woche. Mit AI Coach bekommst du nach jedem Training eine, in jeder Stimme."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Training erstellen",
@@ -1436,5 +1437,28 @@
     "futureEnd": "Das würde in der Zukunft enden. Wähle einen früheren Beginn oder eine kürzere Dauer.",
     "invalidDuration": "Gib eine Dauer zwischen 1 und {{max}} Minuten ein.",
     "finishDuration": "Dauer: {{time}} (zum Ändern auf den Timer tippen)."
+  },
+  "targets": {
+    "today": "Heute",
+    "locked": "KI-Ziel für heute ansehen",
+    "lockedNote": "AI Coach berechnet aus deinem eigenen Verlauf, was du bei jedem Satz heben solltest.",
+    "nextTime": "Nächstes Mal: {{set}}",
+    "next": {
+      "easy": "Das sah leicht aus. Nächster Satz: {{set}}",
+      "heavy": "Zu schwer? Nächster Satz: {{set}}",
+      "keep": "Nächster Satz: {{set}}"
+    },
+    "reason": {
+      "hitAll": "Du hast bei {{weight}} in jedem Satz alle {{reps}} Wiederholungen geschafft. Zeit für mehr.",
+      "easy": "{{weight}} war letztes Mal leicht. Heute ein größerer Sprung.",
+      "grind": "{{weight}} war letztes Mal ein Kampf. Erst sicher schaffen, dann steigern.",
+      "match": "Jeder Satz auf {{reps}} Wiederholungen, bevor es hochgeht.",
+      "plateau": "Seit {{sessions}} Einheiten bei {{weight}} festgefahren. Eine leichte Woche zum Zurücksetzen, dann wieder hoch.",
+      "backUp": "Nach einer leichteren Einheit zurück auf {{weight}}.",
+      "comeback": "{{days}} Tage seit dem letzten Mal. Fang etwas leichter an.",
+      "addRep": "Eine Wiederholung mehr als letztes Mal.",
+      "addTime": "5 Sekunden länger als letztes Mal.",
+      "holdTime": "Dieselbe Zeit noch einmal, bis jeder Satz sie schafft."
+    }
   }
 }

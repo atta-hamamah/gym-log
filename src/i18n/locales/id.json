@@ -122,19 +122,12 @@
     "invalidInput": "Input tidak valid",
     "invalidInputMessage": "Masukkan berat dan rep yang valid.",
     "howFeeling": "Bagaimana perasaanmu?",
-
     "moods": {
-
       "low": "Lemas",
-
       "meh": "Kurang",
-
       "ok": "Biasa",
-
       "good": "Baik",
-
       "great": "Mantap"
-
     },
     "addNote": "Tambah catatan",
     "hideNotes": "Sembunyikan catatan",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Latihan selesai",
     "workoutFallback": "Latihan",
     "totalVolume": "Total volume {{unit}}",
-    "verifiedWorkout": "Latihan terverifikasi"
+    "verifiedWorkout": "Latihan terverifikasi",
+    "free": {
+      "ready": "Kartu AI gratis minggu ini sudah siap. Ketuk untuk mendapatkannya.",
+      "next": "Kartu AI gratis berikutnya dalam {{days}}",
+      "usedNote": "Kartu AI gratis minggu ini sudah kamu pakai. Kartu berikutnya datang dalam {{days}}.",
+      "busy": "Kartu AI gratis hari ini sudah habis. Coba lagi besok, atau ambil AI Coach untuk dapat kartu setiap selesai latihan.",
+      "watermark": "Dapatkan kartu AI-mu gratis di repai.shop",
+      "after": "Ini kartu AI gratismu minggu ini. Dengan AI Coach, kamu dapat satu setiap selesai latihan, dengan semua suara."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Buat latihan",
@@ -1436,5 +1437,28 @@
     "futureEnd": "Itu akan berakhir di masa depan. Pilih waktu mulai lebih awal atau durasi lebih singkat.",
     "invalidDuration": "Masukkan durasi antara 1 dan {{max}} menit.",
     "finishDuration": "Durasi: {{time}} (ketuk timer untuk mengubahnya)."
+  },
+  "targets": {
+    "today": "Hari ini",
+    "locked": "Lihat target AI hari ini",
+    "lockedNote": "AI Coach menghitung beban untuk setiap set dari riwayatmu sendiri.",
+    "nextTime": "Lain kali: {{set}}",
+    "next": {
+      "easy": "Kelihatannya ringan. Set berikutnya: {{set}}",
+      "heavy": "Terlalu berat? Set berikutnya: {{set}}",
+      "keep": "Set berikutnya: {{set}}"
+    },
+    "reason": {
+      "hitAll": "Kamu dapat semua {{reps}} repetisi di setiap set dengan {{weight}}. Saatnya naik.",
+      "easy": "{{weight}} terasa ringan terakhir kali. Lompatan lebih besar hari ini.",
+      "grind": "{{weight}} sangat berat terakhir kali. Kuasai dulu sebelum naik.",
+      "match": "Setiap set sampai {{reps}} repetisi sebelum naik.",
+      "plateau": "Mentok di {{weight}} selama {{sessions}} sesi. Seminggu ringan untuk reset, lalu naik lagi.",
+      "backUp": "Kembali ke {{weight}} setelah sesi yang lebih ringan.",
+      "comeback": "{{days}} hari sejak terakhir kali. Mulai sedikit lebih ringan.",
+      "addRep": "Satu repetisi lebih banyak dari terakhir kali.",
+      "addTime": "5 detik lebih lama dari terakhir kali.",
+      "holdTime": "Waktu yang sama lagi sampai setiap set mencapainya."
+    }
   }
 }

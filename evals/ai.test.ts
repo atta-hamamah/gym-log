@@ -10,6 +10,7 @@ import { buildWorkoutRequest, finalizeWorkout, normalizeReps } from "../convex/w
 import { chatSystemPrompt } from "../convex/coachChat";
 import type { Units } from "../convex/coachPrompt";
 import { AI_LIMITS, TRIAL_DAY_LIMITS, dayKey, limitsFor, quotaDecision } from "../convex/aiUsage";
+import { freeAuraNextAt, validDeviceId } from "../convex/freeAura";
 import { temperatureFor } from "../convex/aiModels";
 import { FIXTURES, NOW, e, session } from "./fixtures";
 
@@ -245,4 +246,24 @@ test("every fixture builds prompts that contain what its rubric relies on", () =
   assert.match(chat, /Bench felt heavy again/);
   const jake = FIXTURES.find((x) => x.id === "imperial-5x5")!;
   assert.match(chatSystemPrompt(jake.user, jake.data, null, NOW), /Barbell Squat \[plan 5×5.*225×5, 225×5, 225×5, 225×5, 225×5/);
+});
+
+test("free users get one Aura card per device every 7 days", () => {
+  const now = Date.parse("2026-12-19T15:00:00Z");
+  assert.equal(freeAuraNextAt([], now), null);
+  // Used 7+ days ago: a new card is there.
+  assert.equal(freeAuraNextAt(["2026-12-12"], now), null);
+  assert.equal(freeAuraNextAt(["2026-12-01"], now), null);
+  // Used this week: the next one comes 7 days after the day it was used.
+  assert.equal(freeAuraNextAt(["2026-12-13"], now), Date.parse("2026-12-20T00:00:00Z"));
+  assert.equal(freeAuraNextAt(["2026-12-19"], now), Date.parse("2026-12-26T00:00:00Z"));
+  assert.equal(freeAuraNextAt(["2026-12-10", "2026-12-15"], now), Date.parse("2026-12-22T00:00:00Z"));
+});
+
+test("free Aura device IDs must look like the app's random IDs", () => {
+  assert.ok(validDeviceId("3f2b8c1e-9a4d-4e7b-8c2a-1b5e6f7a8d9c"));
+  assert.ok(!validDeviceId(""));
+  assert.ok(!validDeviceId("short"));
+  assert.ok(!validDeviceId("x".repeat(65)));
+  assert.ok(!validDeviceId("abc def ghi jkl mno pqr"));
 });

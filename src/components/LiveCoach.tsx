@@ -61,6 +61,7 @@ import {
   type CoachFormat,
   type CoachReaction,
 } from '../utils/liveCoach';
+import { dayTarget, describeTargetForAI, nextTimeTarget, type TargetInput } from '../utils/weightTargets';
 
 const SIZE = 56;
 const MARGIN = 10;
@@ -171,6 +172,25 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
     };
   }, [displayWeight, weightUnit]);
   const nameOf = useCallback((log: ExerciseLog) => getExerciseName(log.exerciseId, t, log.exerciseName), [t]);
+
+  /** AI Coach, no plan for this exercise: today's AI weight target (the same one the exercise card shows). */
+  const aiTargetFor = (log: ExerciseLog, tracking: TrackingType) => {
+    if (!aiModeRef.current || log.target) return undefined;
+    const w = (kg: number) => `${Math.round(displayWeight(kg) * 2) / 2} ${weightUnit}`;
+    const input: TargetInput = {
+      exerciseId: log.exerciseId,
+      tracking,
+      workouts,
+      unit: weightUnit === 'lbs' ? 'lbs' : 'kg',
+      formatWeight: w,
+      custom: exercises.find(e => e.id === log.exerciseId),
+    };
+    const today = dayTarget(input);
+    if (!today) return undefined;
+    const set = (kg: number, reps: number, sec?: number) => (sec ? `${sec}s` : `${kg > 0 ? w(kg) : 'BW'} × ${reps}`);
+    const next = nextTimeTarget(input, log.sets);
+    return { sets: today.sets, today: describeTargetForAI(today, set), ...(next ? { nextTime: describeTargetForAI(next, set) } : {}) };
+  };
   const trackingOf = useCallback((log: ExerciseLog): TrackingType => getTracking(log.exerciseId, exercises), [exercises]);
 
   // ── Stored conversation (this workout) and preferences ──
@@ -307,7 +327,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
         if (seenSets.current.has(set.id)) continue;
         seenSets.current.add(set.id);
         // A logged set always wins over "exercise added".
-        reaction = reactToSet({ log, set, exerciseName: name, tracking, workouts, fmt }) ?? reaction;
+        reaction = reactToSet({ log, set, exerciseName: name, tracking, workouts, fmt, aiTarget: aiTargetFor(log, tracking) }) ?? reaction;
       }
     }
     if (reaction) say(reaction);

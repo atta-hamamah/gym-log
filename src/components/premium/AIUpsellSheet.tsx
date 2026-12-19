@@ -24,9 +24,11 @@ export type UpsellReason = 'aura' | 'coach';
 export const AIUpsellSheet: React.FC<{
   visible: boolean;
   reason: UpsellReason;
+  /** A line above the title saying why it opened (e.g. this week's free Aura card is used). */
+  note?: string;
   onClose: () => void;
   onUpgrade: () => void;
-}> = ({ visible, reason, onClose, onUpgrade }) => {
+}> = ({ visible, reason, note, onClose, onUpgrade }) => {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -82,6 +84,11 @@ export const AIUpsellSheet: React.FC<{
         </View>
 
         <View style={styles.body}>
+          {note ? (
+            <Typography variant="bodySmall" align="center" color={colors.textSecondary} style={styles.note}>
+              {note}
+            </Typography>
+          ) : null}
           <Eyebrow label={trial ? t('premium.eyebrowTrial', { days: trial }) : t('premium.eyebrow')} style={{ alignSelf: 'center' }} />
           <Typography variant="h2" align="center" style={styles.title}>
             {t(reason === 'aura' ? 'premium.sheet.auraTitle' : 'premium.sheet.coachTitle')}
@@ -176,6 +183,9 @@ const AuraFan: React.FC<{ active: boolean }> = ({ active }) => {
 };
 
 const styles = StyleSheet.create({
+  note: {
+    marginBottom: 10,
+  },
   sheet: {
     position: 'absolute',
     left: 0,

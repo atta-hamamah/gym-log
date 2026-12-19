@@ -331,6 +331,8 @@ export type RootStackParamList = {
   NotificationSettings: undefined;
   WorkoutAura: {
     workoutId?: string;
+    /** The finished workout's ID on the device (sent to the AI when it isn't in the cloud). */
+    localWorkoutId?: string;
     localStats?: {
       name: string;
       durationMin: number | null;

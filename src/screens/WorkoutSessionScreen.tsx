@@ -13,7 +13,7 @@ import { PRCelebration } from '../components/PRCelebration';
 import { borderRadius, spacing, ThemeColors } from '../theme/colors';
 import { ExerciseLog, Set as WorkoutSet } from '../types';
 import { ExerciseInfoModal } from '../components/ExerciseInfoModal';
-import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Plus, Calculator, NotebookPen, Unlink, ChevronDown, Pencil } from 'lucide-react-native';
+import { PlayCircle, Timer, Check, X, Trash2, Target, Lightbulb, History, Link2, Plus, Calculator, NotebookPen, Unlink, ChevronDown, Pencil, Lock, TrendingUp, TrendingDown, Sparkles } from 'lucide-react-native';
 import { IconButton } from '../components/IconButton';
 import { useTranslation } from 'react-i18next';
 import {
@@ -28,6 +28,9 @@ import { useUnits } from '../context/UnitsContext';
 import { useRestTimer } from '../context/RestTimerContext';
 import { LiveCoach } from '../components/LiveCoach';
 import { findLastSets, getTracking } from '../utils/liveCoach';
+import { dayTarget, nextSetTarget, nextTimeTarget, type TargetInput } from '../utils/weightTargets';
+import { useSubscription } from '../context/SubscriptionContext';
+import { AIUpsellSheet } from '../components/premium/AIUpsellSheet';
 
 export const WorkoutSessionScreen = ({ navigation }: any) => {
     const { t } = useTranslation();
@@ -61,6 +64,10 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
         setDefaultDuration: setRestDuration,
     } = useRestTimer();
     const [showRestTimer, setShowRestTimer] = useState(restCountdown !== null);
+
+    // AI weight targets are part of AI Coach: free users see a locked line that opens this.
+    const [showTargetUpsell, setShowTargetUpsell] = useState(false);
+    const openTargetUpsell = useCallback(() => setShowTargetUpsell(true), []);
 
     // ── Superset linking state ──
     const [isLinkMode, setIsLinkMode] = useState(false);
@@ -187,6 +194,7 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
     // Store the Convex workout ID returned by finishWorkout (needed for Aura)
     const [convexWorkoutId, setConvexWorkoutId] = useState<string | null>(null);
     const [localStatsForAura, setLocalStatsForAura] = useState<any>(null);
+    const [finishedWorkoutId, setFinishedWorkoutId] = useState<string | null>(null);
 
     // Helper: compute local stats from a completed workout session
     const computeLocalStats = (session: any) => {
@@ -234,16 +242,18 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
             setPendingGoBack(false);
             navigation.replace('WorkoutAura', {
                 ...(convexWorkoutId ? { workoutId: convexWorkoutId } : {}),
+                ...(finishedWorkoutId ? { localWorkoutId: finishedWorkoutId } : {}),
                 ...(localStatsForAura ? { localStats: localStatsForAura } : {}),
             });
         }
-    }, [pendingGoBack, lastDetectedPRs, convexWorkoutId, localStatsForAura, navigation]);
+    }, [pendingGoBack, lastDetectedPRs, convexWorkoutId, finishedWorkoutId, localStatsForAura, navigation]);
 
     const handleDismissPR = () => {
         setShowPRCelebration(false);
         clearDetectedPRs();
         navigation.replace('WorkoutAura', {
             ...(convexWorkoutId ? { workoutId: convexWorkoutId } : {}),
+            ...(finishedWorkoutId ? { localWorkoutId: finishedWorkoutId } : {}),
             ...(localStatsForAura ? { localStats: localStatsForAura } : {}),
         });
     };
@@ -283,6 +293,7 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                 if (currentWorkout) {
                     const completed = { ...currentWorkout, endTime: sessionEndTime(currentWorkout) };
                     setLocalStatsForAura(computeLocalStats(completed));
+                    setFinishedWorkoutId(String(currentWorkout.id));
                 }
                 const cloudId = await finishWorkout(notes, mood || undefined);
                 setConvexWorkoutId(cloudId);
@@ -471,6 +482,7 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                                             log={log}
                                             index={globalIndex}
                                             onSetLogged={handleSetLogged}
+                                            onLockedTarget={openTargetUpsell}
                                             showModal={showModal}
                                             positionLabel={null}
                                             supersetColor={undefined}
@@ -528,6 +540,7 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
                                                                 log={log}
                                                                 index={globalIndex}
                                                                 onSetLogged={handleSetLogged}
+                                                                onLockedTarget={openTargetUpsell}
                                                                 showModal={showModal}
                                                                 positionLabel={posLabel}
                                                                 supersetColor={ssColor}
@@ -618,6 +631,17 @@ export const WorkoutSessionScreen = ({ navigation }: any) => {
             {/* Floating AI coach: comments on the session live, tap to chat */}
             <LiveCoach navigation={navigation} />
 
+            <AIUpsellSheet
+                visible={showTargetUpsell}
+                reason="coach"
+                note={t('targets.lockedNote')}
+                onClose={() => setShowTargetUpsell(false)}
+                onUpgrade={() => {
+                    setShowTargetUpsell(false);
+                    navigation.navigate('Main', { screen: 'AI' });
+                }}
+            />
+
             <RestTimer
                 visible={showRestTimer}
                 onDismiss={handleDismissRest}
@@ -700,6 +724,7 @@ const ExerciseCard = ({
     log,
     index,
     onSetLogged,
+    onLockedTarget,
     showModal,
     positionLabel,
     supersetColor,
@@ -711,6 +736,8 @@ const ExerciseCard = ({
     log: ExerciseLog;
     index: number;
     onSetLogged: (plannedRest?: number) => void;
+    /** A free user tapped the locked AI target. */
+    onLockedTarget: () => void;
     showModal: (title: string, message: string, onConfirm?: () => void, variant?: any) => void;
     positionLabel: string | null;
     supersetColor: string | undefined;
@@ -727,14 +754,46 @@ const ExerciseCard = ({
     const tracking = useMemo(() => getTracking(log.exerciseId, exercises), [log.exerciseId, exercises]);
     const lastSets = useMemo(() => findLastSets(log.exerciseId, workouts), [log.exerciseId, workouts]);
     const target = log.target;
+    const { isAISubscriber } = useSubscription();
 
-    // Start from the plan's load, otherwise last time's top set.
+    // ── AI weight targets (src/utils/weightTargets.ts): only without a plan, which has its own loads ──
+    const fmtWeight = useCallback((kg: number) => `${Math.round(displayWeight(kg) * 2) / 2} ${weightUnit}`, [displayWeight, weightUnit]);
+    const targetInput = useMemo<TargetInput>(() => ({
+        exerciseId: log.exerciseId,
+        tracking,
+        workouts,
+        unit: weightUnit === 'lbs' ? 'lbs' : 'kg',
+        formatWeight: fmtWeight,
+        custom: exercises.find(e => e.id === log.exerciseId),
+    }), [log.exerciseId, tracking, workouts, weightUnit, fmtWeight, exercises]);
+    const aiTarget = useMemo(() => (target ? null : dayTarget(targetInput)), [target, targetInput]);
+    const showAITarget = isAISubscriber && !!aiTarget;
+    const nextSet = showAITarget ? nextSetTarget(aiTarget!, log.sets, tracking, log.exerciseId, targetInput.unit, targetInput.custom) : null;
+    const nextTime = showAITarget && !nextSet ? nextTimeTarget(targetInput, log.sets) : null;
+    const fmtTarget = (w: number, r: number, sec?: number) =>
+        sec ? `${sec}s${w > 0 ? ` +${fmtWeight(w)}` : ''}` : `${w > 0 ? fmtWeight(w) : 'BW'} × ${r}`;
+
+    // Start from the plan's load, otherwise the AI target, otherwise last time's top set.
     const initialWeight = (() => {
-        const kg = target?.weight ?? lastSets?.reduce((m, s) => Math.max(m, s.weight), 0);
+        const kg = target?.weight ?? (showAITarget ? nextSet?.weight ?? aiTarget!.weight : undefined) ?? lastSets?.reduce((m, s) => Math.max(m, s.weight), 0);
         return kg && kg > 0 ? String(Math.round(displayWeight(kg) * 2) / 2) : '';
     })();
     const [weight, setWeight] = useState(initialWeight);
     const [reps, setReps] = useState('');
+
+    // AI Coach: fill in the next set's numbers, so logging it is one tap (again after every set).
+    const nextKey = nextSet ? `${nextSet.weight}|${nextSet.reps}|${nextSet.durationSec ?? ''}` : '';
+    useEffect(() => {
+        if (!nextSet) return;
+        if (tracking === 'time') {
+            if (nextSet.durationSec) setDuration(String(nextSet.durationSec));
+            setWeight(nextSet.weight > 0 ? String(Math.round(displayWeight(nextSet.weight) * 2) / 2) : '');
+            return;
+        }
+        setWeight(nextSet.weight > 0 ? String(Math.round(displayWeight(nextSet.weight) * 2) / 2) : '');
+        if (nextSet.reps > 0) setReps(String(nextSet.reps));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [nextKey, log.sets.length]);
     const [duration, setDuration] = useState('');   // seconds (time) or minutes (cardio)
     const [distance, setDistance] = useState('');
     const [rpe, setRpe] = useState<number | null>(null);
@@ -838,7 +897,7 @@ const ExerciseCard = ({
                         <Typography variant="h3">{getExerciseName(log.exerciseId, t, log.exerciseName)}</Typography>
                         {log.sets.length > 0 && (
                             <Typography variant="caption" color={colors.textSecondary} style={{ marginTop: 2 }}>
-                                {log.sets.length}{target ? `/${target.sets}` : ''} {t('common.sets')}
+                                {log.sets.length}{target ? `/${target.sets}` : showAITarget ? `/${aiTarget!.sets}` : ''} {t('common.sets')}
                                 {exerciseVolume > 0 ? ` · ${Math.round(displayWeight(exerciseVolume))} ${weightUnit}` : ''}
                             </Typography>
                         )}
@@ -874,9 +933,51 @@ const ExerciseCard = ({
                 </View>
             </View>
 
-            {/* Plan and last time */}
-            {(planText || lastText) && (
+            {/* Plan, AI target and last time */}
+            {(planText || lastText || aiTarget) && (
                 <View style={styles.planBox}>
+                    {showAITarget && aiTarget && (
+                        <>
+                            <View style={styles.planLine}>
+                                <Target color={aiTarget.reason === 'plateau' ? colors.warningDark : colors.primary} size={13} />
+                                <Typography variant="caption" color={aiTarget.reason === 'plateau' ? colors.warningDark : colors.primary} bold style={styles.planText}>
+                                    {t('targets.today')}: {fmtTarget(aiTarget.weight, aiTarget.reps, aiTarget.durationSec)} · {t('nudges.setsCount', { count: aiTarget.sets })}
+                                </Typography>
+                            </View>
+                            {nextTime ? (
+                                <View style={styles.planLine}>
+                                    <Sparkles color={colors.successDark} size={13} />
+                                    <Typography variant="caption" color={colors.successDark} bold style={styles.planText}>
+                                        {t('targets.nextTime', { set: fmtTarget(nextTime.weight, nextTime.reps, nextTime.durationSec) })}
+                                    </Typography>
+                                </View>
+                            ) : nextSet && log.sets.some(s => s.type !== 'warmup') ? (
+                                <View style={styles.planLine}>
+                                    {nextSet.reason === 'easy' ? <TrendingUp color={colors.successDark} size={13} />
+                                        : nextSet.reason === 'heavy' ? <TrendingDown color={colors.warningDark} size={13} />
+                                        : <Sparkles color={colors.textSecondary} size={13} />}
+                                    <Typography variant="caption" color={colors.textSecondary} style={styles.planText}>
+                                        {t(`targets.next.${nextSet.reason}`, { set: fmtTarget(nextSet.weight, nextSet.reps, nextSet.durationSec) })}
+                                    </Typography>
+                                </View>
+                            ) : (
+                                <View style={styles.planLine}>
+                                    <Sparkles color={colors.textSecondary} size={13} />
+                                    <Typography variant="caption" color={colors.textSecondary} style={styles.planText}>
+                                        {t(`targets.reason.${aiTarget.reason}`, aiTarget.params)}
+                                    </Typography>
+                                </View>
+                            )}
+                        </>
+                    )}
+                    {!isAISubscriber && aiTarget && (
+                        <TouchableOpacity onPress={onLockedTarget} activeOpacity={0.7} style={styles.planLine} accessibilityRole="button">
+                            <Lock color={colors.textMuted} size={13} />
+                            <Typography variant="caption" color={colors.textSecondary} bold style={styles.planText}>
+                                {t('targets.locked')}
+                            </Typography>
+                        </TouchableOpacity>
+                    )}
                     {planText && (
                         <View style={styles.planLine}>
                             <Target color={colors.primary} size={13} />

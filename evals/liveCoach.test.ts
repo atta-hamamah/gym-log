@@ -159,3 +159,14 @@ test("every reaction key exists with two variants", () => {
   for (const k of keys) for (const v of [1, 2]) assert.ok(en.has(`${k}.${v}`), `missing liveCoach.${k}.${v}`);
   assert.ok(en.has("next"));
 });
+
+test("an AI weight target counts like a plan: the AI hears it, and next time's, when the exercise is done", () => {
+  const today = [set(82.5, 8), set(82.5, 8), set(82.5, 8)];
+  const aiTarget = { sets: 3, today: "3 × 82.5 kg × 8 (hit every rep last time)", nextTime: "3 × 85 kg × 8" };
+  const mid = reactToSet({ log: log(today.slice(0, 1)), set: today[0], exerciseName: "Bench Press", tracking: "weight_reps", workouts: HISTORY, fmt, aiTarget });
+  assert.match(mid!.event, /Today's AI target: 3 × 82.5 kg × 8/);
+  const done = reactToSet({ log: log(today), set: today[2], exerciseName: "Bench Press", tracking: "weight_reps", workouts: HISTORY, fmt, aiTarget });
+  assert.equal(done?.key, "exercise.up");
+  assert.equal(done?.aiWorthy, true);
+  assert.match(done!.event, /Next time's target: 3 × 85 kg × 8/);
+});

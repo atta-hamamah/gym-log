@@ -122,19 +122,12 @@
     "invalidInput": "入力エラー",
     "invalidInputMessage": "正しい重量と回数を入力してください。",
     "howFeeling": "今の調子はどうですか？",
-
     "moods": {
-
       "low": "疲れ気味",
-
       "meh": "いまいち",
-
       "ok": "ふつう",
-
       "good": "良い",
-
       "great": "絶好調"
-
     },
     "addNote": "メモを追加",
     "hideNotes": "メモを隠す",
@@ -845,7 +838,15 @@
     "workoutCompleted": "ワークアウト完了",
     "workoutFallback": "ワークアウト",
     "totalVolume": "総重量（{{unit}}）",
-    "verifiedWorkout": "認証済みワークアウト"
+    "verifiedWorkout": "認証済みワークアウト",
+    "free": {
+      "ready": "今週の無料AIカードの準備ができました。タップして受け取ろう。",
+      "next": "次の無料AIカードまであと{{days}}",
+      "usedNote": "今週の無料AIカードは使用済みです。次のカードはあと{{days}}で届きます。",
+      "busy": "今日の無料AIカードはなくなりました。明日もう一度試すか、AI Coachで毎回のワークアウト後にカードを受け取ろう。",
+      "watermark": "自分のAIカードを無料で：repai.shop",
+      "after": "今週の無料AIカードでした。AI Coachなら毎回のワークアウト後に、すべてのキャラで受け取れます。"
+    }
   },
   "aiWorkout": {
     "generateBtn": "ワークアウトを作成",
@@ -1436,5 +1437,28 @@
     "futureEnd": "終了が未来になってしまいます。開始を早めるか、時間を短くしてください。",
     "invalidDuration": "1〜{{max}}分の範囲で入力してください。",
     "finishDuration": "時間：{{time}}（タイマーをタップして変更）"
+  },
+  "targets": {
+    "today": "今日",
+    "locked": "今日のAI目標を見る",
+    "lockedNote": "AI Coachがあなたの記録から、セットごとの重量を割り出します。",
+    "nextTime": "次回：{{set}}",
+    "next": {
+      "easy": "余裕がありそう。次のセット：{{set}}",
+      "heavy": "重すぎた？ 次のセット：{{set}}",
+      "keep": "次のセット：{{set}}"
+    },
+    "reason": {
+      "hitAll": "{{weight}}で全セット{{reps}}回達成。重量アップの時です。",
+      "easy": "前回の{{weight}}は余裕でした。今日は大きめに上げます。",
+      "grind": "前回の{{weight}}はギリギリでした。上げる前にものにしよう。",
+      "match": "上げる前に、全セット{{reps}}回を目指そう。",
+      "plateau": "{{weight}}で{{sessions}}回停滞中。軽めの週でリセットして、また上げよう。",
+      "backUp": "軽めのセッションの後なので{{weight}}に戻します。",
+      "comeback": "前回から{{days}}日。少し軽めから始めよう。",
+      "addRep": "前回より1回多く。",
+      "addTime": "前回より5秒長く。",
+      "holdTime": "全セットで届くまで、同じ時間をもう一度。"
+    }
   }
 }

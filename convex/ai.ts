@@ -3,13 +3,15 @@
 import { v } from "convex/values";
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
+import type { Doc } from "./_generated/dataModel";
 import { requireUserInAction } from "./users";
-import { requireAIAccess } from "./entitlements";
+import { hasAIAccess, requireAIAccess, subscriptionRequiredError } from "./entitlements";
 import { consumeAIQuota } from "./aiUsage";
+import { claimFreeAura } from "./freeAura";
 import OpenAI from "openai";
 import { workoutValidator } from "./validators";
-import type { CoachData } from "./coachData";
-import { analyzeRecovery, describeWorkout, fmtWeight, fromClientWorkout, unitsOf } from "./coachPrompt";
+import type { CoachData, CoachWorkout } from "./coachData";
+import { analyzeRecovery, describeWorkout, fmtWeight, fromClientWorkout, unitsOf, type Units } from "./coachPrompt";
 import { runCoachChat, runLiveComment } from "./coachChat";
 import { AURA_MODEL, temperatureFor } from "./aiModels";
 import { languageCode, languageName } from "./language";
@@ -93,9 +95,23 @@ export const liveComment = action({
   },
 });
 
+/**
+ * The post-workout Aura card. AI Coach subscribers pass the synced workout's
+ * `workoutId`. Everyone else, signed in or not, gets one free card a week per
+ * device (freeAura.ts): they pass `deviceId` and send the finished `workout`
+ * from the device, with a few `recentWorkouts` for comparison, since their
+ * data isn't in the cloud. Subscribers whose workout didn't sync in time send
+ * it the same way.
+ */
 export const generateWorkoutAura = action({
   args: {
-    workoutId: v.id("workouts"),
+    workoutId: v.optional(v.id("workouts")),
+    workout: v.optional(workoutValidator),
+    recentWorkouts: v.optional(v.array(workoutValidator)),
+    /** The device's random ID, for the free weekly card. */
+    deviceId: v.optional(v.string()),
+    /** The app's units, for users without a profile. */
+    units: v.optional(v.union(v.literal("metric"), v.literal("imperial"))),
     language: v.optional(v.string()),
     characterMode: v.optional(v.string()),
   },
@@ -106,28 +122,49 @@ export const generateWorkoutAura = action({
     exerciseCount?: number;
     totalVolume?: number;
     totalSets?: number;
+    /** A free weekly card (the app adds the RepAI watermark). */
+    free?: boolean;
   }> => {
     const openai = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
     });
 
-    const owner = await requireUserInAction(ctx);
-    await requireAIAccess(ctx, owner);
-    const details: any = await ctx.runQuery(internal.workouts.getWorkoutDetailsForAura, {
-      workoutId: args.workoutId,
-    });
-    if (details.workout.userId !== owner._id) throw new Error("Workout not found");
-    // Before the try below: its fallback text would hide the limit from the app.
-    await consumeAIQuota(ctx, owner, "aura");
+    // No account needed for the free card: signed out, there's no profile.
+    const identity = await ctx.auth.getUserIdentity();
+    const owner: Doc<"users"> | null = identity
+      ? await ctx.runQuery(internal.users.getByAuthId, { authId: identity.subject })
+      : null;
+    const subscribed = owner ? await hasAIAccess(ctx, owner) : false;
+    const free = !subscribed;
 
-    const durationMin: number | null = details.workout.endTime && details.workout.startTime
-      ? Math.round((details.workout.endTime - details.workout.startTime) / 60000)
+    // The session: from the cloud (synced workout) or as sent by the app.
+    let session: CoachWorkout;
+    if (args.workoutId && owner && subscribed) {
+      const full = await ctx.runQuery(internal.coachData.getWorkoutForCoach, { workoutId: args.workoutId });
+      if (!full || full.userId !== owner._id) throw new Error("Workout not found");
+      session = full.workout;
+    } else if (args.workout) {
+      session = fromClientWorkout(args.workout);
+    } else {
+      throw subscriptionRequiredError();
+    }
+
+    // Before the try below: its fallback text would hide the limit from the app.
+    if (owner && subscribed) await consumeAIQuota(ctx, owner, "aura");
+
+    const done = session.exercises.map((ex) => ex.sets.filter((s) => s.type === "normal" && s.completed));
+    const details = {
+      exercises: session.exercises,
+      totalSets: done.reduce((n, sets) => n + sets.length, 0),
+      totalVolume: done.flat().reduce((sum, s) => sum + (s.weight || 0) * (s.reps || 0), 0),
+    };
+    const durationMin: number | null = session.endTime && session.startTime
+      ? Math.round((session.endTime - session.startTime) / 60000)
       : null;
 
     // Full set-by-set view of this session (plan vs. actual, rest times, notes).
-    const units = unitsOf(owner);
-    const full = await ctx.runQuery(internal.coachData.getWorkoutForCoach, { workoutId: args.workoutId });
-    const exerciseSummary = full ? describeWorkout(full.workout, units, Date.now(), "full") : "";
+    const units: Units = owner ? unitsOf(owner) : args.units ?? "metric";
+    const exerciseSummary = describeWorkout(session, units, Date.now(), "full");
 
     // Language instruction for the AI
     const lang = args.language || "en";
@@ -143,24 +180,30 @@ export const generateWorkoutAura = action({
     // For the default (coach) mode, fetch recent workout history & user profile
     if (characterMode === "default") {
       try {
-        const user = owner;
-        const userId = owner._id;
-        if (userId) {
-          // Include the user's fitness goal from their profile
-          if (user?.goal) {
-            userGoalContext = `\nUser's Fitness Goal: ${user.goal}`;
-          }
-          if (user?.name) {
-            userGoalContext += `\nUser's Name: ${user.name}`;
-          }
+        // Include the user's fitness goal from their profile
+        if (owner?.goal) {
+          userGoalContext = `\nUser's Fitness Goal: ${owner.goal}`;
+        }
+        if (owner?.name) {
+          userGoalContext += `\nUser's Name: ${owner.name}`;
+        }
 
-          // Recent history for comparison (same exercises last time, weekly volume)
-          const data: CoachData = await ctx.runQuery(internal.coachData.getCoachData, { userId, days: 21, maxWorkouts: 12 });
-          const past = data.workouts.filter((w) => w.id !== args.workoutId);
+        {
+          // Recent history for comparison (same exercises last time, weekly volume):
+          // the cloud for subscribers, the device's last workouts for everyone else.
+          const now = Date.now();
+          const cloud: CoachData | null = owner && subscribed
+            ? await ctx.runQuery(internal.coachData.getCoachData, { userId: owner._id, days: 21, maxWorkouts: 12 })
+            : null;
+          const past = cloud
+            ? cloud.workouts.filter((w) => w.id !== args.workoutId && w.id !== session.id)
+            : (args.recentWorkouts ?? [])
+                .filter((w) => w.id !== session.id && now - w.startTime < 21 * 24 * 60 * 60 * 1000)
+                .slice(0, 12)
+                .map(fromClientWorkout);
           if (past.length > 0) {
-            const now = Date.now();
             const pastSummaries = past.slice(0, 6).map((w) => describeWorkout(w, units, now, "brief"));
-            const weekly = analyzeRecovery(data.workouts, data.customExercises, now)
+            const weekly = analyzeRecovery([session, ...past], cloud?.customExercises ?? [], now)
               .filter((r) => r.sets7d > 0)
               .map((r) => `${r.group} ${Math.round(r.sets7d)}`)
               .join(", ");
@@ -229,6 +272,9 @@ Return ONLY a JSON object with this exact structure:
 Do NOT wrap it in markdown block quotes. Just raw JSON.
 `;
 
+    // Free card: reserve this device's card for the week (given back below if the call fails).
+    const freeCard = free ? await claimFreeAura(ctx, args.deviceId) : null;
+
     try {
       const response = await openai.chat.completions.create({
         model: AURA_MODEL,
@@ -244,12 +290,14 @@ Do NOT wrap it in markdown block quotes. Just raw JSON.
       const auraTitle = parsed.auraTitle || "The Mystery Lifter";
       const auraDescription = parsed.auraDescription || "We couldn't analyze this workout, but we respect the grind.";
 
-      // Update the workout in the DB
-      await ctx.runMutation(internal.workouts.updateWorkoutAura, {
-        workoutId: args.workoutId,
-        auraTitle,
-        auraDescription,
-      });
+      // Keep it on the synced workout.
+      if (args.workoutId && subscribed) {
+        await ctx.runMutation(internal.workouts.updateWorkoutAura, {
+          workoutId: args.workoutId,
+          auraTitle,
+          auraDescription,
+        });
+      }
 
       return {
         auraTitle,
@@ -258,9 +306,15 @@ Do NOT wrap it in markdown block quotes. Just raw JSON.
         exerciseCount: details.exercises.length,
         totalVolume: Math.round(details.totalVolume),
         totalSets: details.totalSets,
+        ...(free ? { free: true } : {}),
       };
     } catch (e) {
       console.error("Failed to generate aura:", e);
+      // A free card that failed isn't counted: let the app show an error and retry.
+      if (freeCard) {
+        await ctx.runMutation(internal.freeAura.release, { cardId: freeCard });
+        throw e;
+      }
       return {
         auraTitle: "The Quiet Grinder",
         auraDescription: "You moved weight today. No jokes, just respect.",

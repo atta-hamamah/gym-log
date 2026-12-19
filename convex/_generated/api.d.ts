@@ -24,6 +24,7 @@ import type * as companions from "../companions.js";
 import type * as crewStory from "../crewStory.js";
 import type * as crons from "../crons.js";
 import type * as entitlements from "../entitlements.js";
+import type * as freeAura from "../freeAura.js";
 import type * as http from "../http.js";
 import type * as language from "../language.js";
 import type * as loadGuard from "../loadGuard.js";
@@ -64,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   crewStory: typeof crewStory;
   crons: typeof crons;
   entitlements: typeof entitlements;
+  freeAura: typeof freeAura;
   http: typeof http;
   language: typeof language;
   loadGuard: typeof loadGuard;

@@ -122,19 +122,12 @@
     "invalidInput": "Invalid Input",
     "invalidInputMessage": "Enter valid weight and reps.",
     "howFeeling": "How are you feeling?",
-
     "moods": {
-
       "low": "Low",
-
       "meh": "Meh",
-
       "ok": "OK",
-
       "good": "Good",
-
       "great": "Great"
-
     },
     "addNote": "Add note",
     "hideNotes": "Hide note",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Workout completed",
     "workoutFallback": "Workout",
     "totalVolume": "{{unit}} total volume",
-    "verifiedWorkout": "Verified workout"
+    "verifiedWorkout": "Verified workout",
+    "free": {
+      "ready": "Your free AI card this week is ready. Tap to get it.",
+      "next": "Next free AI card in {{days}}",
+      "usedNote": "You've used this week's free AI card. The next one comes in {{days}}.",
+      "busy": "Today's free AI cards are all gone. Try again tomorrow, or get AI Coach for a card after every workout.",
+      "watermark": "Get your own AI card free at repai.shop",
+      "after": "This was your free AI card for the week. AI Coach gives you one after every workout, in every voice."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Generate Workout",
@@ -1436,5 +1437,28 @@
     "futureEnd": "That would end in the future. Pick an earlier start or a shorter duration.",
     "invalidDuration": "Enter a duration between 1 and {{max}} minutes.",
     "finishDuration": "Duration: {{time}} (tap the timer to change it)."
+  },
+  "targets": {
+    "today": "Today",
+    "locked": "See today's AI target",
+    "lockedNote": "AI Coach works out what to lift on every set, from your own history.",
+    "nextTime": "Next time: {{set}}",
+    "next": {
+      "easy": "That looked easy. Next set: {{set}}",
+      "heavy": "Too heavy? Next set: {{set}}",
+      "keep": "Next set: {{set}}"
+    },
+    "reason": {
+      "hitAll": "You got all {{reps}} reps on every set at {{weight}}. Time to go up.",
+      "easy": "{{weight}} felt easy last time. A bigger jump today.",
+      "grind": "{{weight}} was a grind last time. Own it before going up.",
+      "match": "Every set to {{reps}} reps before going up.",
+      "plateau": "Stuck at {{weight}} for {{sessions}} sessions. A light week to reset, then back up.",
+      "backUp": "Back up to {{weight}} after a lighter session.",
+      "comeback": "{{days}} days since last time. Start a bit lighter.",
+      "addRep": "One more rep than last time.",
+      "addTime": "5 seconds longer than last time.",
+      "holdTime": "Same time again until every set reaches it."
+    }
   }
 }

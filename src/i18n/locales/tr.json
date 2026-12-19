@@ -122,19 +122,12 @@
     "invalidInput": "Geçersiz giriş",
     "invalidInputMessage": "Geçerli bir ağırlık ve tekrar gir.",
     "howFeeling": "Nasıl hissediyorsun?",
-
     "moods": {
-
       "low": "Yorgun",
-
       "meh": "Eh işte",
-
       "ok": "Normal",
-
       "good": "İyi",
-
       "great": "Harika"
-
     },
     "addNote": "Not ekle",
     "hideNotes": "Notu gizle",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Antrenman tamamlandı",
     "workoutFallback": "Antrenman",
     "totalVolume": "{{unit}} toplam hacim",
-    "verifiedWorkout": "Doğrulanmış antrenman"
+    "verifiedWorkout": "Doğrulanmış antrenman",
+    "free": {
+      "ready": "Bu haftaki ücretsiz AI kartın hazır. Almak için dokun.",
+      "next": "Sonraki ücretsiz AI kartı {{days}} sonra",
+      "usedNote": "Bu haftaki ücretsiz AI kartını kullandın. Sonraki {{days}} sonra gelecek.",
+      "busy": "Bugünün ücretsiz AI kartları tükendi. Yarın tekrar dene ya da her antrenmandan sonra kart için AI Coach al.",
+      "watermark": "Kendi AI kartını ücretsiz al: repai.shop",
+      "after": "Bu, haftalık ücretsiz AI kartındı. AI Coach ile her antrenmandan sonra, tüm seslerle bir kart alırsın."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Antrenman oluştur",
@@ -1436,5 +1437,28 @@
     "futureEnd": "Bu, gelecekte biterdi. Daha erken bir başlangıç veya daha kısa bir süre seç.",
     "invalidDuration": "1 ile {{max}} dakika arasında bir süre gir.",
     "finishDuration": "Süre: {{time}} (değiştirmek için sayaca dokun)."
+  },
+  "targets": {
+    "today": "Bugün",
+    "locked": "Bugünkü AI hedefini gör",
+    "lockedNote": "AI Coach, kendi geçmişinden her sette ne kaldıracağını hesaplar.",
+    "nextTime": "Gelecek sefer: {{set}}",
+    "next": {
+      "easy": "Kolay görünüyordu. Sonraki set: {{set}}",
+      "heavy": "Çok mu ağır? Sonraki set: {{set}}",
+      "keep": "Sonraki set: {{set}}"
+    },
+    "reason": {
+      "hitAll": "{{weight}} ile her sette {{reps}} tekrarın hepsini yaptın. Artırma zamanı.",
+      "easy": "{{weight}} geçen sefer kolaydı. Bugün daha büyük bir artış.",
+      "grind": "{{weight}} geçen sefer çok zorladı. Artırmadan önce oturt.",
+      "match": "Artırmadan önce her sette {{reps}} tekrar.",
+      "plateau": "{{sessions}} antrenmandır {{weight}} seviyesinde takıldın. Sıfırlamak için hafif bir hafta, sonra tekrar yukarı.",
+      "backUp": "Daha hafif bir antrenmandan sonra {{weight}} seviyesine dön.",
+      "comeback": "Son seferden bu yana {{days}} gün geçti. Biraz daha hafif başla.",
+      "addRep": "Geçen seferden bir tekrar fazla.",
+      "addTime": "Geçen seferden 5 saniye uzun.",
+      "holdTime": "Her set ulaşana kadar aynı süre bir kez daha."
+    }
   }
 }

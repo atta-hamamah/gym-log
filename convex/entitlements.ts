@@ -159,6 +159,12 @@ export async function refreshEntitlement(
   return { ...user, aiActive: active, aiExpiresAt: expiresAt, aiTrial: trial, entitlementCheckedAt: Date.now() };
 }
 
+/** Whether the user is subscribed, confirming with RevenueCat when the cached state says no. */
+export async function hasAIAccess(ctx: ActionCtx, user: Doc<"users">): Promise<boolean> {
+  if (hasActiveAI(user)) return true;
+  return hasActiveAI(await refreshEntitlement(ctx, user));
+}
+
 /** For AI actions: throws AI_SUBSCRIPTION_REQUIRED unless the user is subscribed. */
 export async function requireAIAccess(ctx: ActionCtx, user: Doc<"users">): Promise<void> {
   if (hasActiveAI(user)) return;

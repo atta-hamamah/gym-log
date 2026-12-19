@@ -122,19 +122,12 @@
     "invalidInput": "Dados inválidos",
     "invalidInputMessage": "Informe peso e reps válidos.",
     "howFeeling": "Como você está se sentindo?",
-
     "moods": {
-
       "low": "Cansaço",
-
       "meh": "Meh",
-
       "ok": "Normal",
-
       "good": "Bem",
-
       "great": "Ótimo"
-
     },
     "addNote": "Adicionar nota",
     "hideNotes": "Ocultar nota",
@@ -845,7 +838,15 @@
     "workoutCompleted": "Treino concluído",
     "workoutFallback": "Treino",
     "totalVolume": "{{unit}} de volume total",
-    "verifiedWorkout": "Treino verificado"
+    "verifiedWorkout": "Treino verificado",
+    "free": {
+      "ready": "Seu cartão de IA grátis desta semana está pronto. Toque para pegar.",
+      "next": "Próximo cartão de IA grátis em {{days}}",
+      "usedNote": "Você já usou o cartão de IA grátis desta semana. O próximo chega em {{days}}.",
+      "busy": "Os cartões de IA grátis de hoje acabaram. Tente amanhã ou assine o AI Coach para ter um depois de cada treino.",
+      "watermark": "Pegue seu cartão de IA grátis em repai.shop",
+      "after": "Este foi seu cartão de IA grátis da semana. Com o AI Coach você ganha um depois de cada treino, em todas as vozes."
+    }
   },
   "aiWorkout": {
     "generateBtn": "Gerar treino",
@@ -1436,5 +1437,28 @@
     "futureEnd": "Isso terminaria no futuro. Escolha um início mais cedo ou uma duração menor.",
     "invalidDuration": "Informe uma duração entre 1 e {{max}} minutos.",
     "finishDuration": "Duração: {{time}} (toque no timer para alterar)."
+  },
+  "targets": {
+    "today": "Hoje",
+    "locked": "Ver a meta de IA de hoje",
+    "lockedNote": "O AI Coach calcula quanto levantar em cada série a partir do seu próprio histórico.",
+    "nextTime": "Na próxima: {{set}}",
+    "next": {
+      "easy": "Pareceu fácil. Próxima série: {{set}}",
+      "heavy": "Pesado demais? Próxima série: {{set}}",
+      "keep": "Próxima série: {{set}}"
+    },
+    "reason": {
+      "hitAll": "Você fez as {{reps}} repetições em todas as séries com {{weight}}. Hora de subir.",
+      "easy": "{{weight}} foi fácil da última vez. Um salto maior hoje.",
+      "grind": "{{weight}} foi bem difícil da última vez. Domine antes de subir.",
+      "match": "Todas as séries até {{reps}} repetições antes de subir.",
+      "plateau": "Travado em {{weight}} há {{sessions}} treinos. Uma semana leve para reiniciar e depois subir de novo.",
+      "backUp": "De volta a {{weight}} depois de um treino mais leve.",
+      "comeback": "{{days}} dias desde a última vez. Comece um pouco mais leve.",
+      "addRep": "Uma repetição a mais que da última vez.",
+      "addTime": "5 segundos a mais que da última vez.",
+      "holdTime": "O mesmo tempo de novo, até todas as séries chegarem nele."
+    }
   }
 }

@@ -97,49 +97,6 @@ export const getExerciseHistory = internalQuery({
 });
 
 /**
- * Get detailed data for a workout to generate an aura.
- */
-export const getWorkoutDetailsForAura = internalQuery({
-  args: { workoutId: v.id("workouts") },
-  handler: async (ctx, args) => {
-    const workout = await ctx.db.get(args.workoutId);
-    if (!workout) throw new Error("Workout not found");
-
-    const exerciseLogs = await ctx.db
-      .query("exerciseLogs")
-      .withIndex("by_workoutId", (q) => q.eq("workoutId", args.workoutId))
-      .collect();
-
-    let totalSets = 0;
-    let totalVolume = 0;
-    const exercisesWithSets = await Promise.all(
-      exerciseLogs.map(async (log) => {
-        const sets = await ctx.db
-          .query("sets")
-          .withIndex("by_exerciseLogId", (q) => q.eq("exerciseLogId", log._id))
-          .collect();
-        const validSets = sets.filter((s) => s.type === "normal" && s.completed);
-        totalSets += validSets.length;
-        const volume = validSets.reduce((acc, s) => acc + s.weight * s.reps, 0);
-        totalVolume += volume;
-        return {
-          name: log.exerciseName,
-          sets: validSets.length,
-          volume,
-        };
-      })
-    );
-
-    return {
-      workout,
-      exercises: exercisesWithSets,
-      totalVolume,
-      totalSets,
-    };
-  },
-});
-
-/**
  * Update a workout with its generated aura.
  */
 export const updateWorkoutAura = internalMutation({

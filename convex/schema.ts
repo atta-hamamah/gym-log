@@ -162,6 +162,21 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_userId_feature_day", ["userId", "feature", "day"]),
 
+  // ── Free weekly Aura card (see freeAura.ts) ───────────
+  // No account needed: one card per device every 7 days, and a total daily cap.
+  freeAuraCards: defineTable({
+    deviceId: v.string(),  // random ID the app keeps on the device
+    day: v.string(),       // "2026-11-02" (UTC)
+  })
+    .index("by_deviceId_day", ["deviceId", "day"])
+    .index("by_day", ["day"]),
+  // Free cards made per UTC day, for the daily cap.
+  freeAuraDays: defineTable({
+    day: v.string(),
+    count: v.float64(),
+  })
+    .index("by_day", ["day"]),
+
   // ── AI training plans (see plans.ts) ──────────────────
   // At most one "active" plan per user; older ones are kept as "ended".
   trainingPlans: defineTable({

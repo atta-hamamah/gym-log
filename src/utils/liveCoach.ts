@@ -85,10 +85,15 @@ export interface SetInput {
   /** Finished workouts, newest first (the current one is not among them). */
   workouts: WorkoutSession[];
   fmt: CoachFormat;
+  /**
+   * AI Coach without a plan: the AI weight target for today (src/utils/weightTargets.ts).
+   * Its sets count like a plan's, and the AI hears the target and next time's.
+   */
+  aiTarget?: { sets: number; today: string; nextTime?: string };
 }
 
 /** React to a set that was just logged. Null when there's nothing worth saying. */
-export function reactToSet({ log, set, exerciseName, tracking, workouts, fmt }: SetInput): CoachReaction | null {
+export function reactToSet({ log, set, exerciseName, tracking, workouts, fmt, aiTarget }: SetInput): CoachReaction | null {
   if (tracking === 'cardio') return null;
   const working = log.sets.filter(isWorking);
   const index = working.findIndex(s => s.id === set.id);
@@ -99,11 +104,13 @@ export function reactToSet({ log, set, exerciseName, tracking, workouts, fmt }: 
   const nextLast = lastSets?.[index + 1] ?? null;
   const today = fmt.set(set, tracking);
   const base = { exercise: exerciseName, set: today, setNo };
-  const eventHead = `Just logged set ${setNo} of ${exerciseName}: ${today}.`;
+  const targetLine = aiTarget ? ` Today's AI target: ${aiTarget.today}.` : '';
+  const eventHead = `Just logged set ${setNo} of ${exerciseName}: ${today}.${targetLine}`;
   const lastLine = lastSets?.length ? ` Last time: ${lastSets.map(s => fmt.set(s, tracking)).join(', ')}.` : ' No previous sessions of this exercise.';
 
   // Just logged the last planned set (sets past the plan are compared like any other).
-  const done = !!log.target && working.length === log.target.sets;
+  const plannedSets = log.target?.sets ?? aiTarget?.sets;
+  const done = !!plannedSets && working.length === plannedSets;
   // What to beat next: last time's next set, while there is one.
   const next = nextLast && !done ? { key: 'next', params: { target: fmt.set(nextLast, tracking) } } : undefined;
 
@@ -141,7 +148,7 @@ export function reactToSet({ log, set, exerciseName, tracking, workouts, fmt }: 
       key,
       params: { ...base, sets: working.length, pct: Math.abs(pct ?? 0) },
       aiWorthy: true,
-      event: `Finished all ${working.length} planned sets of ${exerciseName}: ${working.map(s => fmt.set(s, tracking)).join(', ')}.${lastLine}${pct !== null ? ` Volume ${pct >= 0 ? '+' : ''}${pct}% vs last time.` : ''}`,
+      event: `Finished all ${working.length} planned sets of ${exerciseName}: ${working.map(s => fmt.set(s, tracking)).join(', ')}.${targetLine}${lastLine}${pct !== null ? ` Volume ${pct >= 0 ? '+' : ''}${pct}% vs last time.` : ''}${aiTarget?.nextTime ? ` Next time's target: ${aiTarget.nextTime}.` : ''}`,
     };
   }
 
