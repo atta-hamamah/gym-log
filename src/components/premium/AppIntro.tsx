@@ -34,7 +34,7 @@ export const AppIntro: React.FC = () => {
   const finish = () => {
     if (leaving.current) return;
     leaving.current = true;
-    Animated.timing(fade, { toValue: 0, duration: 380, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(() =>
+    Animated.timing(fade, { toValue: 0, duration: 550, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start(() =>
       setDone(true),
     );
   };
@@ -45,13 +45,14 @@ export const AppIntro: React.FC = () => {
     if (reduced) {
       word.setValue(1);
       tag.setValue(1);
-      const timer = setTimeout(finish, 700);
+      const timer = setTimeout(finish, 1200);
       return () => clearTimeout(timer);
     }
     const rise = (v: Animated.Value, delay: number) =>
-      Animated.timing(v, { toValue: 1, duration: 520, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true });
-    Animated.parallel([rise(word, 650), rise(tag, firstLaunch ? 900 : 800)]).start();
-    const timer = setTimeout(finish, firstLaunch ? 2500 : 1700);
+      Animated.timing(v, { toValue: 1, duration: 650, delay, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    Animated.parallel([rise(word, 900), rise(tag, firstLaunch ? 1250 : 1150)]).start();
+    // The orb takes ~1.7 s to gather into a sphere; hold it whole for a beat before leaving.
+    const timer = setTimeout(finish, firstLaunch ? 3600 : 2800);
     return () => clearTimeout(timer);
   }, [firstLaunch, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
 

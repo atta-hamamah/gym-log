@@ -51,7 +51,9 @@ export interface ParticleOrbProps {
 }
 
 // Sprite sheet: COLS colors along the gradient × ROWS brightness levels.
-const CELL = 24;
+// The texture is rendered in physical pixels, so a cell must be at least as large as the
+// biggest dot on a 3x screen (~37 px on the intro orb), or the dots get upscaled and blurry.
+const CELL = 48;
 const COLS = 9;
 const ROWS = 6;
 const A_MIN = 0.24;
