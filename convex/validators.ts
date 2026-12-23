@@ -2,6 +2,24 @@ import { v } from "convex/values";
 
 /** Validators shared by the sync functions and the AI actions. */
 
+/** Everything with a fair-use limit (aiUsage.ts). */
+export const aiFeatureValidator = v.union(
+  v.literal("chat"),
+  v.literal("workout"),
+  v.literal("aura"),
+  v.literal("plan"),
+  v.literal("live"),
+  v.literal("voice"),
+  v.literal("photo")
+);
+
+/** A picture the app draws under an AI reply (chatCards.ts). */
+export const chatCardValidator = v.object({
+  type: v.union(v.literal("exercise"), v.literal("chart")),
+  exerciseId: v.string(),
+  name: v.string(),
+});
+
 export const setType = v.union(
   v.literal("warmup"),
   v.literal("normal"),
@@ -141,6 +159,8 @@ export const crewSettingsValidator = v.object({
   quietStart: v.float64(),
   quietEnd: v.float64(),
   characters: v.record(v.string(), characterSettingsValidator),
+  /** Who coaches on the workout screen: a CrewId or "random" (missing = RepAI, from older apps). */
+  workoutCoach: v.optional(v.string()),
 });
 
 export const crewMessageKind = v.union(

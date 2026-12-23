@@ -83,7 +83,7 @@ export const CrewScreen = ({ navigation }: any) => {
       : paused
         ? t('crew.pausedRow')
         : m.last
-          ? (m.last.role === 'user' ? t('crew.you') + ': ' : '') + m.last.text.replace(/\s+/g, ' ')
+          ? (m.last.role === 'user' ? t('crew.you') + ': ' : '') + (m.last.photo ? `📷 ${m.last.text || t('chatMedia.photo')}` : m.last.text).replace(/\s+/g, ' ')
           : t(`crew.characters.${id}.tagline`);
     return (
       <TouchableOpacity

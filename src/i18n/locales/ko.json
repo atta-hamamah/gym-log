@@ -720,10 +720,37 @@
     "subscriptionRequired": "AI 코치 구독이 더 이상 활성 상태가 아니에요. 갱신하면 채팅을 이어갈 수 있어요.",
     "send": "보내기"
   },
+  "chatMedia": {
+    "attach": "사진 추가",
+    "camera": "카메라",
+    "gallery": "사진",
+    "removePhoto": "사진 삭제",
+    "record": "음성 메시지 녹음",
+    "cancelRecording": "녹음 취소",
+    "sendRecording": "음성 메시지 보내기",
+    "listening": "듣고 있어요…",
+    "transcribing": "말한 내용을 글로 옮기는 중…",
+    "voiceMessage": "음성 메시지",
+    "photo": "사진",
+    "micBlocked": "RepAI가 마이크를 사용할 수 없어요. 휴대폰 설정에서 허용해 주세요.",
+    "cameraBlocked": "RepAI가 카메라를 사용할 수 없어요. 휴대폰 설정에서 허용해 주세요.",
+    "openSettings": "설정 열기",
+    "voiceUnclear": "아무 소리도 들리지 않았어요. 휴대폰에 조금 더 가까이 대고 다시 말해 주세요.",
+    "voiceFailed": "음성 메시지를 글로 바꾸지 못했어요. 다시 시도해 주세요.",
+    "photoFailed": "사진을 열 수 없어요. 다른 사진으로 시도해 주세요.",
+    "photoRejected": "이 사진은 보낼 수 없어요.",
+    "play": "애니메이션 재생",
+    "chartWeight": "운동별 가장 무거운 세트 ({{unit}})",
+    "chartReps": "한 세트 최다 반복 횟수",
+    "chartTime": "가장 긴 세트 (초)",
+    "chartDistance": "거리 (km)"
+  },
   "aiLimit": {
     "day": "오늘의 AI 코치 공정 사용 한도에 도달했어요. 24시간 안에 초기화돼요.",
     "month": "이번 달 AI 코치 공정 사용 한도에 도달했어요. 다음 달 1일에 초기화돼요.",
-    "trialDay": "오늘의 무료 체험 AI 한도를 모두 사용했어요. 24시간 안에 초기화되고, 구독이 시작되면 한도가 늘어나요."
+    "trialDay": "오늘의 무료 체험 AI 한도를 모두 사용했어요. 24시간 안에 초기화되고, 구독이 시작되면 한도가 늘어나요.",
+    "voice": "오늘 보낼 수 있는 음성 메시지 {{limit}}개를 모두 보냈어요. 24시간 안에 초기화되고, 글로는 계속 보낼 수 있어요.",
+    "photo": "오늘 보낼 수 있는 사진 {{limit}}장을 모두 보냈어요. 24시간 안에 초기화되고, 채팅은 계속할 수 있어요."
   },
   "aiPlan": {
     "title": "운동 계획",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "끄면 일시중지돼요. 채팅도 메시지도 없고, 다른 멤버들도 언급하지 않아요. 종 아이콘으로 메시지를 받을지 정하세요.",
     "canMessage": "메시지 받기",
     "chatOnly": "채팅만, 메시지 없음",
-    "canMessageLabel": "{{name}}의 메시지 받기"
+    "canMessageLabel": "{{name}}의 메시지 받기",
+    "workoutCoach": "운동 코치",
+    "workoutCoachDesc": "운동 중에 세트마다 한마디 하고 채팅도 함께해요.",
+    "workoutCoachRandom": "운동할 때마다 크루 중 한 명이 깜짝 코치로 나와요.",
+    "workoutCoachFooter": "운동해서 더 많은 크루를 잠금 해제하세요.",
+    "random": "랜덤"
   },
   "workoutPill": {
     "inProgress": "운동 진행 중"

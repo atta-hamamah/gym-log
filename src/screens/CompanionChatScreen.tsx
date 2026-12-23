@@ -7,17 +7,17 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Bell, Flag, MessageCircle, MoreVertical, PauseCircle, PlayCircle, Trash2 } from 'lucide-react-native';
+import { Bell, Flag, Mic, MessageCircle, MoreVertical, PauseCircle, PlayCircle, Trash2 } from 'lucide-react-native';
 import { api } from '../../convex/_generated/api';
 import type { Id } from '../../convex/_generated/dataModel';
 import { ScreenLayout } from '../components/ScreenLayout';
@@ -25,6 +25,8 @@ import { Typography } from '../components/Typography';
 import { IconButton } from '../components/IconButton';
 import { Button } from '../components/Button';
 import { ConfirmationModal } from '../components/ConfirmationModal';
+import { ChatComposer, type OutgoingMessage } from '../components/ChatComposer';
+import { ChatCards, ChatPhotoView, type ChatCard } from '../components/ChatMedia';
 import { CrewAvatar } from '../components/CrewAvatar';
 import { BackArrow, ForwardChevron } from '../components/DirectionalIcons';
 import { useTheme } from '../context/ThemeContext';
@@ -34,7 +36,7 @@ import { useNotifications } from '../context/NotificationsContext';
 import { toCloudWorkout } from '../services/cloudSync';
 import { borderRadius, ThemeColors } from '../theme/colors';
 import { toneColors } from '../theme/tones';
-import { aiLimitMessage } from '../utils/aiErrors';
+import { chatMediaError, messageRefused } from '../utils/aiErrors';
 import { chatTime, dayLabel, differentDay } from '../companions/format';
 import { CREW_INFO, isCrewId, type CrewId } from '../companions/roster';
 
@@ -47,6 +49,10 @@ interface Bubble {
   role: 'user' | 'character' | 'error';
   text: string;
   at: number;
+  voice?: boolean;
+  /** Where the photo is: on the server, or on this phone while it's being sent. */
+  photo?: string | null;
+  cards?: ChatCard[];
 }
 
 /** Reporting a message: picked (long press) → confirm → sending → done, or failed. */
@@ -61,6 +67,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   // RepAI's orb only turns while this screen is in front.
   const focused = useIsFocused();
   const styles = createStyles(colors, insets.bottom);
@@ -78,7 +85,6 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   const { refreshSubscriptionState } = useSubscription();
   const { crewSettings, updateCrewSettings } = useNotifications();
 
-  const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [pending, setPending] = useState<Bubble | null>(null);
   const [errors, setErrors] = useState<Bubble[]>([]);
@@ -96,9 +102,11 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
   }, [character, markRead, lastAt]));
 
   const bubbles = useMemo<Bubble[]>(() => {
-    const list: Bubble[] = (stored ?? []).map(m => ({ id: m.id, role: m.role, text: m.text, at: m.at }));
+    const list: Bubble[] = (stored ?? []).map(m => ({
+      id: m.id, role: m.role, text: m.text, at: m.at, voice: m.voice, photo: m.photo, cards: m.cards,
+    }));
     // The sent message shows right away; hide the local copy once the server has it.
-    if (pending && !list.some(m => m.role === 'user' && m.text === pending.text && m.at >= pending.at - 10_000)) list.push(pending);
+    if (pending && !list.some(m => m.role === 'user' && m.text === pending.text && !!m.photo === !!pending.photo && m.at >= pending.at - 10_000)) list.push(pending);
     list.push(...errors);
     return list.sort((a, b) => a.at - b.at);
   }, [stored, pending, errors]);
@@ -115,30 +123,35 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
       }
       if (code === 'CREW_UNAVAILABLE') return t('crew.unavailable', { name });
     }
-    return aiLimitMessage(error, t) ?? t('crew.error', { name });
+    return chatMediaError(error, t) ?? t('crew.error', { name });
   }, [name, refreshSubscriptionState, t]);
 
-  const sendMessage = useCallback(async (raw?: string) => {
-    const text = (raw ?? input).trim();
-    if (!text || sending || !available) return;
+  /** Resolves to false when the server refused the message, so the composer keeps it. */
+  const sendMessage = useCallback(async ({ text: raw, photo, voice }: OutgoingMessage): Promise<boolean> => {
+    const text = raw.trim();
+    if ((!text && !photo) || sending || !available) return false;
     const now = Date.now();
-    setPending({ id: `pending-${now}`, role: 'user', text, at: now });
-    setInput('');
+    setPending({ id: `pending-${now}`, role: 'user', text, at: now, voice, photo: photo?.uri });
     setSending(true);
     try {
       await send({
         character,
         text,
+        ...(voice ? { voice } : {}),
+        ...(photo ? { photo: photo.data } : {}),
+        cards: true,
         language: i18n.language,
         ...(currentWorkout ? { activeWorkout: toCloudWorkout(currentWorkout) } : {}),
       });
+      return true;
     } catch (e) {
       setErrors(prev => [...prev, { id: `error-${Date.now()}`, role: 'error', text: errorText(e), at: Date.now() }]);
+      return !messageRefused(e);
     } finally {
       setPending(null);
       setSending(false);
     }
-  }, [available, character, currentWorkout, errorText, i18n.language, input, send, sending]);
+  }, [available, character, currentWorkout, errorText, i18n.language, send, sending]);
 
   const setActive = (active: boolean) => {
     setMenuOpen(false);
@@ -183,28 +196,38 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
         ) : null}
         <View style={[styles.messageRow, isUser && styles.messageRowUser]}>
           {!isUser ? <CrewAvatar id={character} size={28} /> : null}
-          <Pressable
-            onLongPress={pick}
-            disabled={!pick}
-            accessibilityHint={pick ? t('crew.reportHint') : undefined}
-            accessibilityActions={pick ? [{ name: 'longpress', label: t('crew.reportMessage') }] : undefined}
-            onAccessibilityAction={pick}
-            style={[
-              styles.bubble,
-              isUser
-                ? { backgroundColor: colors.primary, borderBottomRightRadius: 6 }
-                : isError
-                  ? { backgroundColor: colors.errorSoft, borderColor: colors.error, borderWidth: 1, borderBottomLeftRadius: 6 }
-                  : { backgroundColor: colors.surface, borderColor: tone.soft, borderWidth: 1, borderBottomLeftRadius: 6 },
-            ]}
-          >
-            <Typography variant="body" color={isUser ? colors.onPrimary : colors.text} style={styles.bubbleText}>
-              {item.text}
-            </Typography>
-            <Typography variant="caption" color={isUser ? colors.onPrimary : colors.textMuted} style={styles.time}>
-              {chatTime(item.at, i18n.language)}
-            </Typography>
-          </Pressable>
+          <View style={styles.messageColumn}>
+            <Pressable
+              onLongPress={pick}
+              disabled={!pick}
+              accessibilityHint={pick ? t('crew.reportHint') : undefined}
+              accessibilityActions={pick ? [{ name: 'longpress', label: t('crew.reportMessage') }] : undefined}
+              onAccessibilityAction={pick}
+              style={[
+                styles.bubble,
+                isUser
+                  ? { backgroundColor: colors.primary, borderBottomRightRadius: 6 }
+                  : isError
+                    ? { backgroundColor: colors.errorSoft, borderColor: colors.error, borderWidth: 1, borderBottomLeftRadius: 6 }
+                    : { backgroundColor: colors.surface, borderColor: tone.soft, borderWidth: 1, borderBottomLeftRadius: 6 },
+              ]}
+            >
+              {item.photo ? <View style={styles.photo}><ChatPhotoView uri={item.photo} /></View> : null}
+              {item.text ? (
+                <Typography variant="body" color={isUser ? colors.onPrimary : colors.text} style={styles.bubbleText}>
+                  {item.text}
+                </Typography>
+              ) : null}
+              <View style={styles.meta}>
+                {item.voice ? <Mic color={colors.onPrimary} size={11} accessibilityLabel={t('chatMedia.voiceMessage')} /> : null}
+                <Typography variant="caption" color={isUser ? colors.onPrimary : colors.textMuted} style={styles.time}>
+                  {chatTime(item.at, i18n.language)}
+                </Typography>
+              </View>
+            </Pressable>
+            {/* An older message's animation waits for a tap. */}
+            {item.cards?.length ? <ChatCards cards={item.cards} width={cardWidth} live={index === 0 && focused} /> : null}
+          </View>
         </View>
       </View>
     );
@@ -212,7 +235,8 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
 
   const suggestions = [1, 2, 3].map(n => t(`crew.characters.${character}.suggestion${n}`));
   const empty = stored !== undefined && bubbles.length === 0;
-  const canSend = !!input.trim() && !sending && available;
+  // Beside the avatar, inside the list's padding.
+  const cardWidth = Math.min(320, Math.round((width - 28) * 0.88) - 36);
 
   return (
     <ScreenLayout noPadding edges={['top', 'left', 'right']}>
@@ -241,7 +265,7 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
             </Typography>
             <View style={styles.suggestions}>
               {suggestions.map((s, i) => (
-                <TouchableOpacity key={i} style={styles.suggestion} onPress={() => sendMessage(s)} activeOpacity={0.7} disabled={!available}>
+                <TouchableOpacity key={i} style={styles.suggestion} onPress={() => sendMessage({ text: s })} activeOpacity={0.7} disabled={!available || sending}>
                   <MessageCircle color={tone.fg} size={16} />
                   <Typography variant="bodySmall" style={{ flex: 1 }}>{s}</Typography>
                   <ForwardChevron color={colors.textMuted} size={16} />
@@ -284,31 +308,13 @@ export const CompanionChatScreen = ({ navigation, route }: any) => {
             {status === 'paused' ? <Button title={t('crew.resume')} size="small" onPress={() => setActive(true)} /> : null}
           </View>
         ) : (
-          <View style={styles.inputBar}>
-            <View style={styles.composer}>
-              <TextInput
-                style={styles.textInput}
-                value={input}
-                onChangeText={setInput}
-                placeholder={t('crew.placeholder', { name })}
-                placeholderTextColor={colors.textMuted}
-                multiline
-                maxLength={500}
-                editable={!sending}
-                onSubmitEditing={() => sendMessage()}
-                returnKeyType="send"
-              />
-              <TouchableOpacity
-                style={[styles.sendButton, { backgroundColor: canSend ? tone.fill : colors.surfaceLight }]}
-                onPress={() => sendMessage()}
-                disabled={!canSend}
-                accessibilityRole="button"
-                accessibilityLabel={t('aiChat.send', 'Send')}
-              >
-                <ArrowUp color={canSend ? tone.onFill : colors.textMuted} size={19} strokeWidth={2.6} />
-              </TouchableOpacity>
-            </View>
-          </View>
+          <ChatComposer
+            style={styles.inputBar}
+            placeholder={t('crew.placeholder', { name })}
+            tone={tone}
+            sending={sending}
+            onSend={sendMessage}
+          />
         )}
       </KeyboardAvoidingView>
 
@@ -453,11 +459,26 @@ const createStyles = (colors: ThemeColors, bottomInset: number) => StyleSheet.cr
     flexShrink: 1,
   },
   bubbleText: { lineHeight: 22 },
+  messageColumn: {
+    flexShrink: 1,
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  photo: {
+    marginHorizontal: -8,
+    marginTop: -3,
+    marginBottom: 6,
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    gap: 4,
+    marginTop: 2,
+  },
   time: {
     fontSize: 10.5,
     opacity: 0.7,
-    alignSelf: 'flex-end',
-    marginTop: 2,
   },
   typing: {
     flexDirection: 'row',
@@ -504,33 +525,6 @@ const createStyles = (colors: ThemeColors, bottomInset: number) => StyleSheet.cr
     paddingHorizontal: 12,
     paddingTop: 8,
     paddingBottom: Math.max(14, bottomInset),
-  },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-    backgroundColor: colors.surface,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingStart: 16,
-    paddingEnd: 5,
-    paddingVertical: 5,
-  },
-  textInput: {
-    flex: 1,
-    minHeight: 38,
-    paddingVertical: 9,
-    fontSize: 16,
-    color: colors.text,
-    maxHeight: 110,
-  },
-  sendButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   menuBackdrop: {
     flex: 1,

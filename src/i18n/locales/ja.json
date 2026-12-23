@@ -720,10 +720,37 @@
     "subscriptionRequired": "AIコーチのサブスクが有効ではありません。更新するとチャットを続けられます。",
     "send": "送信"
   },
+  "chatMedia": {
+    "attach": "写真を追加",
+    "camera": "カメラ",
+    "gallery": "写真",
+    "removePhoto": "写真を削除",
+    "record": "音声メッセージを録音",
+    "cancelRecording": "録音をキャンセル",
+    "sendRecording": "音声メッセージを送信",
+    "listening": "聞いています…",
+    "transcribing": "話した内容を文字にしています…",
+    "voiceMessage": "音声メッセージ",
+    "photo": "写真",
+    "micBlocked": "RepAIはマイクを使えません。スマホの設定で許可してください。",
+    "cameraBlocked": "RepAIはカメラを使えません。スマホの設定で許可してください。",
+    "openSettings": "設定を開く",
+    "voiceUnclear": "何も聞こえませんでした。もう少しスマホに近づいて、もう一度お試しください。",
+    "voiceFailed": "音声メッセージを文字にできませんでした。もう一度お試しください。",
+    "photoFailed": "その写真を開けませんでした。別の写真をお試しください。",
+    "photoRejected": "この写真は送信できません。",
+    "play": "アニメーションを再生",
+    "chartWeight": "ワークアウトごとの最高重量({{unit}})",
+    "chartReps": "1セットの最多レップ数",
+    "chartTime": "最長セット(秒)",
+    "chartDistance": "距離(km)"
+  },
   "aiLimit": {
     "day": "本日のAIコーチの利用上限に達しました。24時間以内にリセットされます。",
     "month": "今月のAIコーチの利用上限に達しました。来月1日にリセットされます。",
-    "trialDay": "無料トライアルの本日のAI利用上限に達しました。24時間以内にリセットされ、サブスク開始後は上限が増えます。"
+    "trialDay": "無料トライアルの本日のAI利用上限に達しました。24時間以内にリセットされ、サブスク開始後は上限が増えます。",
+    "voice": "本日の音声メッセージ{{limit}}件を使い切りました。24時間以内にリセットされます。文字ならこのまま送れます。",
+    "photo": "本日の写真{{limit}}枚を使い切りました。24時間以内にリセットされます。チャットはこのまま続けられます。"
   },
   "aiPlan": {
     "title": "トレーニングプラン",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "オフにすると一時停止します。チャットもメッセージもなく、ほかのクルーも話題にしません。ベルで、メッセージを受け取るかどうかを選べます。",
     "canMessage": "メッセージを受け取る",
     "chatOnly": "チャットのみ、メッセージなし",
-    "canMessageLabel": "{{name}}からメッセージを受け取る"
+    "canMessageLabel": "{{name}}からメッセージを受け取る",
+    "workoutCoach": "ワークアウトのコーチ",
+    "workoutCoachDesc": "ワークアウト中にセットへコメントし、チャットの相手になります。",
+    "workoutCoachRandom": "ワークアウトごとに、クルーの誰かがサプライズで担当します。",
+    "workoutCoachFooter": "トレーニングでほかのメンバーを解放できます。",
+    "random": "ランダム"
   },
   "workoutPill": {
     "inProgress": "ワークアウト進行中"

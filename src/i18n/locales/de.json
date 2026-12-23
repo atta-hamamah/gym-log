@@ -720,10 +720,37 @@
     "subscriptionRequired": "Dein KI-Coach-Abo ist nicht mehr aktiv. Verlängere es, um weiterzuchatten.",
     "send": "Senden"
   },
+  "chatMedia": {
+    "attach": "Foto hinzufügen",
+    "camera": "Kamera",
+    "gallery": "Fotos",
+    "removePhoto": "Foto entfernen",
+    "record": "Sprachnachricht aufnehmen",
+    "cancelRecording": "Aufnahme abbrechen",
+    "sendRecording": "Sprachnachricht senden",
+    "listening": "Ich höre zu…",
+    "transcribing": "Deine Nachricht wird aufgeschrieben…",
+    "voiceMessage": "Sprachnachricht",
+    "photo": "Foto",
+    "micBlocked": "RepAI darf das Mikrofon nicht nutzen. Erlaube es in den Einstellungen deines Handys.",
+    "cameraBlocked": "RepAI darf die Kamera nicht nutzen. Erlaube es in den Einstellungen deines Handys.",
+    "openSettings": "Einstellungen öffnen",
+    "voiceUnclear": "Ich habe nichts gehört. Versuch es noch mal, etwas näher am Handy.",
+    "voiceFailed": "Deine Sprachnachricht konnte nicht in Text umgewandelt werden. Versuch es noch mal.",
+    "photoFailed": "Das Foto ließ sich nicht öffnen. Versuch ein anderes.",
+    "photoRejected": "Dieses Foto kann nicht gesendet werden.",
+    "play": "Animation abspielen",
+    "chartWeight": "Schwerster Satz pro Training ({{unit}})",
+    "chartReps": "Meiste Wiederholungen in einem Satz",
+    "chartTime": "Längster Satz (Sekunden)",
+    "chartDistance": "Distanz (km)"
+  },
   "aiLimit": {
     "day": "Du hast das heutige Fair-Use-Limit des KI-Coachs erreicht. Es wird innerhalb von 24 Stunden zurückgesetzt.",
     "month": "Du hast das Fair-Use-Limit des KI-Coachs für diesen Monat erreicht. Es wird am 1. des nächsten Monats zurückgesetzt.",
-    "trialDay": "Du hast das heutige KI-Limit der kostenlosen Testphase aufgebraucht. Es wird innerhalb von 24 Stunden zurückgesetzt und steigt, sobald dein Abo beginnt."
+    "trialDay": "Du hast das heutige KI-Limit der kostenlosen Testphase aufgebraucht. Es wird innerhalb von 24 Stunden zurückgesetzt und steigt, sobald dein Abo beginnt.",
+    "voice": "Du hast heute schon {{limit}} Sprachnachrichten gesendet. Das Limit wird innerhalb von 24 Stunden zurückgesetzt, tippen geht weiterhin.",
+    "photo": "Du hast heute schon {{limit}} Fotos gesendet. Das Limit wird innerhalb von 24 Stunden zurückgesetzt, chatten geht weiterhin."
   },
   "aiPlan": {
     "title": "Trainingsplan",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Schalte jemanden aus, um zu pausieren: keine Chats, keine Nachrichten, und der Rest der Crew hält dicht. Die Glocke legt fest, wer dir schreiben darf.",
     "canMessage": "Darf dir schreiben",
     "chatOnly": "Nur Chat, keine Nachrichten",
-    "canMessageLabel": "{{name}} darf dir schreiben"
+    "canMessageLabel": "{{name}} darf dir schreiben",
+    "workoutCoach": "Trainingscoach",
+    "workoutCoachDesc": "Kommentiert deine Sätze und chattet mit dir beim Training.",
+    "workoutCoachRandom": "Bei jedem Training ein Überraschungscoach aus deiner Crew.",
+    "workoutCoachFooter": "Schalte durch Training weitere Crewmitglieder frei.",
+    "random": "Zufall"
   },
   "workoutPill": {
     "inProgress": "Training läuft"

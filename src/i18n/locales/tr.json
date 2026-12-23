@@ -720,10 +720,37 @@
     "subscriptionRequired": "AI Koç aboneliğin artık aktif değil. Sohbete devam etmek için yenile.",
     "send": "Gönder"
   },
+  "chatMedia": {
+    "attach": "Fotoğraf ekle",
+    "camera": "Kamera",
+    "gallery": "Fotoğraflar",
+    "removePhoto": "Fotoğrafı kaldır",
+    "record": "Sesli mesaj kaydet",
+    "cancelRecording": "Kaydı iptal et",
+    "sendRecording": "Sesli mesajı gönder",
+    "listening": "Dinliyorum…",
+    "transcribing": "Söylediklerin yazılıyor…",
+    "voiceMessage": "Sesli mesaj",
+    "photo": "Fotoğraf",
+    "micBlocked": "RepAI mikrofonu kullanamıyor. Telefonunun ayarlarından izin ver.",
+    "cameraBlocked": "RepAI kamerayı kullanamıyor. Telefonunun ayarlarından izin ver.",
+    "openSettings": "Ayarları aç",
+    "voiceUnclear": "Hiçbir şey duyamadım. Telefona biraz daha yaklaşıp tekrar dene.",
+    "voiceFailed": "Sesli mesajın yazıya çevrilemedi. Lütfen tekrar dene.",
+    "photoFailed": "Bu fotoğraf açılamadı. Başka birini dene.",
+    "photoRejected": "Bu fotoğraf gönderilemez.",
+    "play": "Animasyonu oynat",
+    "chartWeight": "Antrenman başına en ağır set ({{unit}})",
+    "chartReps": "Bir sette en çok tekrar",
+    "chartTime": "En uzun set (saniye)",
+    "chartDistance": "Mesafe (km)"
+  },
   "aiLimit": {
     "day": "AI Koç için bugünkü adil kullanım sınırına ulaştın. 24 saat içinde sıfırlanır.",
     "month": "AI Koç için bu ayki adil kullanım sınırına ulaştın. Gelecek ayın 1'inde sıfırlanır.",
-    "trialDay": "Ücretsiz denemenin bugünkü AI sınırını kullandın. 24 saat içinde sıfırlanır ve aboneliğin başlayınca artar."
+    "trialDay": "Ücretsiz denemenin bugünkü AI sınırını kullandın. 24 saat içinde sıfırlanır ve aboneliğin başlayınca artar.",
+    "voice": "Bugünkü {{limit}} sesli mesajını gönderdin. 24 saat içinde sıfırlanır, bu arada yazmaya devam edebilirsin.",
+    "photo": "Bugünkü {{limit}} fotoğrafını gönderdin. 24 saat içinde sıfırlanır, bu arada sohbete devam edebilirsin."
   },
   "aiPlan": {
     "title": "Antrenman planı",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Duraklatmak için birini kapat: sohbet yok, mesaj yok ve ekibin geri kalanı da adını anmaz. Zil simgesi sana mesaj atıp atamayacağını belirler.",
     "canMessage": "Sana mesaj atabilir",
     "chatOnly": "Sadece sohbet, mesaj yok",
-    "canMessageLabel": "{{name}} sana mesaj atabilir"
+    "canMessageLabel": "{{name}} sana mesaj atabilir",
+    "workoutCoach": "Antrenman koçu",
+    "workoutCoachDesc": "Antrenman sırasında setlerini yorumlar ve seninle sohbet eder.",
+    "workoutCoachRandom": "Her antrenmanda ekibinden sürpriz bir koç.",
+    "workoutCoachFooter": "Antrenman yaparak yeni ekip üyelerinin kilidini aç.",
+    "random": "Rastgele"
   },
   "workoutPill": {
     "inProgress": "Antrenman sürüyor"

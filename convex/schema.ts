@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { crewMessageKind, crewSettingsValidator, planFields, sourceValidator } from "./validators";
+import { aiFeatureValidator, chatCardValidator, crewMessageKind, crewSettingsValidator, planFields, sourceValidator } from "./validators";
 
 export default defineSchema({
   // ── User Profile ──────────────────────────────────────
@@ -155,7 +155,7 @@ export default defineSchema({
   // One row per user, feature and UTC day.
   aiUsage: defineTable({
     userId: v.id("users"),
-    feature: v.union(v.literal("chat"), v.literal("workout"), v.literal("aura"), v.literal("plan"), v.literal("live")),
+    feature: aiFeatureValidator,
     day: v.string(),   // "2026-11-02" (UTC)
     count: v.float64(),
   })
@@ -239,6 +239,13 @@ export default defineSchema({
     role: v.union(v.literal("user"), v.literal("character")),
     text: v.string(),
     kind: crewMessageKind,
+    /** User messages: spoken (the text is the transcript; recordings aren't kept). */
+    voice: v.optional(v.boolean()),
+    /** User messages: the photo sent with it, and what it shows in the AI's words. Delete the file with the message (companions.deleteMessage). */
+    photo: v.optional(v.id("_storage")),
+    photoNote: v.optional(v.string()),
+    /** Character messages: animations and charts the app draws under it. */
+    cards: v.optional(v.array(chatCardValidator)),
     createdAt: v.float64(),
   })
     .index("by_userId", ["userId"])

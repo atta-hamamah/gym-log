@@ -38,8 +38,11 @@ test("fair-use limits stay generous and keep the worst case bounded", () => {
   assert.ok(chatMonth <= 8, `chat worst case $${chatMonth.toFixed(2)}`);
   // Worst case at the high end of measured costs: someone at every limit every
   // day of a 31-day month. Above what a subscription nets (~$9.56 monthly,
-  // ~$5.58 yearly) by design; real users stay far below. Keeps it from growing unnoticed.
+  // ~$6.22 yearly) by design; real users stay far below. Keeps it from growing unnoticed.
   const worst = AI_LIMITS.chat.day * 31 * 0.006 + AI_LIMITS.workout.month * 0.0075 + AI_LIMITS.aura.month * 0.004 + AI_LIMITS.plan.month * 0.03 + AI_LIMITS.live.month * 0.005;
+  // On top: a full minute in every voice message, and every photo (Dec 2026).
+  const media = AI_LIMITS.voice.day * 31 * 0.0045 + AI_LIMITS.photo.day * 31 * 0.0013;
+  assert.ok(media < 3.25, `voice and photos worst case $${media.toFixed(2)}`);
   assert.ok(worst < 12.5, `worst case $${worst.toFixed(2)}`);
 });
 
@@ -50,9 +53,10 @@ test("the free trial has lower daily limits, but enough to try everything", () =
     assert.equal(trial.month, AI_LIMITS[feature].month, feature);
     assert.deepEqual(limitsFor(feature, false), AI_LIMITS[feature], feature);
   }
-  // A 7-day trial that's never paid for costs at most ~$2.
-  const day = TRIAL_DAY_LIMITS.chat * 0.006 + TRIAL_DAY_LIMITS.workout * 0.0075 + TRIAL_DAY_LIMITS.aura * 0.004 + TRIAL_DAY_LIMITS.plan * 0.03 + TRIAL_DAY_LIMITS.live * 0.005;
-  assert.ok(day * 7 < 2.2, `trial worst case $${(day * 7).toFixed(2)}`);
+  // A 7-day trial that's never paid for costs at most ~$2.30.
+  const day = TRIAL_DAY_LIMITS.chat * 0.006 + TRIAL_DAY_LIMITS.workout * 0.0075 + TRIAL_DAY_LIMITS.aura * 0.004 + TRIAL_DAY_LIMITS.plan * 0.03 + TRIAL_DAY_LIMITS.live * 0.005
+    + TRIAL_DAY_LIMITS.voice * 0.0045 + TRIAL_DAY_LIMITS.photo * 0.0013;
+  assert.ok(day * 7 < 2.4, `trial worst case $${(day * 7).toFixed(2)}`);
 });
 
 test("usage days are UTC", () => {

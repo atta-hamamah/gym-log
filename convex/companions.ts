@@ -9,9 +9,10 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { getCurrentUser, requireCurrentUser } from "./users";
+import { deleteFile, getCurrentUser, requireCurrentUser } from "./users";
 import { aiNudgesAllowed, inAITrial } from "./entitlements";
-import { crewMessageKind, crewSettingsValidator } from "./validators";
+import { chatCardValidator, crewMessageKind, crewSettingsValidator } from "./validators";
+import { withPhotoNote } from "../src/utils/chatPhotoNote";
 import { nextEpisode, storyDue } from "./crewStory";
 import { LANGUAGE_CODES } from "./language";
 import {
@@ -155,7 +156,7 @@ export interface CrewMember {
   id: CrewId;
   status: "locked" | "active" | "paused";
   unlockAt: number;
-  last: { text: string; role: "user" | "character"; at: number } | null;
+  last: { text: string; role: "user" | "character"; at: number; photo: boolean } | null;
   unread: number;
 }
 
@@ -182,7 +183,7 @@ export const home = query({
           .withIndex("by_userId_character_createdAt", (q) => q.eq("userId", user._id).eq("character", id))
           .order("desc")
           .first();
-        if (latest) last = { text: latest.text.slice(0, 160), role: latest.role, at: latest.createdAt };
+        if (latest) last = { text: latest.text.slice(0, 160), role: latest.role, at: latest.createdAt, photo: !!latest.photo };
         const since = profile?.lastRead[id] ?? 0;
         const newer = await ctx.db
           .query("companionMessages")
@@ -225,7 +226,18 @@ export const messages = query({
       .withIndex("by_userId_character_createdAt", (q) => q.eq("userId", user._id).eq("character", args.character))
       .order("desc")
       .take(limit);
-    return rows.reverse().map((m) => ({ id: m._id, role: m.role, text: m.text, kind: m.kind, at: m.createdAt }));
+    return await Promise.all(
+      rows.reverse().map(async (m) => ({
+        id: m._id,
+        role: m.role,
+        text: m.text,
+        kind: m.kind,
+        at: m.createdAt,
+        voice: !!m.voice,
+        photo: m.photo ? await ctx.storage.getUrl(m.photo) : null,
+        cards: m.cards ?? [],
+      })),
+    );
   },
 });
 
@@ -276,6 +288,12 @@ export const updateSettings = mutation({
   },
 });
 
+/** Delete a message and its photo. */
+async function deleteMessage(ctx: MutationCtx, m: Doc<"companionMessages">): Promise<void> {
+  if (m.photo) await deleteFile(ctx, m.photo);
+  await ctx.db.delete(m._id);
+}
+
 /** Delete one character's chat. */
 export const clearThread = mutation({
   args: { character: v.string() },
@@ -286,7 +304,7 @@ export const clearThread = mutation({
       .query("companionMessages")
       .withIndex("by_userId_character_createdAt", (q) => q.eq("userId", user._id).eq("character", args.character))
       .take(1000);
-    for (const m of rows) await ctx.db.delete(m._id);
+    for (const m of rows) await deleteMessage(ctx, m);
   },
 });
 
@@ -311,7 +329,7 @@ export const reportMessage = mutation({
       messageAt: message.createdAt,
       createdAt: Date.now(),
     });
-    await ctx.db.delete(message._id);
+    await deleteMessage(ctx, message);
     console.warn(`[crew] Message from ${message.character} reported by user ${user._id}`);
   },
 });
@@ -352,14 +370,14 @@ export const chatContext = internalQuery({
       .filter((m) => m.role === "user" && m.character !== args.character && isCrewId(m.character) && !paused.includes(m.character))
       .slice(0, MAX_CHATTER)
       .reverse()
-      .map((m) => ({ character: m.character as CrewId, text: m.text, at: m.createdAt }));
+      .map((m) => ({ character: m.character as CrewId, text: withPhotoNote(m.text, !!m.photo, m.photoNote), at: m.createdAt }));
     return {
       unlocked: profile?.unlocked ?? ["repai"],
       settings,
       paused,
       timeZone: await timeZoneOf(ctx, profile, args.userId),
       language: profile?.language ?? "en",
-      history: thread.reverse().map((m) => ({ role: m.role, text: m.text, at: m.createdAt })),
+      history: thread.reverse().map((m) => ({ role: m.role, text: withPhotoNote(m.text, !!m.photo, m.photoNote), at: m.createdAt })),
       chatter,
       storyTold: profile?.story?.told ?? 0,
       chatDays: profile?.chatDays ?? 0,
@@ -369,16 +387,24 @@ export const chatContext = internalQuery({
 
 /** Store the user's message; a new chat day adds points (and may unlock someone). */
 export const recordUserMessage = internalMutation({
-  args: { userId: v.id("users"), character: v.string(), text: v.string() },
-  handler: async (ctx, args): Promise<void> => {
+  args: {
+    userId: v.id("users"),
+    character: v.string(),
+    text: v.string(),
+    voice: v.optional(v.boolean()),
+    photo: v.optional(v.id("_storage")),
+  },
+  handler: async (ctx, args): Promise<Id<"companionMessages">> => {
     const now = Date.now();
     const { profile } = await getOrCreateProfile(ctx, args.userId);
-    await ctx.db.insert("companionMessages", {
+    const id = await ctx.db.insert("companionMessages", {
       userId: args.userId,
       character: args.character,
       role: "user",
       text: args.text.slice(0, MAX_USER_TEXT),
       kind: "chat",
+      ...(args.voice ? { voice: true } : {}),
+      ...(args.photo ? { photo: args.photo } : {}),
       createdAt: now,
     });
     const day = utcDay(now);
@@ -390,6 +416,16 @@ export const recordUserMessage = internalMutation({
     };
     await ctx.db.patch(profile._id, patch);
     if (newDay) await refreshPoints(ctx, { ...profile, ...patch }, false);
+    return id;
+  },
+});
+
+/** Remember what a photo showed, for the AI's later replies (chatCards.ts). */
+export const setPhotoNote = internalMutation({
+  args: { messageId: v.id("companionMessages"), note: v.string() },
+  handler: async (ctx, args): Promise<void> => {
+    // The user may have cleared the chat in the meantime.
+    if (await ctx.db.get(args.messageId)) await ctx.db.patch(args.messageId, { photoNote: args.note });
   },
 });
 
@@ -400,6 +436,7 @@ export const insertCharacterMessage = internalMutation({
     character: v.string(),
     text: v.string(),
     kind: crewMessageKind,
+    cards: v.optional(v.array(chatCardValidator)),
     /** For a story message: the episode it tells. Only now does it count as told, so a failed AI call doesn't skip one. */
     episode: v.optional(v.float64()),
   },

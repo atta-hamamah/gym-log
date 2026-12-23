@@ -1,7 +1,7 @@
 "use node";
 
 import { v } from "convex/values";
-import { action } from "./_generated/server";
+import { action, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { requireUserInAction } from "./users";
@@ -11,16 +11,104 @@ import { claimFreeAura } from "./freeAura";
 import OpenAI from "openai";
 import { workoutValidator } from "./validators";
 import type { CoachData, CoachWorkout } from "./coachData";
+import type { ChatContext } from "./companions";
+import { liveSystemPrompt } from "./companionPrompt";
+import type { ChatCard } from "./chatCards";
+import { checkPhoto, moderatePhoto, photoUrl } from "./chatMedia";
 import { analyzeRecovery, describeWorkout, fmtWeight, fromClientWorkout, unitsOf, type Units } from "./coachPrompt";
 import { runCoachChat, runLiveComment } from "./coachChat";
 import { AURA_MODEL, temperatureFor } from "./aiModels";
 import { languageCode, languageName } from "./language";
+import { isCrewId } from "../src/companions/roster";
 import { characterLanguage, characterVoice } from "./personas";
+
+/**
+ * The coach of the workout in progress: what they know, and their prompt when
+ * it isn't RepAI's. A character the user hasn't unlocked or has paused is
+ * replaced by RepAI.
+ */
+async function workoutCoach(
+  ctx: ActionCtx,
+  user: Doc<"users">,
+  opts: { character?: string; language?: string; activeWorkout: CoachWorkout; chat: boolean },
+): Promise<{ data: CoachData; system?: string }> {
+  const { character } = opts;
+  if (isCrewId(character) && character !== "repai") {
+    const crew: ChatContext = await ctx.runQuery(internal.companions.chatContext, { userId: user._id, character });
+    if (crew.unlocked.includes(character) && crew.settings.characters[character].active) {
+      const data: CoachData = await ctx.runQuery(internal.coachData.getCoachData, { userId: user._id, days: 30, maxWorkouts: 12 });
+      const system = liveSystemPrompt({
+        character,
+        user,
+        data,
+        unlocked: crew.unlocked,
+        paused: crew.paused,
+        language: opts.language ?? crew.language,
+        timeZone: crew.timeZone,
+        now: Date.now(),
+        activeWorkout: opts.activeWorkout,
+        chatter: crew.chatter,
+        storyTold: crew.storyTold,
+        chatDays: crew.chatDays,
+      }, opts.chat);
+      return { data, system };
+    }
+  }
+  return { data: await ctx.runQuery(internal.coachData.getCoachData, { userId: user._id }) };
+}
+
+/**
+ * Chat with the coach on the workout screen, whoever the user picked. The
+ * conversation lives on the phone (nothing is stored here, photos included).
+ */
+export const liveChat = action({
+  args: {
+    /** May be empty when there's a photo. */
+    message: v.string(),
+    conversationHistory: v.array(
+      v.object({ role: v.union(v.literal("user"), v.literal("assistant")), content: v.string() }),
+    ),
+    activeWorkout: workoutValidator,
+    /** CrewId of the workout's coach. */
+    character: v.optional(v.string()),
+    language: v.optional(v.string()),
+    /** A JPEG, at most 1024 px. */
+    photo: v.optional(v.bytes()),
+  },
+  handler: async (ctx, args): Promise<{ reply: string; cards: ChatCard[]; photoNote?: string }> => {
+    const message = args.message.trim();
+    if (!message && !args.photo) throw new Error("Empty message");
+    if (args.photo) checkPhoto(args.photo);
+
+    const user = await requireUserInAction(ctx);
+    await requireAIAccess(ctx, user);
+    await consumeAIQuota(ctx, user, ...(args.photo ? (["chat", "photo"] as const) : (["chat"] as const)));
+
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    const photo = args.photo ? photoUrl(args.photo) : undefined;
+    if (photo) await moderatePhoto(openai, photo);
+
+    const activeWorkout = fromClientWorkout(args.activeWorkout);
+    const coach = await workoutCoach(ctx, user, { character: args.character, language: args.language, activeWorkout, chat: true });
+    const { reply, cards, photoNote } = await runCoachChat(openai, {
+      user,
+      ...coach,
+      message,
+      history: args.conversationHistory,
+      activeWorkout,
+      live: true,
+      cards: true,
+      photo,
+    });
+    return { reply, cards, ...(photoNote ? { photoNote } : {}) };
+  },
+});
 
 /**
  * AI Chat Action
  * Loads the user's training data in one query and answers as the coach
  * (the prompt lives in coachChat.ts, shared with the evals).
+ * Used by app versions up to 1.0.4; newer ones call liveChat.
  */
 export const chat = action({
   args: {
@@ -71,6 +159,8 @@ export const liveComment = action({
     /** The coach's previous comments this session. */
     recent: v.array(v.string()),
     language: v.optional(v.string()),
+    /** CrewId of the workout's coach. */
+    character: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<string | null> => {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -78,13 +168,14 @@ export const liveComment = action({
     await requireAIAccess(ctx, user);
     await consumeAIQuota(ctx, user, "live");
 
-    const data: CoachData = await ctx.runQuery(internal.coachData.getCoachData, { userId: user._id });
+    const activeWorkout = fromClientWorkout(args.activeWorkout);
+    const coach = await workoutCoach(ctx, user, { character: args.character, language: args.language, activeWorkout, chat: false });
     try {
       return await runLiveComment(openai, {
         user,
-        data,
+        ...coach,
         event: args.event,
-        activeWorkout: fromClientWorkout(args.activeWorkout),
+        activeWorkout,
         recent: args.recent.slice(-10),
         language: args.language,
       });

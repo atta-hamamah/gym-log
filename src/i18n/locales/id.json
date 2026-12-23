@@ -720,10 +720,37 @@
     "subscriptionRequired": "Langganan Pelatih AI-mu sudah tidak aktif. Perpanjang untuk lanjut chat.",
     "send": "Kirim"
   },
+  "chatMedia": {
+    "attach": "Tambahkan foto",
+    "camera": "Kamera",
+    "gallery": "Foto",
+    "removePhoto": "Hapus foto",
+    "record": "Rekam pesan suara",
+    "cancelRecording": "Batalkan rekaman",
+    "sendRecording": "Kirim pesan suara",
+    "listening": "Mendengarkan…",
+    "transcribing": "Menuliskan ucapanmu…",
+    "voiceMessage": "Pesan suara",
+    "photo": "Foto",
+    "micBlocked": "RepAI tidak bisa memakai mikrofon. Izinkan di pengaturan ponselmu.",
+    "cameraBlocked": "RepAI tidak bisa memakai kamera. Izinkan di pengaturan ponselmu.",
+    "openSettings": "Buka pengaturan",
+    "voiceUnclear": "Aku tidak mendengar apa-apa. Coba lagi, sedikit lebih dekat ke ponsel.",
+    "voiceFailed": "Pesan suaramu gagal diubah menjadi teks. Coba lagi.",
+    "photoFailed": "Foto itu tidak bisa dibuka. Coba yang lain.",
+    "photoRejected": "Foto ini tidak bisa dikirim.",
+    "play": "Putar animasi",
+    "chartWeight": "Set terberat per latihan ({{unit}})",
+    "chartReps": "Repetisi terbanyak dalam satu set",
+    "chartTime": "Set terlama (detik)",
+    "chartDistance": "Jarak (km)"
+  },
   "aiLimit": {
     "day": "Kamu sudah mencapai batas pemakaian wajar Pelatih AI hari ini. Batas direset dalam 24 jam.",
     "month": "Kamu sudah mencapai batas pemakaian wajar Pelatih AI bulan ini. Batas direset tanggal 1 bulan depan.",
-    "trialDay": "Kamu sudah memakai batas AI uji coba gratis hari ini. Batas direset dalam 24 jam, dan naik saat langgananmu dimulai."
+    "trialDay": "Kamu sudah memakai batas AI uji coba gratis hari ini. Batas direset dalam 24 jam, dan naik saat langgananmu dimulai.",
+    "voice": "Kamu sudah mengirim {{limit}} pesan suara hari ini. Batas direset dalam 24 jam, dan kamu tetap bisa mengetik.",
+    "photo": "Kamu sudah mengirim {{limit}} foto hari ini. Batas direset dalam 24 jam, dan kamu tetap bisa mengobrol."
   },
   "aiPlan": {
     "title": "Rencana latihan",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Matikan seseorang untuk menjedanya: tanpa chat, tanpa pesan, dan anggota lain tidak akan menyebut namanya. Ikon lonceng menentukan apakah mereka boleh mengirimimu pesan.",
     "canMessage": "Boleh mengirimimu pesan",
     "chatOnly": "Hanya chat, tanpa pesan",
-    "canMessageLabel": "{{name}} boleh mengirimimu pesan"
+    "canMessageLabel": "{{name}} boleh mengirimimu pesan",
+    "workoutCoach": "Pelatih latihan",
+    "workoutCoachDesc": "Mengomentari set-mu dan mengobrol denganmu selama latihan.",
+    "workoutCoachRandom": "Pelatih kejutan dari krumu di setiap latihan.",
+    "workoutCoachFooter": "Buka anggota kru lain dengan berlatih.",
+    "random": "Acak"
   },
   "workoutPill": {
     "inProgress": "Latihan sedang berlangsung"

@@ -19,7 +19,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { useAlarmOnTime } from '../hooks/useAlarmOnTime';
 import { openExactAlarmSettings } from '../../modules/rest-timer-notification';
 import { ThemeColors } from '../theme/colors';
-import { CHAT_LEVELS, CREW, CREW_INFO, type ChatLevel, type CrewId } from '../companions/roster';
+import { CHAT_LEVELS, CREW, CREW_INFO, availableCrew, workoutCoachFor, type ChatLevel, type CrewId } from '../companions/roster';
 import { COACHES } from '../notifications/nudges';
 
 const hourLabel = (h: number) => `${String(h).padStart(2, '0')}:00`;
@@ -57,6 +57,10 @@ export const NotificationSettingsScreen = ({ navigation }: any) => {
   const senders: CrewId[] = crewMode
     ? CREW.filter(id => statusOf(id) === 'active')
     : (COACHES as readonly CrewId[]).slice();
+
+  // Who can coach a workout: everyone unlocked and not paused.
+  const unlocked = home?.unlocked ?? [];
+  const coaches = availableCrew(s, unlocked);
 
   const setCharacter = (id: CrewId, patch: Partial<{ active: boolean; canMessage: boolean }>) =>
     n.updateCrewSettings({ characters: { ...s.characters, [id]: { ...s.characters[id], ...patch } } });
@@ -185,6 +189,38 @@ export const NotificationSettingsScreen = ({ navigation }: any) => {
               </ListGroup>
             ) : null}
           </>
+        ) : null}
+
+        {/* Who coaches on the workout screen (src/components/LiveCoach.tsx) */}
+        {crewMode ? (
+          <ListGroup title={t('notifySettings.workoutCoach')} footer={t('notifySettings.workoutCoachFooter')}>
+            <View style={styles.block}>
+              <Typography variant="caption" color={colors.textSecondary}>
+                {t(s.workoutCoach === 'random' ? 'notifySettings.workoutCoachRandom' : 'notifySettings.workoutCoachDesc')}
+              </Typography>
+              <View style={styles.chips}>
+                {coaches.map(id => (
+                  <Chip
+                    key={id}
+                    label={id === 'repai' ? t('crew.characters.repai.name') : `${CREW_INFO[id].emoji} ${t(`crew.characters.${id}.name`)}`}
+                    icon={id === 'repai' ? <OrbIcon size={15} /> : undefined}
+                    selected={s.workoutCoach !== 'random' && workoutCoachFor(s, unlocked, '') === id}
+                    onPress={() => n.updateCrewSettings({ workoutCoach: id })}
+                    tone={CREW_INFO[id].tone}
+                    size="small"
+                  />
+                ))}
+                {coaches.length > 1 ? (
+                  <Chip
+                    label={`🎲 ${t('notifySettings.random')}`}
+                    selected={s.workoutCoach === 'random'}
+                    onPress={() => n.updateCrewSettings({ workoutCoach: 'random' })}
+                    size="small"
+                  />
+                ) : null}
+              </View>
+            </View>
+          </ListGroup>
         ) : null}
 
         {/* The crew */}

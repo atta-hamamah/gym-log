@@ -89,6 +89,8 @@ export async function deleteUserDocs(
         .take(Math.min(remaining, 200));
       if (docs.length === 0) break;
       for (const doc of docs) {
+        // Chat photos live in file storage.
+        if (table === "companionMessages" && doc.photo) await deleteFile(ctx, doc.photo);
         await ctx.db.delete(doc._id);
       }
       remaining -= docs.length;
@@ -96,6 +98,11 @@ export async function deleteUserDocs(
     if (remaining <= 0) return false;
   }
   return true;
+}
+
+/** Delete a stored file; one that's already gone is fine. */
+export async function deleteFile(ctx: MutationCtx, id: Id<"_storage">): Promise<void> {
+  if (await ctx.db.system.get(id)) await ctx.storage.delete(id);
 }
 
 export async function bumpDataVersion(ctx: MutationCtx, user: Doc<"users">) {

@@ -142,7 +142,11 @@ export interface CrewSettings {
   quietStart: number;
   quietEnd: number;
   characters: Record<CrewId, CharacterSettings>;
+  /** Who coaches on the workout screen: one character, or a different one each workout. */
+  workoutCoach: WorkoutCoach;
 }
+
+export type WorkoutCoach = CrewId | 'random';
 
 export const DEFAULT_CREW_SETTINGS: CrewSettings = {
   master: true,
@@ -154,6 +158,7 @@ export const DEFAULT_CREW_SETTINGS: CrewSettings = {
   quietStart: 22,
   quietEnd: 8,
   characters: Object.fromEntries(CREW.map(id => [id, { active: true, canMessage: true }])) as Record<CrewId, CharacterSettings>,
+  workoutCoach: 'repai',
 };
 
 /** Fill in anything missing (older stored settings, new characters). */
@@ -179,7 +184,27 @@ export function normalizeCrewSettings(raw: Partial<CrewSettings> | null | undefi
     quietStart: hour(s.quietStart, 22),
     quietEnd: hour(s.quietEnd, 8),
     characters,
+    workoutCoach: s.workoutCoach === 'random' || isCrewId(s.workoutCoach) ? s.workoutCoach : 'repai',
   };
+}
+
+/** Characters the user can talk to: unlocked and not paused. RepAI is always there. */
+export function availableCrew(settings: CrewSettings, unlocked: readonly string[]): CrewId[] {
+  return CREW.filter(id => id === 'repai' || (unlocked.includes(id) && settings.characters[id].active));
+}
+
+/**
+ * Who coaches a workout. A chosen character who's paused (or not unlocked)
+ * leaves it to RepAI. "Random" depends only on the workout, so the same coach
+ * stays for the whole session, on every screen.
+ */
+export function workoutCoachFor(settings: CrewSettings, unlocked: readonly string[], workoutId: string): CrewId {
+  const crew = availableCrew(settings, unlocked);
+  if (settings.workoutCoach !== 'random') return crew.includes(settings.workoutCoach) ? settings.workoutCoach : 'repai';
+  let hash = 2166136261;
+  for (let i = 0; i < workoutId.length; i++) hash = Math.imul(hash ^ workoutId.charCodeAt(i), 16777619) >>> 0;
+  hash = Math.imul(hash ^ (hash >>> 15), 2246822507) >>> 0;
+  return crew[((hash ^ (hash >>> 13)) >>> 0) % crew.length];
 }
 
 /** Characters that may message the user right now (unlocked, active, allowed). */

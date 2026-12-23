@@ -8,7 +8,9 @@
  *   in the "liveCoach" locale keys, no server, no cost).
  * - AI Coach subscribers also get AI-written comments at the big moments (the
  *   start, a PR, a finished exercise; at most MAX_AI_COMMENTS a session) and
- *   the chat, which goes to the regular coach chat with the workout in progress.
+ *   the chat (text, voice messages and photos), which knows the workout in progress.
+ *   They choose who coaches in Notifications & Crew: RepAI, a character they
+ *   unlocked, or a random one each workout.
  *
  * The conversation is kept on the device for the current workout, so it
  * survives leaving the screen. The circle's position and the mute switch are
@@ -25,29 +27,36 @@ import {
   PanResponder,
   Pressable,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   Vibration,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAction } from 'convex/react';
+import { useAction, useConvexAuth, useQuery } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Bell, BellOff, X } from 'lucide-react-native';
+import { Bell, BellOff, Mic, X } from 'lucide-react-native';
 import { OrbIcon } from './premium/OrbIcon';
 import { api } from '../../convex/_generated/api';
 import { Typography } from './Typography';
 import { Button } from './Button';
+import { ChatComposer, type OutgoingMessage } from './ChatComposer';
+import { ChatCards, ChatPhotoView, type ChatCard } from './ChatMedia';
+import { CrewAvatar } from './CrewAvatar';
 import { IconButton } from './IconButton';
 import { useTheme } from '../context/ThemeContext';
+import { useNotifications } from '../context/NotificationsContext';
 import { useWorkout } from '../context/WorkoutContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useUnits } from '../context/UnitsContext';
 import { useRestTimer } from '../context/RestTimerContext';
 import { toCloudWorkout } from '../services/cloudSync';
-import { aiLimitMessage } from '../utils/aiErrors';
+import { CREW_INFO, isCrewId, workoutCoachFor, type CrewId } from '../companions/roster';
+import { toneColors } from '../theme/tones';
+import { chatMediaError, messageRefused } from '../utils/aiErrors';
+import { withPhotoNote } from '../utils/chatPhotoNote';
 import { generateId } from '../utils/generateId';
 import { getExerciseName } from '../constants/exercises';
 import { borderRadius, shadows, ThemeColors } from '../theme/colors';
@@ -88,6 +97,13 @@ interface CoachMessage {
   ai?: boolean;
   /** An error shown to the user: never sent back to the AI as history. */
   error?: boolean;
+  /** Spoken by the user. */
+  voice?: boolean;
+  /** The user's photo, on this phone, and what the AI saw in it. */
+  photo?: string;
+  photoNote?: string;
+  /** Pictures under the coach's reply. */
+  cards?: ChatCard[];
 }
 
 interface SessionStore {
@@ -105,6 +121,8 @@ interface Prefs {
   /** Vertical position as a share of the screen height. */
   yRatio: number;
   muted: boolean;
+  /** The crew the user had unlocked last time, for when the phone is offline. */
+  unlocked?: string[];
 }
 
 const DEFAULT_PREFS: Prefs = { side: 'right', yRatio: 0.62, muted: false };
@@ -132,7 +150,11 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
   const { displayWeight, weightUnit } = useUnits();
   const { remaining: restRemaining } = useRestTimer();
   const liveCommentAction = useAction(api.ai.liveComment);
-  const chatAction = useAction(api.ai.chat);
+  const chatAction = useAction(api.ai.liveChat);
+  const { crewSettings } = useNotifications();
+  const { isAuthenticated } = useConvexAuth();
+  const crew = useQuery(api.companions.home, isAISubscriber && isAuthenticated ? {} : 'skip');
+  const { width: windowWidth } = useWindowDimensions();
 
   const [store, setStore] = useState<SessionStore | null>(null);
   const storeRef = useRef<SessionStore | null>(null);
@@ -146,7 +168,6 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
   const [thinking, setThinking] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
 
   // Always-current values for callbacks that run later (timers, AI replies, gestures).
@@ -159,6 +180,17 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
   const aiMode = isAISubscriber;
   const aiModeRef = useRef(aiMode);
   aiModeRef.current = aiMode;
+
+  // ── Who's coaching ──
+  const [knownUnlocked, setKnownUnlocked] = useState<string[] | undefined>();
+  const chosen = crewSettings.workoutCoach;
+  // Offline before the crew was ever loaded: trust the choice (the server checks it anyway).
+  const unlocked = crew?.unlocked ?? knownUnlocked ?? (isCrewId(chosen) ? [chosen] : []);
+  const coachId: CrewId = aiMode && currentWorkout ? workoutCoachFor(crewSettings, unlocked, currentWorkout.id) : 'repai';
+  const coachRef = useRef(coachId);
+  coachRef.current = coachId;
+  const coachName = coachId === 'repai' ? t('liveCoach.title') : t(`crew.characters.${coachId}.name`);
+  const tone = toneColors(colors, CREW_INFO[coachId].tone);
 
   // ── Formatting in the user's units ──
   const fmt = useMemo<CoachFormat>(() => {
@@ -215,9 +247,15 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
         if (raw) prefsRef.current = { ...DEFAULT_PREFS, ...JSON.parse(raw) };
       } catch { /* defaults */ }
       setMuted(prefsRef.current.muted);
+      setKnownUnlocked(prefsRef.current.unlocked);
       setPrefsReady(true);
     })();
   }, []);
+
+  const unlockedNow = crew?.unlocked.join(',');
+  useEffect(() => {
+    if (prefsReady && unlockedNow && unlockedNow !== prefsRef.current.unlocked?.join(',')) savePrefs({ unlocked: unlockedNow.split(',') });
+  }, [prefsReady, unlockedNow, savePrefs]);
 
   const seenSets = useRef<Set<string> | null>(null);
   const seenExercises = useRef<Set<string> | null>(null);
@@ -252,7 +290,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
   const storeReady = !!store && store.workoutId === workoutId;
 
   // ── Messages ──
-  const addMessage = useCallback((msg: Omit<CoachMessage, 'id' | 'at'>, announce = false) => {
+  const addMessage = useCallback((msg: Omit<CoachMessage, 'id' | 'at'>, announce = false): string => {
     const m: CoachMessage = { id: generateId(), at: Date.now(), ...msg };
     updateStore(s => ({
       ...s,
@@ -260,6 +298,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
       seenAt: chatOpenRef.current ? m.at : s.seenAt,
     }));
     if (announce && !chatOpenRef.current && !mutedRef.current) setSpeech({ id: m.id, text: m.text });
+    return m.id;
   }, [updateStore]);
 
   const renderReaction = useCallback((r: CoachReaction) => {
@@ -288,7 +327,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
     try {
       const recent = s.messages.filter(m => m.role === 'coach' && !m.error).slice(-6).map(m => m.text);
       const reply = await withTimeout(
-        liveCommentAction({ event: r.event, activeWorkout: toCloudWorkout(w), recent, language: i18n.language }),
+        liveCommentAction({ event: r.event, activeWorkout: toCloudWorkout(w), recent, language: i18n.language, character: coachRef.current }),
         AI_TIMEOUT_MS,
       );
       if (reply) {
@@ -485,29 +524,42 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
       refreshSubscriptionState();
       return t('aiChat.subscriptionRequired');
     }
-    return aiLimitMessage(e, t);
+    return chatMediaError(e, t);
   }, [refreshSubscriptionState, t]);
 
-  const send = useCallback(async (preset?: string) => {
-    const text = (preset ?? input).trim();
+  /** Resolves to false when the server refused the message, so the composer keeps it. */
+  const send = useCallback(async ({ text: raw, photo, voice }: OutgoingMessage): Promise<boolean> => {
+    const text = raw.trim();
     const w = workoutRef.current;
-    if (!text || sending || !aiMode || !w) return;
+    if ((!text && !photo) || sending || !aiMode || !w) return false;
     const history = (storeRef.current?.messages ?? [])
       .filter(m => !m.error)
       .slice(-20)
-      .map(m => ({ role: m.role === 'user' ? ('user' as const) : ('assistant' as const), content: m.text }));
-    addMessage({ role: 'user', text });
-    setInput('');
+      .map(m => ({ role: m.role === 'user' ? ('user' as const) : ('assistant' as const), content: withPhotoNote(m.text, !!m.photo, m.photoNote) }));
+    const sentId = addMessage({ role: 'user', text, ...(voice ? { voice } : {}), ...(photo ? { photo: photo.uri } : {}) });
     setSending(true);
     try {
-      const reply = await chatAction({ message: text, conversationHistory: history, activeWorkout: toCloudWorkout(w), live: true });
-      addMessage({ role: 'coach', text: reply, ai: true }, true);
+      const { reply, cards, photoNote } = await chatAction({
+        message: text,
+        conversationHistory: history,
+        activeWorkout: toCloudWorkout(w),
+        character: coachRef.current,
+        language: i18n.language,
+        ...(photo ? { photo: photo.data } : {}),
+      });
+      if (photoNote) updateStore(s => ({ ...s, messages: s.messages.map(m => (m.id === sentId ? { ...m, photoNote } : m)) }));
+      addMessage({ role: 'coach', text: reply, ai: true, ...(cards.length ? { cards } : {}) }, true);
+      return true;
     } catch (e) {
+      const refused = messageRefused(e);
+      // It goes back in the box: don't show it twice.
+      if (refused) updateStore(s => ({ ...s, messages: s.messages.filter(m => m.id !== sentId) }));
       addMessage({ role: 'coach', text: errorText(e) ?? t('aiChat.error'), error: true }, true);
+      return !refused;
     } finally {
       setSending(false);
     }
-  }, [input, sending, aiMode, addMessage, chatAction, errorText, t]);
+  }, [sending, aiMode, addMessage, updateStore, chatAction, errorText, i18n.language, t]);
 
   const toggleMute = useCallback(() => {
     const next = !mutedRef.current;
@@ -563,7 +615,7 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
             {...responder.panHandlers}
           >
             <Animated.View style={{ transform: [{ scale }] }}>
-              <CoachAvatar size={SIZE} colors={colors} thinking={thinking} active={!chatOpen} elevated />
+              <CoachAvatar id={coachId} size={SIZE} colors={colors} thinking={thinking} active={!chatOpen} elevated />
               {unread > 0 && !chatOpen && <View style={styles.unreadDot} />}
             </Animated.View>
           </Animated.View>
@@ -578,9 +630,9 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
           <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             {/* Header */}
             <View style={styles.sheetHeader}>
-              <CoachAvatar size={36} colors={colors} thinking={thinking || sending} />
+              <CoachAvatar id={coachId} size={36} colors={colors} thinking={thinking || sending} />
               <View style={{ flex: 1, marginHorizontal: 10 }}>
-                <Typography variant="h3" numberOfLines={1}>{t('liveCoach.title')}</Typography>
+                <Typography variant="h3" numberOfLines={1}>{coachName}</Typography>
                 <View style={styles.liveRow}>
                   <View style={[styles.liveDot, muted && { backgroundColor: colors.textMuted }]} />
                   <Typography variant="caption" color={colors.textSecondary} numberOfLines={1}>
@@ -625,12 +677,23 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
                   <TypingDots color={colors.textSecondary} />
                 </View>
               ) : null}
-              renderItem={({ item }) => (
-                <View style={[styles.msg, item.role === 'user' ? styles.msgUser : styles.msgCoach, item.error && styles.msgError]}>
-                  <Typography variant="bodySmall" color={item.role === 'user' ? colors.onPrimary : colors.text}>
-                    {item.text}
-                  </Typography>
-                </View>
+              renderItem={({ item, index }) => (
+                <>
+                  <View style={[styles.msg, item.role === 'user' ? styles.msgUser : styles.msgCoach, item.error && styles.msgError]}>
+                    {item.photo ? <ChatPhotoView uri={item.photo} /> : null}
+                    {item.voice ? <Mic color={colors.onPrimary} size={11} accessibilityLabel={t('chatMedia.voiceMessage')} /> : null}
+                    {item.text ? (
+                      <Typography variant="bodySmall" color={item.role === 'user' ? colors.onPrimary : colors.text}>
+                        {item.text}
+                      </Typography>
+                    ) : null}
+                  </View>
+                  {item.cards?.length ? (
+                    <View style={styles.cards}>
+                      <ChatCards cards={item.cards} width={Math.min(300, windowWidth - 60)} live={index === messages.length - 1} />
+                    </View>
+                  ) : null}
+                </>
               )}
             />
 
@@ -640,31 +703,20 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
                 {!askedAnything && (
                   <View style={styles.suggestions}>
                     {(['suggest1', 'suggest2', 'suggest3'] as const).map(k => (
-                      <TouchableOpacity key={k} style={styles.chip} onPress={() => send(t(`liveCoach.${k}`))} disabled={sending} activeOpacity={0.7}>
+                      <TouchableOpacity key={k} style={styles.chip} onPress={() => send({ text: t(`liveCoach.${k}`) })} disabled={sending} activeOpacity={0.7}>
                         <Typography variant="caption" color={colors.primary} numberOfLines={1}>{t(`liveCoach.${k}`)}</Typography>
                       </TouchableOpacity>
                     ))}
                   </View>
                 )}
-                <View style={styles.inputRow}>
-                  <TextInput
-                    style={styles.input}
-                    value={input}
-                    onChangeText={setInput}
-                    placeholder={t('liveCoach.placeholder')}
-                    placeholderTextColor={colors.textMuted}
-                    multiline
-                    maxLength={1000}
-                  />
-                  <TouchableOpacity
-                    style={[styles.sendBtn, (!input.trim() || sending) && { opacity: 0.4 }]}
-                    onPress={() => send()}
-                    disabled={!input.trim() || sending}
-                    accessibilityLabel={t('aiChat.send')}
-                  >
-                    <ArrowUp color={colors.onPrimary} size={18} strokeWidth={2.6} />
-                  </TouchableOpacity>
-                </View>
+                <ChatComposer
+                  style={styles.composer}
+                  placeholder={t('liveCoach.placeholder')}
+                  tone={tone}
+                  sending={sending}
+                  onSend={send}
+                  maxLength={1000}
+                />
               </>
             ) : (
               <View style={styles.upsell}>
@@ -692,8 +744,8 @@ export const LiveCoach = ({ navigation }: { navigation: any }) => {
 
 // ── Pieces ───────────────────────────────────────────────
 
-/** The coach's orb. The floating one sits on its own disc, so it reads over whatever is behind it. */
-const CoachAvatar = ({ size, colors, thinking, active, elevated }: { size: number; colors: ThemeColors; thinking: boolean; active?: boolean; elevated?: boolean }) => (
+/** RepAI's orb, or the character who's coaching. The floating one sits on its own disc, so it reads over whatever is behind it. */
+const CoachAvatar = ({ id, size, colors, thinking, active, elevated }: { id: CrewId; size: number; colors: ThemeColors; thinking: boolean; active?: boolean; elevated?: boolean }) => (
   <View
     style={[
       { width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' },
@@ -701,7 +753,9 @@ const CoachAvatar = ({ size, colors, thinking, active, elevated }: { size: numbe
       elevated && shadows.glow(colors.secondary),
     ]}
   >
-    <OrbIcon size={Math.round(size * (elevated ? 0.78 : 0.9))} thinking={thinking} active={active} />
+    {id === 'repai'
+      ? <OrbIcon size={Math.round(size * (elevated ? 0.78 : 0.9))} thinking={thinking} active={active} />
+      : <CrewAvatar id={id} size={elevated ? size - 6 : size} />}
   </View>
 );
 
@@ -828,6 +882,7 @@ const createStyles = (colors: ThemeColors) =>
       paddingHorizontal: 12,
       paddingVertical: 8,
       borderRadius: 16,
+      gap: 6,
     },
     msgCoach: {
       alignSelf: 'flex-start',
@@ -855,31 +910,13 @@ const createStyles = (colors: ThemeColors) =>
       backgroundColor: colors.primarySoft,
       maxWidth: '100%',
     },
-    inputRow: {
-      flexDirection: 'row',
-      alignItems: 'flex-end',
+    composer: {
+      paddingTop: 2,
+    },
+    cards: {
+      alignSelf: 'flex-start',
       gap: 8,
-    },
-    input: {
-      flex: 1,
-      minHeight: 42,
-      maxHeight: 110,
-      borderRadius: 21,
-      paddingHorizontal: 14,
-      paddingTop: 11,
-      paddingBottom: 11,
-      backgroundColor: colors.surfaceLight,
-      color: colors.text,
-      fontSize: 15,
-      textAlign: I18nManager.isRTL ? 'right' : 'left',
-    },
-    sendBtn: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
-      backgroundColor: colors.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
+      marginTop: 6,
     },
     upsell: {
       flexDirection: 'row',

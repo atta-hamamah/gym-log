@@ -3,7 +3,7 @@
     "name": "RepAI: AI Gym Log & Tracker",
     "slug": "gym-log",
     "scheme": "repai",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.gymlog.tracker",
-      "versionCode": 9,
+      "versionCode": 10,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -32,6 +32,7 @@
         "com.android.vending.BILLING"
       ],
       "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
         "com.google.android.gms.permission.AD_ID"
@@ -46,7 +47,20 @@
       }
     },
     "plugins": [
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "RepAI uses the microphone when you record a voice message for your AI coach."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "RepAI uses the camera when you take a photo for your AI coach.",
+          "photosPermission": "RepAI opens your photos when you choose one to send to your AI coach.",
+          "microphonePermission": "RepAI uses the microphone when you record a voice message for your AI coach."
+        }
+      ],
       "expo-web-browser",
       "@react-native-community/datetimepicker",
       [

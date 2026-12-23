@@ -10,6 +10,8 @@ import type { Doc } from "./_generated/dataModel";
 import type { CoachData, CoachWorkout } from "./coachData";
 import { buildCoachContext } from "./coachPrompt";
 import { CHAT_MODEL, temperatureFor } from "./aiModels";
+import { CARDS_PROMPT, PHOTO_PROMPT, parseReply, type ParsedReply } from "./chatCards";
+import { userTurn } from "./chatMedia";
 import { languageCode, languageName } from "./language";
 
 /** The coach's system prompt: personality, coaching rules and the user's full training context. */
@@ -42,7 +44,7 @@ ${context}`;
 }
 
 /** Added to the system prompt when the user chats from the floating coach on the workout screen. */
-const LIVE_CHAT_NOTE = `
+export const LIVE_CHAT_NOTE = `
 
 LIVE SESSION CHAT: the user is chatting with you from the floating coach bubble on the workout screen, in the middle of their session (between sets, phone in hand). Your earlier messages in this conversation include the short comments you made as they logged sets. Answer in 1-3 short sentences unless they ask for more detail. No headings or tables.`;
 
@@ -51,7 +53,7 @@ export interface ChatTurn {
   content: string;
 }
 
-/** Answer one chat message. Returns the reply and which model wrote it. */
+/** Answer one chat message. Returns the reply (with any pictures to show) and which model wrote it. */
 export async function runCoachChat(
   openai: OpenAI,
   opts: {
@@ -65,9 +67,15 @@ export async function runCoachChat(
     model?: string;
     /** Chatting from the live coach on the workout screen: short answers. */
     live?: boolean;
+    /** Another character's system prompt (companionPrompt.liveSystemPrompt) instead of RepAI's. */
+    system?: string;
+    /** The app can draw animations and charts under the reply. */
+    cards?: boolean;
+    /** Data URL of a photo sent with the message (already checked: chatMedia.ts). */
+    photo?: string;
   },
-): Promise<{ reply: string; model: string }> {
-  const systemPrompt = chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now) + (opts.live ? LIVE_CHAT_NOTE : "");
+): Promise<{ reply: string; model: string } & Omit<ParsedReply, "text">> {
+  const systemPrompt = opts.system ?? chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now) + (opts.live ? LIVE_CHAT_NOTE : "");
   const model = opts.model ?? CHAT_MODEL;
 
   const history = opts.history.slice(-20).map((m) => ({
@@ -76,9 +84,11 @@ export async function runCoachChat(
   }));
 
   const messages: OpenAI.ChatCompletionMessageParam[] = [
+    ...(opts.cards ? [{ role: "system" as const, content: CARDS_PROMPT }] : []),
     { role: "system", content: systemPrompt },
     ...history,
-    { role: "user", content: opts.message.slice(0, 2000) },
+    ...(opts.photo ? [{ role: "system" as const, content: PHOTO_PROMPT }] : []),
+    userTurn(opts.message.slice(0, 2000), opts.photo),
   ];
 
   const response = await openai.chat.completions.create({
@@ -88,7 +98,8 @@ export async function runCoachChat(
     ...temperatureFor(model, 0.7),
   });
 
-  return { reply: response.choices[0]?.message?.content || "Sorry, I couldn't generate a response.", model };
+  const { text, ...pictures } = parseReply(response.choices[0]?.message?.content ?? "", opts.data.workouts);
+  return { reply: text || "Sorry, I couldn't generate a response.", ...pictures, model };
 }
 
 /** Longest live comment kept (the bubble is small). */
@@ -118,10 +129,12 @@ export async function runLiveComment(
     language?: string;
     now?: number;
     model?: string;
+    /** Another character's system prompt (companionPrompt.liveSystemPrompt) instead of RepAI's. */
+    system?: string;
   },
 ): Promise<string | null> {
   const model = opts.model ?? CHAT_MODEL;
-  const system = `${chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now)}
+  const system = `${opts.system ?? chatSystemPrompt(opts.user, opts.data, opts.activeWorkout, opts.now)}
 
 LIVE COACH COMMENT: you are the floating coach bubble on the workout screen, watching the session live. React to the event you are given in ONE short message: at most 20 words. Be specific to their numbers (compare with last time when it matters) and vary your style: a hype line, a quick tip for the next set, a short question, or a light joke that fits the moment. Never a lecture. No markdown, no quotes around the message, at most one emoji. Write in ${liveLanguage(opts.language)}.`;
 

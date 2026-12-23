@@ -720,10 +720,37 @@
     "subscriptionRequired": "Your AI Coach subscription is no longer active. Renew it to keep chatting.",
     "send": "Send"
   },
+  "chatMedia": {
+    "attach": "Add a photo",
+    "camera": "Camera",
+    "gallery": "Photos",
+    "removePhoto": "Remove photo",
+    "record": "Record a voice message",
+    "cancelRecording": "Cancel recording",
+    "sendRecording": "Send voice message",
+    "listening": "Listening…",
+    "transcribing": "Writing down what you said…",
+    "voiceMessage": "Voice message",
+    "photo": "Photo",
+    "micBlocked": "RepAI can't use the microphone. Allow it in your phone's settings.",
+    "cameraBlocked": "RepAI can't use the camera. Allow it in your phone's settings.",
+    "openSettings": "Open settings",
+    "voiceUnclear": "I couldn't hear anything. Try again, a bit closer to the phone.",
+    "voiceFailed": "Couldn't turn your voice message into text. Please try again.",
+    "photoFailed": "Couldn't open that photo. Try another one.",
+    "photoRejected": "This photo can't be sent.",
+    "play": "Play animation",
+    "chartWeight": "Heaviest set per workout ({{unit}})",
+    "chartReps": "Most reps in a set",
+    "chartTime": "Longest set (seconds)",
+    "chartDistance": "Distance (km)"
+  },
   "aiLimit": {
     "day": "You've reached today's fair-use limit for the AI Coach. It resets within 24 hours.",
     "month": "You've reached this month's fair-use limit for the AI Coach. It resets on the 1st of next month.",
-    "trialDay": "You've used today's free-trial AI limit. It resets within 24 hours, and goes up when your subscription starts."
+    "trialDay": "You've used today's free-trial AI limit. It resets within 24 hours, and goes up when your subscription starts.",
+    "voice": "You've sent today's {{limit}} voice messages. They reset within 24 hours, and you can keep typing.",
+    "photo": "You've sent today's {{limit}} photos. They reset within 24 hours, and you can keep chatting."
   },
   "aiPlan": {
     "title": "Training Plan",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Switch someone off to pause them: no chats, no messages, and the others won't mention them. The bell decides whether they can message you.",
     "canMessage": "Can message you",
     "chatOnly": "Chat only, no messages",
-    "canMessageLabel": "{{name}} can message you"
+    "canMessageLabel": "{{name}} can message you",
+    "workoutCoach": "Workout coach",
+    "workoutCoachDesc": "Comments on your sets and chats with you during workouts.",
+    "workoutCoachRandom": "A surprise coach from your crew in every workout.",
+    "workoutCoachFooter": "Unlock more crew members by training.",
+    "random": "Random"
   },
   "workoutPill": {
     "inProgress": "Workout in progress"

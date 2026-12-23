@@ -720,10 +720,37 @@
     "subscriptionRequired": "Tu suscripción al Coach IA ya no está activa. Renuévala para seguir chateando.",
     "send": "Enviar"
   },
+  "chatMedia": {
+    "attach": "Añadir una foto",
+    "camera": "Cámara",
+    "gallery": "Fotos",
+    "removePhoto": "Quitar la foto",
+    "record": "Grabar un mensaje de voz",
+    "cancelRecording": "Cancelar la grabación",
+    "sendRecording": "Enviar el mensaje de voz",
+    "listening": "Te escucho…",
+    "transcribing": "Escribiendo lo que has dicho…",
+    "voiceMessage": "Mensaje de voz",
+    "photo": "Foto",
+    "micBlocked": "RepAI no puede usar el micrófono. Permítelo en los ajustes del teléfono.",
+    "cameraBlocked": "RepAI no puede usar la cámara. Permítelo en los ajustes del teléfono.",
+    "openSettings": "Abrir ajustes",
+    "voiceUnclear": "No he oído nada. Inténtalo otra vez, un poco más cerca del teléfono.",
+    "voiceFailed": "No se pudo pasar tu mensaje de voz a texto. Inténtalo de nuevo.",
+    "photoFailed": "No se pudo abrir esa foto. Prueba con otra.",
+    "photoRejected": "Esta foto no se puede enviar.",
+    "play": "Reproducir animación",
+    "chartWeight": "Serie más pesada por entreno ({{unit}})",
+    "chartReps": "Más repeticiones en una serie",
+    "chartTime": "Serie más larga (segundos)",
+    "chartDistance": "Distancia (km)"
+  },
   "aiLimit": {
     "day": "Has alcanzado el límite de uso diario del Coach IA. Se restablece en menos de 24 horas.",
     "month": "Has alcanzado el límite de uso mensual del Coach IA. Se restablece el día 1 del próximo mes.",
-    "trialDay": "Alcanzaste el límite diario de IA de la prueba gratuita. Se reinicia en 24 horas y aumenta cuando empieza tu suscripción."
+    "trialDay": "Alcanzaste el límite diario de IA de la prueba gratuita. Se reinicia en 24 horas y aumenta cuando empieza tu suscripción.",
+    "voice": "Ya has enviado los {{limit}} mensajes de voz de hoy. Se renuevan en menos de 24 horas y puedes seguir escribiendo.",
+    "photo": "Ya has enviado las {{limit}} fotos de hoy. Se renuevan en menos de 24 horas y puedes seguir chateando."
   },
   "aiPlan": {
     "title": "Plan de entrenamiento",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Desactiva a alguien para pausarlo: sin chats, sin mensajes, y los demás no lo mencionarán. La campana decide si puede escribirte.",
     "canMessage": "Puede escribirte",
     "chatOnly": "Solo chat, sin mensajes",
-    "canMessageLabel": "{{name}} puede escribirte"
+    "canMessageLabel": "{{name}} puede escribirte",
+    "workoutCoach": "Coach del entreno",
+    "workoutCoachDesc": "Comenta tus series y habla contigo durante el entreno.",
+    "workoutCoachRandom": "Un coach sorpresa de tu equipo en cada entreno.",
+    "workoutCoachFooter": "Desbloquea a más miembros del equipo entrenando.",
+    "random": "Al azar"
   },
   "workoutPill": {
     "inProgress": "Entreno en curso"

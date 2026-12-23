@@ -8,7 +8,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:android": "eas build -p android",
-    "test": "tsx --test evals/ai.test.ts evals/plan.test.ts evals/nudges.test.ts evals/liveCoach.test.ts evals/weightTargets.test.ts evals/companions.test.ts evals/locales.test.ts",
+    "test": "tsx --test evals/ai.test.ts evals/plan.test.ts evals/nudges.test.ts evals/liveCoach.test.ts evals/weightTargets.test.ts evals/companions.test.ts evals/locales.test.ts evals/chatMedia.test.ts",
     "eval": "tsx evals/run.ts",
     "eval:plan": "tsx evals/plan-smoke.ts"
   },
@@ -34,6 +34,8 @@
     "expo-dev-client": "~6.0.20",
     "expo-file-system": "~19.0.24",
     "expo-image": "^55.0.6",
+    "expo-image-manipulator": "~14.0.8",
+    "expo-image-picker": "~17.0.11",
     "expo-linking": "~8.0.12",
     "expo-localization": "^17.0.8",
     "expo-network": "~8.0.8",

@@ -720,10 +720,37 @@
     "subscriptionRequired": "Sua assinatura do Coach IA não está mais ativa. Renove para continuar conversando.",
     "send": "Enviar"
   },
+  "chatMedia": {
+    "attach": "Adicionar foto",
+    "camera": "Câmera",
+    "gallery": "Fotos",
+    "removePhoto": "Remover foto",
+    "record": "Gravar mensagem de voz",
+    "cancelRecording": "Cancelar gravação",
+    "sendRecording": "Enviar mensagem de voz",
+    "listening": "Ouvindo…",
+    "transcribing": "Escrevendo o que você disse…",
+    "voiceMessage": "Mensagem de voz",
+    "photo": "Foto",
+    "micBlocked": "O RepAI não pode usar o microfone. Permita nas configurações do celular.",
+    "cameraBlocked": "O RepAI não pode usar a câmera. Permita nas configurações do celular.",
+    "openSettings": "Abrir configurações",
+    "voiceUnclear": "Não ouvi nada. Tente de novo, um pouco mais perto do celular.",
+    "voiceFailed": "Não foi possível transformar sua mensagem de voz em texto. Tente de novo.",
+    "photoFailed": "Não foi possível abrir essa foto. Tente outra.",
+    "photoRejected": "Esta foto não pode ser enviada.",
+    "play": "Reproduzir animação",
+    "chartWeight": "Série mais pesada por treino ({{unit}})",
+    "chartReps": "Mais repetições em uma série",
+    "chartTime": "Série mais longa (segundos)",
+    "chartDistance": "Distância (km)"
+  },
   "aiLimit": {
     "day": "Você atingiu o limite de uso justo de hoje do Coach IA. Ele é renovado em até 24 horas.",
     "month": "Você atingiu o limite de uso justo deste mês do Coach IA. Ele é renovado no dia 1º do próximo mês.",
-    "trialDay": "Você usou todo o limite de IA de hoje do teste grátis. Ele é renovado em até 24 horas e aumenta quando sua assinatura começar."
+    "trialDay": "Você usou todo o limite de IA de hoje do teste grátis. Ele é renovado em até 24 horas e aumenta quando sua assinatura começar.",
+    "voice": "Você já enviou as {{limit}} mensagens de voz de hoje. Elas são renovadas em até 24 horas, e você pode continuar digitando.",
+    "photo": "Você já enviou as {{limit}} fotos de hoje. Elas são renovadas em até 24 horas, e você pode continuar conversando."
   },
   "aiPlan": {
     "title": "Plano de treino",
@@ -1415,7 +1442,12 @@
     "yourCrewFooter": "Desative alguém para pausar: sem conversas, sem mensagens, e o resto da equipe não vai tocar no assunto. O sino define quem pode enviar mensagens.",
     "canMessage": "Pode te escrever",
     "chatOnly": "Só chat, sem mensagens",
-    "canMessageLabel": "{{name}} pode te escrever"
+    "canMessageLabel": "{{name}} pode te escrever",
+    "workoutCoach": "Coach do treino",
+    "workoutCoachDesc": "Comenta suas séries e conversa com você durante o treino.",
+    "workoutCoachRandom": "Um coach surpresa da sua equipe em cada treino.",
+    "workoutCoachFooter": "Treine para desbloquear mais membros da equipe.",
+    "random": "Aleatório"
   },
   "workoutPill": {
     "inProgress": "Treino em andamento"

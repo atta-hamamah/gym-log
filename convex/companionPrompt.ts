@@ -6,7 +6,7 @@
 import type { Doc } from "./_generated/dataModel";
 import type { CoachData, CoachWorkout } from "./coachData";
 import { buildCoachContext, describeWorkout, unitsOf } from "./coachPrompt";
-import { chatSystemPrompt } from "./coachChat";
+import { LIVE_CHAT_NOTE, chatSystemPrompt } from "./coachChat";
 import { CHAT_RULES, CREW_NAMES, FRIENDSHIP_RULES, SAFETY_RULES, characterHeart, characterLanguage, characterVoice, closenessLine, crewBlock } from "./personas";
 import { episodeReason, storyBlock } from "./crewStory";
 import { languageName } from "./language";
@@ -100,6 +100,18 @@ export function crewSystemPrompt(p: CrewPromptInput): string {
     clockLine(p.now, p.timeZone),
     `USER DATA:\n${context}`,
   ].filter(Boolean).join("\n\n");
+}
+
+/**
+ * System prompt for a character the user picked as their workout coach
+ * (CrewSettings.workoutCoach): the same friend as in their chat, but in charge
+ * of this session, so they coach the next set instead of sending the user to
+ * RepAI. `chat` adds the note for the chat on the workout screen.
+ */
+export function liveSystemPrompt(p: CrewPromptInput, chat: boolean): string {
+  return `${crewSystemPrompt(p)}
+
+YOU'RE THEIR COACH FOR THIS WORKOUT: the user picked you to coach the session they're doing right now (CURRENT WORKOUT above). For this session, don't send them to RepAI: give the next set's load, reps, rest or a swap yourself, in your own voice. Your numbers must be sound coaching from their real sets, whatever your character is like: a small jump (about 2.5-5%) only when they hit every rep with something left, otherwise the same or lighter. Your jokes never push them into unsafe loads, bad form or training through pain.${chat ? LIVE_CHAT_NOTE : ""}`;
 }
 
 // ── Messages outside the app ─────────────────────────────

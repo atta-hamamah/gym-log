@@ -13,6 +13,9 @@ export const CHAT_MODEL = AI_MODEL;
 export const WORKOUT_MODEL = AI_MODEL;
 export const AURA_MODEL = AI_MODEL;
 
+/** Voice messages to text (voice.ts): $0.0045 a minute. */
+export const TRANSCRIBE_MODEL = "gpt-transcribe";
+
 /** Models known to accept a custom temperature. Newer ones (e.g. the GPT-6 family) reject it with a 400. */
 const CUSTOM_TEMPERATURE = new Set(["gpt-4o-mini", "gpt-5.1"]);
 
